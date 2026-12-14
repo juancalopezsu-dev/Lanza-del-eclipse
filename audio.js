@@ -18,11 +18,25 @@ function init(){
   const d=c.createDelay(1);d.delayTime.value=.32;const fb=c.createGain();fb.gain.value=.28;const wet=c.createGain();wet.gain.value=.22;
   A.mus.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(A.master);
   const len=c.sampleRate;const b=c.createBuffer(1,len,c.sampleRate);const ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;A.noise=b;
-  document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;document.hidden?A.ctx.suspend():A.ctx.resume()});
+  c.onstatechange=()=>{if(c.state==='running'&&A.want&&A.curName!==A.want)play(A.want)};
+  document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend();else{A.ctx.resume().catch(()=>{})}});
+  addEventListener('pageshow',()=>{if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{})});
   return c;
 }
-function unlock(){const c=init();if(!c)return;if(c.state==='suspended')c.resume();if(A.want&&A.curName!==A.want)play(A.want)}
-['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+// En el iPhone: que el juego suene aunque el interruptor de silencio esté puesto
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let keep=null;
+function silentWav(){const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function keepAlive(){try{if(!keep){keep=document.createElement('audio');keep.setAttribute('playsinline','');keep.setAttribute('x-webkit-airplay','deny');keep.loop=true;keep.preload='auto';keep.src=silentWav();keep.volume=.01}
+  if(keep.paused){const pr=keep.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+function unlock(){const c=init();if(!c)return;
+  keepAlive();
+  try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+  if(c.state!=='running'){const pr=c.resume();if(pr&&pr.then)pr.then(()=>{if(A.want&&A.curName!==A.want)play(A.want)}).catch(()=>{})}
+  else if(A.want&&A.curName!==A.want)play(A.want)}
+['touchstart','touchend','click','pointerdown','keydown'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
 
 // ---------- instrumentos ----------
 function env(g,t,a,peak,dur,rel){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+Math.max(a,dur-rel));g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}

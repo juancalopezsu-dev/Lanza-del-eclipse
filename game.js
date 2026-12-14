@@ -10,7 +10,11 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='lanza-eclipse-prologo-v1';
 
 // ================= escalado, giro, pantalla completa =================
-function fit(){const s=Math.min(innerWidth/960,innerHeight/540);stage.style.setProperty('--s',s);$('#rot').hidden=!(innerHeight>innerWidth*1.1)}
+function fit(){const W=innerWidth,H=innerHeight,port=H>W;
+  // En vertical el juego se dibuja girado 90°, así se ve en horizontal aunque el teléfono tenga el giro bloqueado
+  const s=port?Math.min(H/960,W/540):Math.min(W/960,H/540);
+  stage.style.setProperty('--s',s);stage.style.setProperty('--r',port?'90deg':'0deg');$('#rot').hidden=true}
+addEventListener('orientationchange',()=>setTimeout(fit,250));
 addEventListener('resize',fit);fit();
 async function fullscreen(){
   const el=document.documentElement;
@@ -43,18 +47,18 @@ function aff(k,n){S.aff[k]+=n;if(n>0)toast(`${CH[k].n} recordará eso`);G.log.pu
 
 // ================= personajes =================
 const CH={
-  cam:{n:'Cam Drake',c:'#c4a8ff',img:'cam'},
+  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.uni?'cam':'campobre'}},
   mary:{n:'Mary Jace',c:'#9fd4ff',img:'mary'},
   vanessa:{n:'Vanessa Baltimore',c:'#ff7b88',img:'vanessa'},
   alice:{n:'Alice Goddess',c:'#ffd76a',img:'alice'},
   melanie:{n:'Melanie Ashcroft',c:'#ffa066',img:'melanie'},
-  lia:{n:'Lía',c:'#e8d9c4'},mama:{n:'Mamá',c:'#e8d9c4'},
+  lia:{n:'Lía',c:'#e8d9c4',img:'lia'},mama:{n:'Mamá',c:'#e8d9c4',img:'mama'},
   vale:{n:'Directora Vale',c:'#d6b4ff'},ex:{n:'Examinador',c:'#cfd6e0'},
   noble:{n:'Aspirante del broche',c:'#e6c27a'},noble2:{n:'Otro aspirante',c:'#e6c27a'},
   crowd:{n:'Gradas',c:'#e6c27a'},x1:{n:'???',c:'#9a9a9a'},x2:{n:'???',c:'#9a9a9a'}
 };
 const IMG={};
-const ASSETS=['casa','porton','salon','bosque','aula','pasillo','crisis','cam_full','mary_full','vanessa_full','alice_full','melanie_full'];
+const ASSETS=['casa','porton','salon','bosque','aula','pasillo','crisis','cam_full','campobre_full','mama_full','lia_full','mary_full','vanessa_full','alice_full','melanie_full'];
 
 // ================= capa de texto =================
 let adv=null,tapHandler=null;
@@ -136,14 +140,16 @@ function human(o,frame=0){
     if(o.hair2)p.d(10,1+hy,o.hair2),p.d(14,2+hy,o.hair2);}
   p.d(11,6+hy,o.eye||'#1a1030');p.d(14,6+hy,o.eye||'#1a1030');p.d(11,5+hy,'#ffffff');p.d(13,8+hy,'#a0525a');
   // arma
-  if(o.wpn==='lance'){p.l(13,31,23,2,'#6b4a2c',1);p.l(14,31,24,2,'#4a3020',1);p.r(17,17+y0,1,2,'#c07a3a');p.p([[22,0],[25,4],[23,6],[21,3]],'#d8d0ff');p.d(23,2,'#ffffff');if(o.spark){p.d(21,0,'#c48cff');p.d(25,1,'#c48cff');p.d(20,5,'#e8d0ff')}}
+  if(o.wpn==='lance'){p.l(13,31,23,2,'#6b4a2c',1);p.l(14,31,24,2,'#4a3020',1);p.r(17,17+y0,1,2,'#c07a3a');if(o.broken){p.r(18,13+y0,1,1,'#d0803a');p.r(20,9,1,1,'#d0803a');p.p([[22,0],[25,4],[23,6],[21,3]],'#8d8a94');p.d(23,3,'#1a1020')}else{p.p([[22,0],[25,4],[23,6],[21,3]],'#d8d0ff');p.d(23,2,'#ffffff')}if(o.spark){p.d(21,0,'#c48cff');p.d(25,1,'#c48cff');p.d(20,5,'#e8d0ff')}}
   if(o.wpn==='sword'){p.l(17,20+y0,24,9,'#dfe8f4',1);p.l(18,20+y0,25,9,'#9fb0c8',1);p.r(16,19+y0,3,2,'#f2c14e')}
   if(o.wpn==='staff'){p.r(18,4,1,27,'#c9a04a');p.e(18,3,2,2,'#ffe27a');p.d(18,3,'#fff')}
   if(o.wpn==='orb'){p.e(19,18+y0,2,2,'#ff3550');p.d(19,17+y0,'#ffd0d8')}
   return outline(c);
 }
 const LOOK={
-  cam:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#2c4a52',top2:'#22393f',sleeve:'#2c4a52',legs:'#4a3a2e',belt:'#6b4a2c',cape:'#3a2a20',wpn:'lance',spark:1,eye:'#2a1a40'},
+  // Cam pobre: camisa de lino remendada, sin capa, lanza rota amarrada con alambre
+  cam:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#9a8460',top2:'#7a6646',sleeve:'#9a8460',legs:'#5a3e2a',belt:'#8a6a3a',wpn:'lance',broken:1,eye:'#2a1a40'},
+  camacad:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#2c4a52',top2:'#22393f',sleeve:'#2c4a52',legs:'#4a3a2e',belt:'#6b4a2c',cape:'#3a2a20',wpn:'lance',spark:1,eye:'#2a1a40'},
   mary:{skin:'#f6d8c4',hair:'#eef2ff',hair2:'#b9c4ea',style:'long',top:'#2f7fd0',top2:'#2364ad',sleeve:'#3f92e6',dress:'#2f7fd0',dress2:'#2364ad',trim:'#f2c14e',belt:'#f2c14e',wpn:'orb',eye:'#2e6ee0'},
   vanessa:{skin:'#f3d6d6',hair:'#16101a',hair2:'#c4263d',style:'long',top:'#2a1018',top2:'#1a0a10',sleeve:'#16101a',dress:'#6e1424',dress2:'#4a0c18',trim:'#c4263d',wpn:'orb',eye:'#e0203a'},
   alice:{skin:'#f6dcc8',hair:'#f2d27a',style:'veil',veil:'#f4f0e6',top:'#f4f0e6',top2:'#dcd4c0',dress:'#f4f0e6',dress2:'#d8cfb8',trim:'#d8a83a',wpn:'staff',eye:'#3a9a5a'},
@@ -694,6 +700,9 @@ async function c8(){
   music('aula');
   await bg('aula');
   await N('Aula de la Clase Superior. A la mañana siguiente.');
+  await N('Sobre el pupitre número doce lo espera un uniforme doblado: azul noche, botones de plata, el escudo de Solmira bordado en el pecho. Es la primera ropa nueva que Cam estrena desde que ejecutaron a su padre.');
+  await N('Se cambia en el pasillo. La camisa remendada la dobla con cuidado y la guarda en la mochila. No piensa botarla.');
+  S.f.uni=true;save();
   await N('Doce pupitres. Once miradas. Las once dicen lo mismo, de formas distintas.');
   if(S.aff.mary>=14)await say('mary','Te guardé el puesto. No por ti. El otro está junto a la ventana y me da frío.');
   else await say('mary','Ese puesto estaba libre. No significa nada.');
