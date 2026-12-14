@@ -90,6 +90,15 @@ const T={
   aula:{bpm:84,chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],pad:'softpad',padV:.06,bassOn:[0,8],bassLen:6,bassIns:'bass',bassV:.12,
     arp:'bell',arpSteps:[0,4,6,10,12],arpV:.05,arpOct:12,hat:[4,12],hatV:.02,
     mel:'flute',melV:.08,melody:parse('0:76:4 4:79:4 8:84:6 14:83:2 16:81:6 22:79:2 24:76:8 32:77:4 36:76:4 40:74:6 46:72:2 48:74:8 56:79:8')},
+  hielo:{bpm:64,chords:[[57,60,64],[53,57,60],[50,53,57],[52,56,59]],pad:'softpad',padV:.05,bassOn:[0],bassLen:16,bassIns:'bass',bassV:.09,bassOct:-12,
+    arp:'bell',arpSteps:[0,3,7,10,14],arpV:.05,arpOct:24,
+    mel:'flute',melV:.07,melody:parse('0:76:6 6:74:2 8:72:8 16:71:4 20:72:4 24:69:8 32:72:6 38:71:2 40:69:4 44:67:4 48:68:12')},
+  romance:{bpm:72,chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],pad:'softpad',padV:.055,bassOn:[0,8],bassLen:8,bassIns:'bass',bassV:.08,bassOct:-12,
+    arp:'bell',arpSteps:[0,4,7,11,14,11,7,4],arpV:.045,arpOct:12,
+    mel:'flute',melV:.075,melody:parse('0:76:4 4:79:4 8:77:8 16:76:4 20:74:4 24:72:8 32:74:4 36:76:4 40:77:6 46:79:2 48:76:12')},
+  princesa:{bpm:120,chords:[[65,69,72],[62,65,69],[58,62,65],[60,64,67]],pad:'softpad',padV:.04,bassOn:[0,6,8,14],bassLen:2,bassIns:'bass',bassV:.1,
+    arp:'pluck',arpSteps:[0,2,4,7,8,10,12,15],arpV:.06,arpOct:12,kick:[0,8],hat:[4,12],hatV:.03,
+    mel:'bell',melV:.07,melody:parse('0:77:2 2:79:2 4:81:4 8:84:2 10:81:2 12:79:4 16:77:2 18:76:2 20:74:4 24:72:6 32:74:2 34:76:2 36:77:4 40:81:2 42:79:2 44:77:4 48:76:4 52:79:4 56:77:8')},
 };
 
 function play(name){

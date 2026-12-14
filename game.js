@@ -37,9 +37,9 @@ const sfx=t=>{try{window.AUDIO&&AUDIO.sfx(t)}catch(e){}};
 const music=n=>{try{window.AUDIO&&AUDIO.music(n)}catch(e){}};
 
 // ================= estado =================
-const NEW=()=>({v:1,ch:0,lv:1,exp:0,hp:0,mp:0,pot:3,seals:0,aff:{mary:0,alice:0,vanessa:0,melanie:0,felix:0},f:{},eclipse:false,pulse:0});
+const NEW=()=>({v:1,ch:0,lv:1,exp:0,hp:0,mp:0,pot:3,seals:0,aff:{mary:0,alice:0,vanessa:0,melanie:0,felix:0,stephanie:0},f:{},eclipse:false,pulse:0});
 let S=NEW();
-function stats(L=S.lv){return{hp:56+12*(L-1),mp:20+5*(L-1),atk:10+3*(L-1),mag:11+3*(L-1),def:4+2*(L-1)}}
+function stats(L=S.lv){const w=S.f&&S.f.lanza,wa=w==='eclipse'?8:w==='tormenta'?4:0,wm=w==='eclipse'?7:w==='tormenta'?3:0;return{hp:56+12*(L-1),mp:20+5*(L-1),atk:10+3*(L-1)+wa,mag:11+3*(L-1)+wm,def:4+2*(L-1)+(w==='eclipse'?2:0)}}
 function heal(){const st=stats();S.hp=st.hp;S.mp=st.mp}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&t.v===1)return Object.assign(NEW(),t,{aff:Object.assign(NEW().aff,t.aff),f:Object.assign({},t.f)})}catch(e){}return null}
@@ -47,7 +47,7 @@ function aff(k,n){S.aff[k]=(S.aff[k]||0)+n;if(n>0)toast(`${CH[k].n} recordará e
 
 // ================= personajes =================
 const CH={
-  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.uni?'cam_uni':'campobre'}},
+  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.lanza==='eclipse'?'cam_eclipse':S.f&&S.f.uni?'cam_uni':'campobre'}},
   mary:{n:'Mary Jace',c:'#9fd4ff',get img(){return uni()?'mary_uni':'mary'}},
   vanessa:{n:'Vanessa Baltimore',c:'#ff7b88',get img(){return uni()?'vanessa_uni':'vanessa'}},
   alice:{n:'Alice Goddess',c:'#ffd76a',get img(){return uni()?'alice_uni':'alice'}},
@@ -58,11 +58,13 @@ const CH={
   lia:{n:'Lía',c:'#e8d9c4',img:'lia'},mama:{n:'Mamá',c:'#e8d9c4',img:'mama'},
   vale:{n:'Directora Vale',c:'#d6b4ff',img:'vale'},ex:{n:'Examinador',c:'#cfd6e0',img:'examinador'},
   noble:{n:'Aspirante del broche',c:'#e6c27a',img:'noble'},noble2:{n:'Otro aspirante',c:'#e6c27a',img:'noble2'},
-  crowd:{n:'Gradas',c:'#e6c27a',img:'gradas'},x1:{n:'???',c:'#9a9a9a',img:'encapuchado1'},x2:{n:'???',c:'#9a9a9a',img:'encapuchado2'}
+  crowd:{n:'Gradas',c:'#e6c27a',img:'gradas'},
+  stephanie:{n:'Stephanie Kingless',c:'#ff8ac8',get img(){return S.f&&S.f.stUni?'stephanie_uni':'stephanie'}},
+  iria:{n:'Iria Jace',c:'#bfe8ff',img:'iria'},dama:{n:'La Dama del Invierno',c:'#9fc8ff',img:'iria'},guardia:{n:'Capitana de la Guardia Real',c:'#ff8a7a',img:'guardia'},x1:{n:'???',c:'#9a9a9a',img:'encapuchado1'},x2:{n:'???',c:'#9a9a9a',img:'encapuchado2'}
 };
 const IMG={};
 function uni(){return !!(S.f&&S.f.uni)}
-const ASSETS=['casa','porton','salon','bosque','aula','pasillo','crisis','cam_full','campobre_full','mama_full','lia_full','vale_full','examinador_full','noble_full','noble2_full','gradas_full','encapuchado1_full','encapuchado2_full','mary_full','vanessa_full','alice_full','melanie_full','cam_uni_full','mary_uni_full','vanessa_uni_full','alice_uni_full','melanie_uni_full','felix_full','brin_full','grey_full','corwin_full','cazador_full','dormitorio','barrio','azotea','biblioteca','capilla','patio','cripta'];
+const ASSETS=['casa','porton','salon','bosque','aula','pasillo','crisis','cam_full','campobre_full','mama_full','lia_full','vale_full','examinador_full','noble_full','noble2_full','gradas_full','encapuchado1_full','encapuchado2_full','mary_full','vanessa_full','alice_full','melanie_full','cam_uni_full','mary_uni_full','vanessa_uni_full','alice_uni_full','melanie_uni_full','felix_full','brin_full','grey_full','corwin_full','cazador_full','dormitorio','barrio','azotea','biblioteca','capilla','patio','cripta','stephanie_full','stephanie_uni_full','iria_full','guardia_full','cam_eclipse_full','despacho','ruinas','archivo','kiss_vanessa','kiss_mary'];
 
 // ================= capa de texto =================
 let adv=null,tapHandler=null;
@@ -144,7 +146,10 @@ function human(o,frame=0){
     if(o.hair2)p.d(10,1+hy,o.hair2),p.d(14,2+hy,o.hair2);}
   p.d(11,6+hy,o.eye||'#1a1030');p.d(14,6+hy,o.eye||'#1a1030');p.d(11,5+hy,'#ffffff');p.d(13,8+hy,'#a0525a');
   // arma
-  if(o.wpn==='lance'){p.l(13,31,23,2,'#6b4a2c',1);p.l(14,31,24,2,'#4a3020',1);p.r(17,17+y0,1,2,'#c07a3a');if(o.broken){p.r(18,13+y0,1,1,'#d0803a');p.r(20,9,1,1,'#d0803a');p.p([[22,0],[25,4],[23,6],[21,3]],'#8d8a94');p.d(23,3,'#1a1020')}else{p.p([[22,0],[25,4],[23,6],[21,3]],'#d8d0ff');p.d(23,2,'#ffffff')}if(o.spark){p.d(21,0,'#c48cff');p.d(25,1,'#c48cff');p.d(20,5,'#e8d0ff')}}
+  if(o.wpn==='lance'&&o.lanceT){const sh=o.lanceT==='eclipse'?'#1a1028':'#4a5a7a',sh2=o.lanceT==='eclipse'?'#3a2a5a':'#7a8aaa',bl=o.lanceT==='eclipse'?'#b08cff':'#dfe8f4',bl2=o.lanceT==='eclipse'?'#9fe8ff':'#9fb0c8';
+    p.l(12,32,23,1,sh,1);p.l(13,32,24,1,sh2,1);p.r(16,19+y0,2,2,'#f2c14e');p.r(19,10,2,2,'#f2c14e');p.p([[22,-1],[26,3],[24,8],[20,4]],bl);p.l(22,0,24,6,bl2);p.d(23,2,'#ffffff');p.p([[20,4],[18,7],[21,6]],bl2);p.p([[24,8],[27,9],[25,6]],bl2);
+    if(o.lanceT==='eclipse'){p.d(21,-1,'#c48cff');p.d(27,2,'#9fe8ff');p.d(19,9,'#c48cff');p.d(26,8,'#e8f8ff')}}
+  else if(o.wpn==='lance'){p.l(13,31,23,2,'#6b4a2c',1);p.l(14,31,24,2,'#4a3020',1);p.r(17,17+y0,1,2,'#c07a3a');if(o.broken){p.r(18,13+y0,1,1,'#d0803a');p.r(20,9,1,1,'#d0803a');p.p([[22,0],[25,4],[23,6],[21,3]],'#8d8a94');p.d(23,3,'#1a1020')}else{p.p([[22,0],[25,4],[23,6],[21,3]],'#d8d0ff');p.d(23,2,'#ffffff')}if(o.spark){p.d(21,0,'#c48cff');p.d(25,1,'#c48cff');p.d(20,5,'#e8d0ff')}}
   if(o.wpn==='sword'){p.l(17,20+y0,24,9,'#dfe8f4',1);p.l(18,20+y0,25,9,'#9fb0c8',1);p.r(16,19+y0,3,2,'#f2c14e')}
   if(o.wpn==='staff'){p.r(18,4,1,27,'#c9a04a');p.e(18,3,2,2,'#ffe27a');p.d(18,3,'#fff')}
   if(o.wpn==='orb'){p.e(19,18+y0,2,2,o.orb||'#ff3550');p.d(19,17+y0,'#ffd0d8')}
@@ -169,6 +174,11 @@ const LOOK={
   felix:{skin:'#efc8a4',hair:'#8a5226',hair2:'#b8763a',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',eye:'#2a6a3a'},
   corwin:{skin:'#f4d6bc',hair:'#e6c45a',hair2:'#fff0a0',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'sword',eye:'#3a5a9a'},
   cazador:{skin:'#c89a7a',hair:'#3a2e26',style:'short',top:'#4a3e30',top2:'#362c22',sleeve:'#4a3e30',legs:'#3a3028',belt:'#8a6a3a',cape:'#6a6a70',wpn:'chain',eye:'#1a1010'},
+  stephanie:{skin:'#f8dcd0',hair:'#ff8ac8',hair2:'#ffc0e0',style:'long',top:'#ffd0ea',top2:'#f4a8d0',sleeve:'#ffe0f0',dress:'#ffd0ea',dress2:'#f4a8d0',trim:'#f2c14e',belt:'#f2c14e',boot:'#f2c14e',wpn:'orb',orb:'#ff5ab0',eye:'#c03a8a'},
+  stephanieU:{skin:'#f8dcd0',hair:'#ff8ac8',hair2:'#ffc0e0',style:'long',top:'#1c2550',top2:'#141b3d',sleeve:'#ff8ac8',belt:'#ff8ac8',chest:'#eef0f6',badge:'#c8d0e0',dress:'#1c2550',dress2:'#141b3d',trim:'#ff8ac8',boot:'#121018',wpn:'orb',orb:'#ff5ab0',eye:'#c03a8a'},
+  guardia:{skin:'#e8c0a0',hair:'#5a3a2a',style:'pony',top:'#b8c0d0',top2:'#8a92a8',chest:'#d8e0ec',sleeve:'#8a1a1a',legs:'#5a1010',belt:'#f2c14e',cape:'#b01818',boot:'#2a1a14',wpn:'sword',eye:'#3a2a1a',ribbon:'#b01818'},
+  camS:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'storm',eye:'#2a1a40'},
+  camE:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'eclipse',eye:'#2a1a40'},
   hueso:{skin:'#e6e0cc',hair:'#3a3440',style:'short',top:'#4a4458',top2:'#38344a',sleeve:'#e6e0cc',legs:'#e6e0cc',belt:'#8a7a5a',boot:'#38344a',wpn:'lance',broken:1,eye:'#ff3550'}
 };
 const SPR={};
@@ -215,9 +225,26 @@ function hungerArt(awake){const c=mk(96,72),p=P(c),g='#5a5a66',g2='#7a7a88',g3='
  for(let i=0;i<5;i++)p.p([[40+i*8,40],[43+i*8,30],[46+i*8,40]],g3);
  p.r(80,22,3,2,eye);p.r(86,24,2,2,eye);if(awake){p.l(46,50,60,44,'#ff3550');p.l(60,44,70,50,'#ff3550')}
  return outline(c,'#050208')}
+function ecoArt(){const c=mk(34,40),p=P(c);
+ p.e(17,18,11,13,'rgba(150,210,255,.55)');p.e(17,16,8,10,'#bfe8ff');p.e(17,14,5,6,'#eef8ff');p.p([[8,24],[17,39],[26,24]],'rgba(150,210,255,.5)');
+ p.r(13,13,2,3,'#1a2a5a');p.r(19,13,2,3,'#1a2a5a');p.e(17,20,2,2,'#1a2a5a');for(const [a,b] of [[4,8],[29,10],[6,30],[28,28]])p.d(a,b,'#ffffff');return outline(c,'#0a1430')}
+function iceWolfArt(){const c=wolfArt(false),x=c.getContext('2d');let im;try{im=x.getImageData(0,0,c.width,c.height)}catch(e){return c}const d=im.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=(d[i]+d[i+1]+d[i+2])/3;if(d[i]>200&&d[i+1]<120){d[i]=120;d[i+1]=230;d[i+2]=255;continue}if(l<80){d[i]=40+l*.6;d[i+1]=70+l;d[i+2]=120+l}}
+ x.putImageData(im,0,0);const p=P(c);for(const [a,q] of [[16,12],[22,11],[28,12]])p.l(a,q,a+1,q-4,'#dff6ff');return c}
+function guardianArt(){const c=golemArt(false),x=c.getContext('2d');let im;try{im=x.getImageData(0,0,c.width,c.height)}catch(e){return c}const d=im.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=(d[i]+d[i+1]+d[i+2])/3;if(d[i]>200&&d[i+1]<120){d[i]=150;d[i+1]=240;d[i+2]=255}else if(l<120){d[i]=60+l*.7;d[i+1]=90+l*.9;d[i+2]=140+l}}
+ x.putImageData(im,0,0);return c}
+function damaArt(cracked){const c=mk(60,78),p=P(c),w='#dff2ff',w2='#9fc8ff',w3='#6a8ac8',sk='#e8f4ff';
+ p.p([[18,30],[42,30],[56,76],[4,76]],w2);p.p([[30,30],[42,30],[56,76],[30,76]],w3);for(let i=0;i<8;i++)p.p([[6+i*6,76],[9+i*6,66],[12+i*6,76]],w);
+ p.r(20,24,20,10,w);p.r(14,26,6,22,w2);p.r(40,26,6,22,w2);p.e(10,50,4,3,sk);p.e(50,50,4,3,sk);p.p([[2,40],[10,50],[4,52]],w2);p.p([[58,40],[50,50],[56,52]],w2);
+ p.r(16,4,28,8,'#f4fbff');p.r(14,8,6,30,'#f4fbff');p.r(40,8,6,26,'#f4fbff');p.e(30,16,9,10,sk);p.r(26,25,8,4,sk);
+ for(let i=0;i<7;i++)p.p([[15+i*5,6],[17+i*5,-1],[19+i*5,6]],i%2?'#bfe8ff':'#ffffff');
+ const eye=cracked?'#ff3550':'#05060c';p.r(25,15,3,3,eye);p.r(33,15,3,3,eye);p.l(26,22,34,22,'#5a6a9a');
+ if(cracked){p.l(30,4,28,12,'#05060c');p.l(28,12,32,19,'#05060c');p.l(32,19,29,27,'#05060c');p.l(29,27,31,40,'#05060c');p.l(31,40,27,60,'#05060c');p.d(29,13,'#8a4dff');p.d(31,20,'#8a4dff')}
+ return outline(c,'#071030')}
 function buildSprites(){for(const k in LOOK){SPR[k]=[human(LOOK[k],0),human(LOOK[k],1)]}
- SPR.wolf=[wolfArt(false)];SPR.gargola=[gargArt()];SPR.rata=[ratArt()];SPR.diablillo=[impArt()];SPR.hambre=[hungerArt(false)];SPR.hambre2=[hungerArt(true)];SPR.alpha=[wolfArt(true)];SPR.slime=[slimeArt()];SPR.golem=[golemArt(false)];SPR.golem2=[golemArt(true)]}
-function drawSpr(k,x,y,sc=1,flip=false,frame=0){if(uni()&&SPR[k+'U'])k+='U';const a=SPR[k];const c=a[frame%a.length];X.save();X.imageSmoothingEnabled=false;
+ SPR.wolf=[wolfArt(false)];SPR.gargola=[gargArt()];SPR.rata=[ratArt()];SPR.diablillo=[impArt()];SPR.hambre=[hungerArt(false)];SPR.hambre2=[hungerArt(true)];SPR.alpha=[wolfArt(true)];SPR.slime=[slimeArt()];SPR.golem=[golemArt(false)];SPR.golem2=[golemArt(true)];SPR.eco=[ecoArt()];SPR.lobohielo=[iceWolfArt()];SPR.guardian=[guardianArt()];SPR.dama=[damaArt(false)];SPR.dama2=[damaArt(true)]}
+function drawSpr(k,x,y,sc=1,flip=false,frame=0){if(k==='cam'&&uni()&&S.f.lanza)k=S.f.lanza==='eclipse'?'camE':'camS';else if(uni()&&SPR[k+'U'])k+='U';const a=SPR[k];const c=a[frame%a.length];X.save();X.imageSmoothingEnabled=false;
  if(flip){X.translate(Math.round(x+c.width*sc),Math.round(y));X.scale(-sc,sc)}else{X.translate(Math.round(x),Math.round(y));X.scale(sc,sc)}X.drawImage(c,0,0);X.restore()}
 
 // ================= bosque (exploración) =================
@@ -256,7 +283,7 @@ function buildForestLayer(){
   const c=mk(MW*T,MH*T),p=P(c),x=p.x;
   let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   x.fillStyle='#132424';x.fillRect(0,0,c.width,c.height);
-  const M=FD.map;if(FD.theme==='crypt')return buildCryptLayer(c,p,r);
+  const M=FD.map;if(FD.theme==='crypt')return buildCryptLayer(c,p,r);if(FD.theme==='ice')return buildIceLayer(c,p,r);
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const ch=M[ty][tx],X0=tx*T,Y0=ty*T;
     if(ch==='.'||ch==='P'||ch==='S'||ch==='E'){p.r(X0,Y0,T,T,'#2a3a3a');for(let i=0;i<3;i++)p.r(X0+r()*12,Y0+r()*12,4,3,'#3c4e50')}
     else if(ch==='~'){p.r(X0,Y0,T,T,'#04040c');for(let i=0;i<3;i++)p.r(X0+r()*10,Y0+r()*14,6,1,'#22284a')}
@@ -282,6 +309,17 @@ function buildCryptLayer(c,p,r){const M=FD.map,x=p.x;
     if(ch==='r'){p.r(X0+4,Y0-6,8,20,'#4a4458');p.r(X0+4,Y0-6,8,3,'#6a6478');p.r(X0+9,Y0-3,2,16,'#38344a');p.e(X0+8,Y0+14,6,2,'#14101c')}
     if(ch==='E'){p.r(X0,Y0-10,T,26,'#2a1a14');p.r(X0+2,Y0-8,12,22,'#4a2e1c');p.d(X0+7,Y0+4,'#c8d0e0');p.r(X0,Y0-12,16,3,'#6a6a7a')}}
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){if(M[ty][tx]==='#'&&(M[ty+1]||'')[tx]!=='#'&&r()<.12){p.r(tx*T+6,ty*T+4,3,6,'#6a4a20');p.r(tx*T+6,ty*T+1,3,3,'#ffb040')}}
+  return c}
+function buildIceLayer(c,p,r){const M=FD.map,x=p.x;
+  x.fillStyle='#1a2a44';x.fillRect(0,0,c.width,c.height);
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const ch=M[ty][tx],X0=tx*T,Y0=ty*T;
+    if(ch==='#'){p.r(X0,Y0,T,T,'#3a5078');p.r(X0,Y0,T,4,'#dff2ff');p.r(X0,Y0+4,T,2,'#9fc8ff');p.r(X0+2,Y0+8,5,5,'#1a2a44');p.r(X0+9,Y0+8,5,5,'#1a2a44');p.d(X0+3,Y0+9,'#ffd76a');continue}
+    if(ch==='~'){p.r(X0,Y0,T,T,'#8ac8f0');p.r(X0,Y0,T,1,'#dff6ff');for(let i=0;i<2;i++)p.l(X0+r()*10,Y0+r()*12,X0+r()*14,Y0+r()*14,'#eef8ff');continue}
+    p.r(X0,Y0,T,T,ch==='.'?'#6a8ab0':'#c8dcf0');
+    if(ch==='.'){p.r(X0,Y0,T,1,'#58789e');p.r(X0,Y0,1,T,'#58789e');p.r(X0+8,Y0+8,8,1,'#58789e')}
+    else for(let i=0;i<3;i++)p.r(X0+r()*13,Y0+r()*13,2,2,'#eef6ff');
+    if(ch==='r'){p.e(X0+8,Y0+14,5,2,'#58789e');p.r(X0+5,Y0+1,6,13,'#9fc8ff');p.e(X0+8,Y0+1,3,3,'#bfe8ff');p.r(X0+3,Y0+5,2,6,'#9fc8ff');p.r(X0+11,Y0+5,2,6,'#9fc8ff');p.r(X0+6,Y0+2,1,10,'#eef8ff')}
+    if(ch==='E'){p.r(X0,Y0-10,T,26,'#3a5078');p.r(X0+2,Y0-8,12,22,'#8ac8f0');p.r(X0+5,Y0-6,6,16,'#dff6ff');p.r(X0,Y0-12,16,3,'#eef8ff')}}
   return c}
 const FLC={};
 function forestInit(){
@@ -309,7 +347,7 @@ function drawForest(){
     else drawSpr('cam',px-5,py-18,1,FS.dir<0,FS.moving?(FS.frame>>2)&1:0)}
   // oscuridad con luz alrededor de Cam
   const lx=FS.x*T+8-camX,ly=FS.y*T+4-camY;
-  const g=X.createRadialGradient(lx,ly,18,lx,ly,95);g.addColorStop(0,'rgba(4,4,20,0)');g.addColorStop(1,FD.theme==='crypt'?'rgba(10,2,8,.9)':'rgba(4,4,20,.88)');X.fillStyle=g;X.fillRect(0,0,vw,vh);
+  const g=X.createRadialGradient(lx,ly,18,lx,ly,95);g.addColorStop(0,'rgba(4,4,20,0)');g.addColorStop(1,FD.theme==='crypt'?'rgba(10,2,8,.9)':FD.theme==='ice'?'rgba(8,14,40,.78)':'rgba(4,4,20,.88)');X.fillStyle=g;X.fillRect(0,0,vw,vh);
   X.fillStyle='rgba(120,90,255,.06)';X.fillRect(0,0,vw,vh);
 }
 const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
@@ -342,7 +380,7 @@ async function forest(events,def){
         const dir=G.auto?autoDir():held;
         if(dir&&acc>=140){acc=0;const [dx,dy]=DIRS[dir];if(dx)FS.dir=dx;const nx=FS.x+dx,ny=FS.y+dy,ch=tileAt(nx,ny);
           if(!solid(ch)){
-            if(ch==='E'&&FS.seals<FD.need){toast(FD.theme==='crypt'?`La puerta no cede. Te faltan pistas: ${FS.seals} de ${FD.need}`:`El arco no se abre: tienes ${FS.seals} de 3 sellos`);}
+            if(ch==='E'&&FS.seals<FD.need){toast(FD.theme==='crypt'?`La puerta no cede. Te faltan pistas: ${FS.seals} de ${FD.need}`:FD.theme==='ice'?`El hielo no deja pasar. Te faltan recuerdos: ${FS.seals} de ${FD.need}`:`El arco no se abre: tienes ${FS.seals} de 3 sellos`);}
             else{FS.x=nx;FS.y=ny;FS.frame++;FS.moving=true;if(FS.frame%2)sfx('step');
               if(ch==='S'){FM[ny][nx]=',';FS.seals++;FD.set(FS.seals);S.f[FD.pre+'seal'+nx+'_'+ny]=1;save();
                 if(events.pick){FS.busy=true;held=null;await events.pick(FS.seals);fhud();FS.busy=false}else{sfx('seal');toast(`Sello de runa ${FS.seals}/3`)}}
@@ -408,8 +446,25 @@ const MOVES={
   rayo:{n:'Lanza Trueno',kind:'mag',pow:1.7,acc:85,pm:6,fx:{st:'stun',ch:30},d:'30% de aturdir'},
   barrido:{n:'Barrido del Asta',kind:'fis',pow:.8,acc:100,pm:0,fx:{st:'atkDown',ch:100},d:'Baja su ataque'},
   carga:{n:'Carga Temeraria',kind:'fis',pow:2.2,acc:75,pm:0,recoil:.25,d:'Te hace daño a ti'},
-  eclipse:{n:'Eclipse',kind:'mag',pow:3.3,acc:90,pm:0,hpCost:.18,d:'Cuesta vida'}
+  eclipse:{n:'Eclipse',kind:'mag',pow:3.3,acc:90,pm:0,hpCost:.18,ec:1,d:'Cuesta vida'},
+  // evoluciones (Cam las aprende solo al subir de nivel; las últimas piden la Lanza del Eclipse)
+  estocada2:{n:'Estocada Doble',kind:'fis',pow:.8,hits:2,acc:95,pm:0,d:'Dos golpes seguidos'},
+  barrido2:{n:'Remolino del Asta',kind:'fis',pow:1,acc:100,pm:0,fx:{st:'atkDown',ch:100},fx2:{st:'accDown',ch:40},d:'Baja su ataque y quizá su precisión'},
+  rayo2:{n:'Trueno Encadenado',kind:'mag',pow:2.05,acc:88,pm:7,fx:{st:'stun',ch:35},d:'35% de aturdir'},
+  carga2:{n:'Carga del Halcón Negro',kind:'fis',pow:2.6,acc:80,pm:0,recoil:.2,fx:{st:'bleed',ch:30},d:'Retroceso · 30% de sangrado'},
+  estocada3:{n:'Estocada Tormenta',kind:'fis',pow:.85,hits:3,acc:95,pm:0,fx:{st:'stun',ch:12},d:'Tres golpes · puede aturdir'},
+  barrido3:{n:'Muro de Escarcha y Rayo',kind:'fis',pow:1.2,acc:100,pm:0,fx:{st:'atkDown',ch:100},guardSelf:1,d:'Baja su ataque · te protege'},
+  rayo3:{n:'Relámpago Negro',kind:'mag',pow:2.7,acc:90,pm:9,fx:{st:'stun',ch:40},d:'40% de aturdir'},
+  carga3:{n:'Caída del Eclipse',kind:'fis',pow:3.2,acc:82,pm:0,recoil:.15,fx:{st:'defDown',ch:100},d:'Rompe su defensa · retroceso'},
+  eclipse2:{n:'Eclipse Verdadero',kind:'mag',pow:3.9,acc:92,pm:0,hpCost:.12,ec:1,d:'Cuesta menos vida'}
 };
+// cuándo evoluciona cada ataque: [nivel, ¿pide la Lanza del Eclipse?]
+const LEARN={estocada:[['estocada2',4],['estocada3',12,1]],barrido:[['barrido2',6],['barrido3',14,1]],rayo:[['rayo2',8],['rayo3',16,1]],carga:[['carga2',10],['carga3',18,1]]};
+function camMoves(){return Object.keys(LEARN).map(k=>{let cur=k;for(const [nk,lv,needL] of LEARN[k]){if(S.lv>=lv&&(!needL||S.f.lanza==='eclipse'))cur=nk}return cur})}
+function newMoves(){const have=camMoves(),known=S.f.moves||['estocada','barrido','rayo','carga'],out=[];
+  have.forEach((k,i)=>{if(!known.includes(k)){const old=known.find(o=>LEARN[Object.keys(LEARN)[i]]&&(o===Object.keys(LEARN)[i]||o.startsWith(Object.keys(LEARN)[i])));out.push({k,old})}});
+  S.f.moves=have;return out}
+function learnText(o){return `¡Cam aprendió ${MOVES[o.k].n}!${o.old&&MOVES[o.old]?' Reemplaza a '+MOVES[o.old].n+'.':''}`}
 const FOES={
   wolf:{n:'Sombra-lobo',hp:34,atk:9,def:2,exp:14,spr:'wolf',sc:2.2,weak:'mag',act1:1,moves:[
     {n:'Mordida',pow:1,acc:95,fx:{st:'bleed',ch:20},w:5},{n:'Embestida',pow:1.3,acc:80,w:3},{n:'Aullido',buff:'atk',w:2}]},
@@ -445,7 +500,8 @@ const ALLY={
   melanie:{atk:'Tajo Ashcroft',heal:'Vendaje firme',guard:'Guardia del Halcón',col:'#ffa066'},
   alice:{atk:'Juicio de Luz',heal:'Plegaria',guard:'Muro de Luz',col:'#ffd76a'},
   felix:{atk:'Cuchillos de Felix',heal:'Botiquín',guard:'Bomba de humo',col:'#9fe8b0'},
-  corwin:{atk:'Estocada Hale',heal:'Vendaje de campaña',guard:'Parada Hale',col:'#e6c27a'}
+  corwin:{atk:'Estocada Hale',heal:'Vendaje de campaña',guard:'Parada Hale',col:'#e6c27a'},
+  stephanie:{atk:'Llama Real',heal:'Bendición de la Corona',guard:'Escudo Kingless',col:'#ff8ac8'}
 };
 const ORD={libre:'Libre',atk:'Atacar',heal:'Curar',guard:'Proteger'};
 const STN={stun:'Aturdido',bleed:'Sangrado',atkDown:'Ataque ↓',defDown:'Defensa ↓',accDown:'Precisión ↓',atkUp:'Ataque ↑'};
@@ -485,7 +541,8 @@ function dmgCalc(atk,pow,def){return Math.max(1,Math.round((atk*pow-def*.6)*rnd(
 const stage$=s=>1+.25*s; // 1 etapa = ±25%
 async function battle(cfg){
   const e=Object.assign({key:cfg.foe},FOES[cfg.foe]);
-  if(e.act1){const d=Math.max(0,S.lv-6);e.hp=Math.round(e.hp*(1+.12*d));e.atk=Math.round(e.atk+d*1.2);e.def=Math.round(e.def+d*.6)}
+  if(e.act1){const d=S.lv-6;e.hp=Math.round(e.hp*Math.max(.55,1+.12*d));e.atk=Math.max(Math.round(e.atk*.6),Math.round(e.atk+d*1.2));e.def=Math.max(Math.round(e.def*.5),Math.round(e.def+d*.6))}
+  if(e.act2){const d=S.lv-10;e.hp=Math.round(e.hp*Math.max(.5,1+.1*d));e.atk=Math.max(Math.round(e.atk*.55),Math.round(e.atk+d*1.6));e.def=Math.max(Math.round(e.def*.45),Math.round(e.def+d*.8))}
   const b={e,hp:e.hp,turn:0,where:cfg.where||'hall',fx:[],t:0,shake:0,hurt:0,ehit:0,lunge:0,elunge:0,who:'',frozen:false,allies:cfg.allies===true,ally:0,half:false,dark:0,
     ps:{stun:0,bleed:0,atkDown:0,defDown:0,accDown:0},es:{stun:0,bleed:0,atkDown:0,defDown:0,accDown:0,atkUp:0}};
   if(!cfg.keepMusic)music(cfg.music||'combate');
@@ -497,6 +554,8 @@ async function battle(cfg){
   bUpd(b);await say2(cfg.intro||`¡${e.n} aparece!`,800);
   if(b.team&&!S.f.tutOrd){S.f.tutOrd=1;await say2('Arriba, en el centro, das órdenes a tu equipo: Atacar, Curar o Proteger.',1800);await say2('En «Libre» cada uno decide solo. La orden dura hasta que la cambies.',1500)}
   if(!S.f.tutB){S.f.tutB=1;await say2('Elige un ataque. Cada uno tiene su precisión: puede fallar.',1500)}
+  for(const o of newMoves()){sfx('lvl');await say2(learnText(o),1700)}
+  if(!S.f.tutLearn&&S.lv>=3){S.f.tutLearn=1;await say2('Cada pocos niveles, los ataques de Cam evolucionan solos.',1500)}
   // aplica un efecto secundario sobre quien lo recibe
   const applyFx=async(fx,tgt,isFoe)=>{if(!fx||Math.random()*100>=fx.ch)return;const who=isFoe?e.n:'Cam',o=isFoe&&e.fem?'a':'o';
     if(fx.st==='stun'){if(tgt.stun>0)return;tgt.stun=2;sfx('zap');await say2(`¡${who} queda aturdid${o}!`,800)}
@@ -522,16 +581,18 @@ async function battle(cfg){
       const acc=m.acc*(b.ps.accDown?1-.15*b.ps.accDown:1);
       if(!b.frozen&&Math.random()*100>=acc){missFx(b,232,70);sfx('bad');await say2('¡Pero falló!',800)}
       else{
-        if(a==='eclipse'){sfx('eclipse');b.dark=.6;flash();shake();boltFx(b,'#000',4);boltFx(b,'#8a4dff',2);setTimeout(()=>b.dark=0,600)}
-        else if(m.kind==='mag'){sfx('zap');boltFx(b,'#c48cff')}else{b.lunge=a==='carga'?40:26;sfx('slash');slashFx(b,232,100)}
+        if(m.ec){sfx('eclipse');b.dark=.6;flash();shake();boltFx(b,'#000',4);boltFx(b,'#8a4dff',2);setTimeout(()=>b.dark=0,600)}
+        else if(m.kind==='mag'){sfx('zap');boltFx(b,'#c48cff')}else{b.lunge=m.recoil?40:26;sfx('slash');slashFx(b,232,100)}
         const pAtk=(m.kind==='mag'?st.mag:st.atk)*Math.max(.5,stage$(-b.ps.atkDown));
         const eDef=e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
-        let d=dmgCalc(pAtk,m.pow,eDef);const weak=e.weak&&e.weak===m.kind;if(weak)d=Math.round(d*1.4);
-        const crit=Math.random()<.08;if(crit)d=Math.round(d*1.5);
-        b.hp-=d;b.ehit=12;pop(d,EX,EY,m.kind==='mag'?'#e0c4ff':'#fff');bUpd(b);
-        await say2(`${d} de daño.${crit?' ¡Golpe crítico!':''}${weak?' ¡Le afecta mucho!':''}`,800);
+        let d=0,crit=false;const weak=e.weak&&e.weak===m.kind,nh=m.hits||1;
+        for(let h=0;h<nh;h++){let dd=dmgCalc(pAtk,m.pow,eDef);if(weak)dd=Math.round(dd*1.4);const c=Math.random()<.08;if(c){dd=Math.round(dd*1.5);crit=true}
+          d+=dd;b.hp-=dd;b.ehit=12;pop(dd,EX,EY-h*16,m.kind==='mag'?'#e0c4ff':'#fff');if(h)slashFx(b,232,100-h*8,'#bfe8ff');bUpd(b);if(nh>1)await wait(220)}
+        await say2(`${nh>1?nh+' golpes: ':''}${d} de daño.${crit?' ¡Golpe crítico!':''}${weak?' ¡Le afecta mucho!':''}`,800);
+        if(m.guardSelf){b.guard=1;ringFx(b,80,100,'#9fe8ff');await say2('Escarcha y rayo rodean a Cam. El próximo golpe le hará la mitad.',800)}
         if(m.recoil){const r=Math.max(1,Math.round(d*m.recoil));S.hp=Math.max(1,S.hp-r);b.hurt=8;pop('-'+r,PX,PY,'#ff6f7d');bUpd(b);await say2(`El retroceso le cuesta ${r} PV a Cam.`,800)}
         if(b.hp>0&&m.fx){if(m.fx.st==='atkDown'&&b.es.atkUp){b.es.atkUp=0;await say2(`El ataque de ${e.n} vuelve a la normalidad.`,700)}else await applyFx(m.fx,b.es,true)}
+        if(b.hp>0&&m.fx2)await applyFx(m.fx2,b.es,true)
       }
     }
     b.who='';
@@ -571,17 +632,17 @@ async function battle(cfg){
   bUpd(b);
   if(outcome==='win'){await say2(`¡${e.n} cae!`,900);sfx('ok');
     if(!cfg.noExp){S.exp+=e.exp;let up=false;while(S.exp>=needExp()){S.exp-=needExp();S.lv++;up=true}
-      if(up){const st=stats();S.hp=Math.min(st.hp,S.hp+Math.round(st.hp*.5));S.mp=st.mp;blog(`¡Nivel ${S.lv}! Cam se siente más fuerte.`);sfx('lvl');bUpd(b);await wait(1100)}
+      if(up){const st=stats();S.hp=Math.min(st.hp,S.hp+Math.round(st.hp*.5));S.mp=st.mp;blog(`¡Nivel ${S.lv}! Cam se siente más fuerte.`);sfx('lvl');bUpd(b);await wait(1100);for(const o of newMoves()){blog(learnText(o));await wait(1500)}}
       else{blog(`+${e.exp} de experiencia.`);await wait(700)}}}
   if(outcome==='win')sfx('win');if(cfg.after)music(cfg.after);
   running=false;hud.hidden=true;cv.hidden=true;acts.replaceChildren();const op=$('#ord');op&&op.remove();X.clearRect(0,0,320,180);save();
   return outcome==='win';
 }
-function dmgRange(b,m){const st=stats(),e=b.e;
+function dmgRange(b,m){const st=stats(),e=b.e,nh=m.hits||1;
   const pAtk=(m.kind==='mag'?st.mag:st.atk)*Math.max(.5,stage$(-b.ps.atkDown));
   const eDef=e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
   const w=e.weak&&e.weak===m.kind?1.4:1,base=atk=>Math.max(1,Math.round(Math.max(1,Math.round(atk))*w));
-  return [base((pAtk*m.pow-eDef*.6)*.9),base((pAtk*m.pow-eDef*.6)*1.1)]}
+  return [base((pAtk*m.pow-eDef*.6)*.9)*nh,base((pAtk*m.pow-eDef*.6)*1.1)*nh]}
 function ordPanel(b){let el=$('#ord');if(el)el.remove();el=document.createElement('div');el.id='ord';
   const names=b.team.map(k=>CH[k].n.split(' ')[0]).join(' · ');
   el.innerHTML=`<p>Órdenes a ${names}</p>`;const row=document.createElement('div');
@@ -595,18 +656,19 @@ async function allyAct(b,k){const A=ALLY[k],st=stats(),e=b.e,lv=S.lv;if(!A)retur
   if(o==='libre'){o=S.hp<st.hp*.4?'heal':(k==='vanessa'||k==='felix')&&!b.es.accDown&&Math.random()<.25?'guard':'atk'}
   if(o==='heal'&&S.hp>=st.hp&&!b.ps.bleed&&!b.ps.accDown&&!b.ps.atkDown)o='atk';
   if(o==='atk'){
-    const awake=k==='vanessa'&&S.f.vAwake;
-    const base={vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2}[k];
+    const awake=(k==='vanessa'&&S.f.vAwake)||(k==='mary'&&S.f.mAwake);
+    const base={vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1}[k];
     const hits=k==='felix'?2:1;let tot=0;
-    for(let h=0;h<hits;h++){let d=Math.max(1,Math.round((base*bonus*(awake?1.7:1)-e.def*.3)*rnd(.9,1.1)));
+    for(let h=0;h<hits;h++){let d=Math.max(1,Math.round((base*bonus*(awake?(k==='mary'?1.6:1.7):1)-e.def*.3)*rnd(.9,1.1)));
       if(k==='alice'&&e.demon)d=Math.round(d*1.5);tot+=d}
-    b.hp-=tot;b.ehit=10;if(k==='mary'||k==='alice'){sfx(k==='mary'?'frost':'zap');ringFx(b,232,100,A.col)}else{sfx('hit');slashFx(b,226,96,A.col)}pop(tot,EX,EY,A.col);
+    b.hp-=tot;b.ehit=10;if(k==='mary'||k==='alice'||k==='stephanie'){sfx(k==='mary'?'frost':'zap');ringFx(b,232,100,A.col)}else{sfx('hit');slashFx(b,226,96,A.col)}pop(tot,EX,EY,A.col);
     let extra='';
     if(k==='vanessa'){const hh=awake?14:6;S.hp=Math.min(st.hp,S.hp+hh);extra=` y te pasa ${hh} PV`}
-    if(k==='mary'&&!b.frozen&&Math.random()<.25){b.frozen=true;extra=' ¡y lo congela!'}
+    if(k==='mary'&&!b.frozen&&Math.random()<(S.f.mAwake?.4:.25)){b.frozen=true;extra=' ¡y lo congela!'}
+    if(k==='stephanie'&&b.hp>0&&!b.es.bleed&&Math.random()<.25){b.es.bleed=3;extra=' ¡y lo deja ardiendo!'}
     bUpd(b);await say2(`${nm}: ${A.atk}. ${tot} de daño${extra}.`,850)}
   else if(o==='heal'){
-    const pc={vanessa:.2,mary:.15,melanie:.12,alice:.28,felix:.18,corwin:.1}[k];
+    const pc={vanessa:.2,mary:.15,melanie:.12,alice:.28,felix:.18,corwin:.1,stephanie:.16}[k];
     const h=Math.round(st.hp*pc*bonus);S.hp=Math.min(st.hp,S.hp+h);b.ps.bleed=0;if(k==='alice'){b.ps.accDown=0;b.ps.atkDown=0;b.ps.defDown=0}
     sfx('heal');ringFx(b,80,100,A.col);pop('+'+h,PX,PY,'#7bff9a');bUpd(b);await say2(`${nm}: ${A.heal}. +${h} PV${k==='alice'?' y te limpia los males':''}.`,850)}
   else{
@@ -617,12 +679,14 @@ async function allyAct(b,k){const A=ALLY[k],st=stats(),e=b.e,lv=S.lv;if(!A)retur
 function pickAction(b){
   const st=stats();
   const mv=k=>{const m=MOVES[k],[lo,hi]=dmgRange(b,m);return{k,t:m.n,d:`Daño ${lo===hi?lo:lo+'–'+hi} · Prec. ${m.acc}%${m.pm?' · '+m.pm+' PM':''}`,e:m.d,dis:m.pm>S.mp,cls:'mv '+m.kind}};
-  const list=[mv('estocada'),mv('rayo'),mv('barrido'),mv('carga'),{k:'pot',t:'Poción',d:`Quedan ${S.pot}`,e:'Cura y quita sangrado',dis:S.pot<1||S.hp>=st.hp,cls:'it'}];
-  if(S.eclipse)list.push(Object.assign(mv('eclipse'),{cls:'mv ec'}));
+  const cm=camMoves(),slot={estocada:cm[0],barrido:cm[1],rayo:cm[2],carga:cm[3]};
+  const list=[mv(slot.estocada),mv(slot.rayo),mv(slot.barrido),mv(slot.carga),{k:'pot',t:'Poción',d:`Quedan ${S.pot}`,e:'Cura y quita sangrado',dis:S.pot<1||S.hp>=st.hp,cls:'it'}];
+  const ek=S.f.lanza==='eclipse'?'eclipse2':'eclipse';
+  if(S.eclipse)list.push(Object.assign(mv(ek),{cls:'mv ec'}));
   return new Promise(res=>{
     acts.replaceChildren(...list.map(o=>{const bt=document.createElement('button');bt.className=o.cls||'';bt.disabled=!!o.dis;bt.innerHTML=`${o.t}<small>${o.d}</small><em>${o.e}</em>`;bt.onclick=ev=>{ev.stopPropagation();acts.replaceChildren();res(o.k)};return bt}));
-    if(G.auto)setTimeout(()=>{let k='estocada';
-      if(S.hp<st.hp*.35&&S.pot>0)k='pot';else if(S.eclipse&&S.hp>st.hp*.4)k='eclipse';else if(!b.es.atkDown&&b.turn===0)k='barrido';else if(S.mp>=6)k='rayo';else if(S.hp>st.hp*.6)k='carga';
+    if(G.auto)setTimeout(()=>{let k=slot.estocada;
+      if(S.hp<st.hp*.35&&S.pot>0)k='pot';else if(S.eclipse&&S.hp>st.hp*.4)k=ek;else if(!b.es.atkDown&&b.turn===0)k=slot.barrido;else if(S.mp>=MOVES[slot.rayo].pm)k=slot.rayo;else if(S.hp>st.hp*.6)k=slot.carga;
       const bt=[...acts.children][list.findIndex(o=>o.k===k)];bt&&!bt.disabled?bt.click():acts.children[0].click()},0);
   });
 }
@@ -931,15 +995,15 @@ const CRYPT={id:'cripta',pre:'cr_',theme:'crypt',need:3,hud:'Pistas',vflag:'crV'
 
 const A1START=10;
 function a1defaults(){ // si no hay partida del prólogo
-  if(S.lv<5&&!S.done){S.lv=5;S.exp=0;S.eclipse=true;S.pot=Math.max(S.pot,3);for(const k of['mary','alice','vanessa','melanie'])S.aff[k]=Math.max(S.aff[k],10);S.f.blood=S.f.blood||0}
+  if(S.lv<=1&&!S.done){S.lv=5;S.exp=0;S.eclipse=true;S.pot=Math.max(S.pot,3);for(const k of['mary','alice','vanessa','melanie'])S.aff[k]=Math.max(S.aff[k],10);S.f.blood=S.f.blood||0}
   S.eclipse=true;S.f.uni=true;S.aff.felix=S.aff.felix||0;S.pot=Math.max(S.pot,3);heal();save();
 }
-async function quiz(qs){let ok=0;
-  for(const q of qs){await say('grey',q.q);const i=await choose(q.o);
-    if(i===q.a){ok++;sfx('ok');await say('grey',q.good)}else{sfx('bad');await say('grey',q.bad)}}
+async function quiz(qs,who='grey'){let ok=0;
+  for(const q of qs){await say(who,q.q);const i=await choose(q.o);
+    if(i===q.a){ok++;sfx('ok');await say(who,q.good)}else{sfx('bad');await say(who,q.bad)}}
   return ok}
 function gainExp(n,why){S.exp+=n;let up=false;while(S.exp>=needExp()){S.exp-=needExp();S.lv++;up=true}
-  if(up){heal();toast(`¡Nivel ${S.lv}! ${why||''}`,2600);sfx('lvl')}else toast(`+${n} de experiencia${why?' · '+why:''}`,2200);save()}
+  if(up){heal();const nm=newMoves();toast(`¡Nivel ${S.lv}! ${why||''}${nm.length?' · '+learnText(nm[0]):''}`,3200);sfx('lvl')}else toast(`+${n} de experiencia${why?' · '+why:''}`,2200);save()}
 
 // ---------- 0. El mundo
 async function a1c0(){
@@ -1506,14 +1570,13 @@ async function a1c10(){
     await say('vanessa','Mary te guarda el puesto en clase. Alice reza por ti. Melanie te pide cintas. Y yo... yo bebo de ti. ¿Soy una más, Drake?');
     const i=await choose(['«No. Eres tú.»','«No te voy a mentir: todavía no sé lo que siento por todas. Pero sé lo que siento ahora, aquí, contigo.»','«Eres la única que me amenaza de muerte con cariño.»','«Eres mi amiga, Vanessa. Y para mí eso ya es muchísimo.»']);
     if(i===0){S.f.rtVanessa='unica';aff('vanessa',10);
-      await N('Vanessa lo mira un largo rato. Después le da un beso. Corto, en la comisura de la boca, tan rápido que podría haber sido un error. No lo fue.');
-      await say('vanessa','Te voy a cobrar esa palabra, Drake. Con intereses. Soy hija de boticario.')}
+      await kissScene('vanessa','unica')}
     if(i===1){S.f.rtVanessa='abierta';aff('vanessa',6);
       await say('vanessa','...Eso es lo más honesto que me ha dicho un chico nunca. Y lo odio un poco.');
       await say('vanessa','Está bien. Yo tampoco soy de las que piden permiso. Si un día quiero ser la única, te lo voy a hacer saber. Y si no, también.');
-      await N('Le da un beso en la mejilla, rápido. Y lo empuja del hombro, como si lo hubiera hecho él.')}
+      await kissScene('vanessa','abierta')}
     if(i===2){S.f.rtVanessa='broma';aff('vanessa',4);
-      await say('vanessa','Idiota. ...Sí. La única. Que no se te olvide.');
+      await kissScene('vanessa','broma');
       await N('Se ríe, y esta vez no se tapa los colmillos.')}
     if(i===3){S.f.rtVanessa='amiga';
       await say('vanessa','...Amiga. Está bien. Lo acepto. Por ahora.');
@@ -1546,10 +1609,937 @@ async function a1c11(){
 }
 const ACT1=[a1c0,a1c1,a1c2,a1c3,a1ft1,a1c4,a1c5,a1ft2,a1c6,a1ft3,a1c7,a1c8,a1c9,a1c10,a1c11];
 
-const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1];
+// ================= ACTO 2 · LO QUE VIO LA NIÑA DE HIELO =================
+// Ruinas heladas del Barrio Alto (misma mecánica que el bosque y la cripta)
+const RUINAS={id:'ruinas',pre:'ru_',theme:'ice',need:3,hud:'Recuerdos',vflag:'ruV',get:()=>S.f.ruN||0,set:n=>{S.f.ruN=n},foes:{w:'lobohielo',s:'eco',A:'guardian'},map:[
+'########################################',
+'#P,,,,,,,,####,,,,,,,,,,,,,,####,,,,,S,#',
+'#,,..,,,,,####,,,..,,,,s,,,,####,,,,,,,#',
+'#,,..,,r,,,,,,,,..,,,,,,,,,,,,,,,,r,,,,#',
+'#,,..,,,,,,,,,,..,,####,,,,,,,,,,..,,,,#',
+'#,,,..,,,####,..,,,####,,,w,,,,,..,,,,,#',
+'#,,,,..,,####..,,,,####,,,,,,,,..,,,####',
+'####,,..,,,,..,,,,,,,,,,,,,,,,..,,,,####',
+'####,,,..,,..,,,,r,,,,,~~~~,,..,,,,,,,,#',
+'#S,,,,,,....,,,,,,,,,~~~~~~,..,,,,r,,,,#',
+'#,,,,,,,,..,,,,,w,,,,~~~~~~..,,,,,,,,,,#',
+'#,,r,,,,,,..,,,,,,,,,,~~~~..,,,,####,,,#',
+'####,,,,,,,..,,,,,,,,,,,,..V,,,,####,,,#',
+'####,,,s,,,,..,,,,####,,..,,,,,,,,,,,,,#',
+'#,,,,,,,,,,,,..,,,####,..,,,,,,s,,,,,,,#',
+'#,,,,,####,,,,..,,,,,,..,,,,,,,,,,,,,,,#',
+'#,,r,,####,,,,,..,,,,..,,,,####,,,,r,,,#',
+'#,,,,,,,,,,,,w,,...S..,,,,,####,,,,,,,,#',
+'####,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
+'####,,,,,r,,,,,,,,####,,,,,,,,,,,,,,,,,#',
+'#####,,,,,,,,,,,,,####,,,,,,,,,,,,,,,A,#',
+'#######,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,EE#',
+'########################################']};
+
+Object.assign(FOES,{
+  eco:{n:'Eco de escarcha',hp:80,atk:24,def:8,exp:30,spr:'eco',sc:2.2,weak:'fis',act2:1,moves:[
+    {n:'Roce helado',pow:1,acc:95,fx:{st:'accDown',ch:25},w:5},{n:'Lamento',fx:{st:'atkDown',ch:100},w:2},{n:'Beber calor',pow:.8,acc:90,drainPm:5,w:2}]},
+  lobohielo:{n:'Lobo de escarcha',hp:100,atk:26,def:9,exp:36,spr:'lobohielo',sc:2.2,weak:'mag',act2:1,moves:[
+    {n:'Colmillo helado',pow:1,acc:95,fx:{st:'bleed',ch:25},w:5},{n:'Embestida en la nieve',pow:1.4,acc:80,w:3},{n:'Aullido blanco',buff:'atk',w:2}]},
+  guardian:{n:'Guardián de la Fuente',hp:300,atk:28,def:13,exp:120,spr:'guardian',sc:2,weak:'mag',act2:1,moves:[
+    {n:'Puño de hielo',pow:1.1,acc:90,w:5},{n:'Lluvia de carámbanos',pow:1.8,acc:78,fx:{st:'bleed',ch:30},w:2},{n:'Pisotón helado',pow:1.3,acc:85,fx:{st:'stun',ch:30},w:2},{n:'Escarcha en las venas',fx:{st:'defDown',ch:100},w:2}]},
+  stephanie:{n:'Stephanie Kingless',hp:260,atk:27,def:10,exp:90,spr:'stephanie',sc:2.6,human:1,fem:1,act2:1,moves:[
+    {n:'Llama Real',pow:1,acc:95,fx:{st:'bleed',ch:20},w:5},{n:'Lluvia de pétalos ardientes',pow:.55,acc:90,hits:3,w:2},{n:'Mirada de heredera',fx:{st:'accDown',ch:70},w:2},{n:'Corona de fuego',pow:2,acc:75,w:2},{n:'¡Exijo ganar!',buff:'atk',w:1}]},
+  guardia:{n:'Capitana de la Guardia Real',hp:280,atk:28,def:12,exp:90,spr:'guardia',sc:2.6,human:1,fem:1,act2:1,moves:[
+    {n:'Tajo de la Corona',pow:1.1,acc:92,w:5},{n:'Escudo al frente',fx:{st:'atkDown',ch:100},w:2},{n:'Doble tajo',pow:.7,acc:88,hits:2,w:2},{n:'Grito de la guardia',buff:'atk',w:1}]},
+  dama:{n:'La Dama del Invierno',hp:950,atk:30,def:13,exp:300,spr:'dama',spr2:'dama2',sc:1.7,weak:'mag',demon:1,fem:1,act2:1,moves:[
+    {n:'Caricia helada',pow:1.1,acc:92,fx:{st:'accDown',ch:30},w:5},{n:'Ventisca de la Fuente',pow:1.9,acc:78,w:2},{n:'Canción de cuna',fx:{st:'stun',ch:55},w:2},{n:'Abrazo de carámbanos',pow:.65,acc:88,hits:3,fx:{st:'bleed',ch:25},w:2},{n:'Beberse el calor',pow:.9,acc:90,drainPm:8,w:2}]}
+});
+function a2defaults(){ // si alguien entra al Acto 2 sin haber jugado el Acto 1
+  S.f.act=2;S.eclipse=true;S.f.uni=true;
+  if(!S.f.rtVanessa){if(S.lv<=1){S.lv=7;S.exp=0}S.f.vAwake=1;S.f.rtVanessa='amiga';S.f.felixIn=true;S.f.corwin=S.f.corwin||'libre';
+    for(const k of['mary','alice','vanessa','melanie'])S.aff[k]=Math.max(S.aff[k]||0,14);S.aff.felix=Math.max(S.aff.felix||0,8)}
+  S.aff.stephanie=S.aff.stephanie||0;S.pot=Math.max(S.pot,3);heal();save();
+}
+
+// ---------- 0. El reino
+async function a2c0(){
+  music('oscuro');a2defaults();
+  await black(['El reino de Solmira lo gobierna la casa Kingless desde hace trescientos años.','Dicen que el nombre es una broma vieja. El primer Kingless juró que nunca sería rey de nadie, solo guardián de todos. Sus hijos se pusieron la corona igual.']);
+  await black(['La Noche de Ceniza, el palacio cerró sus puertas antes que nadie.','La familia real sobrevivió entera. Trescientas doce personas, no.','A la mañana siguiente, el rey firmó dos papeles. Uno lo conoce todo el mundo: la sentencia de Aldric Drake.','El otro no lo ha leído nadie.']);
+  await black(['En el Barrio Alto hay una plaza que no se ha descongelado en diez años.','La corona la cerró con una cerca y un cartel: «Prohibido el paso por orden real».','Los niños del barrio dicen que de noche, en la plaza, alguien canta una canción de cuna.'],'red');
+  await black(['LANZA DEL ECLIPSE','Acto 2 · Lo que vio la niña de hielo'],'big');
+}
+
+// ---------- 1. El despacho de la directora
+async function a2c1(){
+  music('oscuro');
+  await bg('despacho','night');
+  await N('El despacho de la directora queda en lo alto de la Torre Norte. Libros hasta el techo, un mapa de Solmira clavado con agujas negras y una chimenea apagada.');
+  await N('Morwen Vale está de pie junto a la ventana. Tiene en la mano la llave pequeña con la que abrió los brazales. No la ha soltado en todo el día.');
+  await say('vale','Siéntense. No les voy a ofrecer té. El té es para las conversaciones que terminan bien.');
+  await say('vanessa','Grey escribió su nombre con sangre en el suelo. Dijo que usted sabe quién firmó el primer sello.');
+  await say('vale','Lo sé. Lo firmamos tres personas. Una fui yo.');
+  await say('vale','La otra fue tu padre, Drake.');
+  await N('Cam siente que el suelo se inclina. Su padre, el hombre al que ejecutaron por abrir la Grieta, firmó el sello que la cerró.');
+  const i=await choose(['«¿Mi padre cerró la Grieta? ¿Y lo dejaron morir por abrirla?»','«¿Quién fue la tercera persona?»','«Usted firmó el Edicto de Ceniza. ¿Por qué deberíamos creerle?»']);
+  if(i===0){S.f.valeQ='padre';await say('vale','Lo dejaron morir porque alguien tenía que morir. Y porque él aceptó. No me preguntes por qué aceptó. Esa respuesta no es mía.')}
+  if(i===1){S.f.valeQ='tercera';await say('vale','Una maga de escarcha. La mejor que ha tenido este reino. Murió esa misma noche.');await say('vale','Su hija duerme hoy en la Torre Oeste, Drake. Saca la cuenta.')}
+  if(i===2){S.f.valeQ='edicto';aff('vanessa',4);await say('vale','No deberían. Firmé el Edicto porque el Consejo me puso dos papeles delante: el Edicto o el cierre de la academia.');await say('vale','Elegí mal. Hoy intenté empezar a pagarlo. Va a tomar mucho tiempo.')}
+  await say('vale','Escúchenme bien, porque no lo voy a repetir. La Grieta no comió en la última luna llena. Eso es bueno. Y es terrible.');
+  await say('vale','Una herida con hambre busca primero lo que ya probó. Lo que perdió aquella noche. Y lo que perdió aquella noche fue un pedazo de hielo que sigue vivo.');
+  await say('vanessa','Habla claro. Estoy cansada de los adultos que hablan en acertijos.');
+  await say('vale','Mary Jace no duerme desde el Centinela. ¿Verdad, Drake? Vigílala. Si un día la ves caminar dormida, no la despiertes de golpe. Síguela.');
+  if(S.f.maryClue)await say('cam','Mary encontró cuarenta y un semihumanos sin tumba en la lista de muertos. Grey dijo que fueron la primera comida.');
+  if(S.f.maryClue)await say('vale','Lo sé. Y ella va a seguir tirando de ese hilo hasta encontrar a su madre en el otro extremo. No la detengas. Solo no la dejes sola.');
+  await say('vale','Una cosa más. Mañana llega una alumna nueva a la Clase Superior. Viene del palacio.');
+  await say('vale','Stephanie Kingless. La hija del rey.');
+  await say('vanessa','¿La princesa? ¿Aquí? ¿Ahora? ¿Justo cuando usted le quita los brazales a medio reino?');
+  await say('vale','No la invité yo. La mandó su padre. O ella se mandó sola, que con esa muchacha es más probable.');
+  await say('vale','No le cuenten nada de lo que hablamos aquí. No porque sea mala. Porque es una Kingless, y los Kingless tienen la mala costumbre de que todo lo que saben termina en un papel con sello.');
+  const j=await choose(['«Entendido.»','«¿Y si me pregunta por mi padre?»','«No le voy a mentir a nadie por usted.»']);
+  if(j===1)await say('vale','Le va a preguntar. Lo sé de buena fuente. Respóndele lo que sepas. Lo que no sabes, todavía no se lo puedes contar. Problema resuelto.');
+  if(j===2){S.f.valeNo=1;await say('vale','Bien. Eso dijo tu padre también, con esas mismas palabras. Le costó la cabeza. Espero que a ti te salga más barato.')}
+  await N('Al salir, Vanessa le da un codazo suave.');
+  if(S.f.rtVanessa==='unica')await say('vanessa','Una princesa. Genial. Si se te acerca mucho, la muerdo. Es broma. Un treinta por ciento broma.');
+  else if(S.f.rtVanessa==='broma')await say('vanessa','Una princesa. Ya sé que te vas a portar bien, porque soy la única. Me lo dijiste. Más o menos.');
+  else await say('vanessa','Una princesa. Lo que nos faltaba. Ten cuidado, Drake. La gente con corona siempre quiere algo.');
+}
+
+// ---------- 2. La princesa
+async function a2c2(){
+  music('princesa');
+  await bg('porton','gold');
+  await N('A la mañana siguiente, toda la academia está en el patio de entrada. Nadie los obligó. Nadie quiere perderse a una princesa.');
+  await N('El carruaje real entra por el portón. Blanco, con ruedas doradas y seis caballos que nunca han pisado un charco. Los guardias de capa roja abren la puerta.');
+  await N('Primero baja un zapato rosado. Después, un vestido que parece hecho de pétalos y de luz. Después, un pelo rosado, largo y peinado en ondas perfectas que el viento despeina en el acto.');
+  await splash('stephanie','Princesa de Solmira · Casa Kingless');
+  await say('guardia','¡Su Alteza Real, Stephanie Kingless, primera de su nombre, heredera de la Corona de Solmira y...!');
+  await say('stephanie','Sí, sí, sí. Ya saben quién soy. Gracias, capitana. Puede descansar. O irse. Mejor irse.');
+  await N('La directora Vale da un paso al frente con el discurso de bienvenida en la mano. La princesa pasa de largo. Pasa de largo por los profesores, por los inquisidores, por la Clase Superior en fila.');
+  await N('Se detiene frente a Cam. Muy cerca. Lo mira de arriba abajo, con los ojos entrecerrados, como un joyero que examina una piedra sospechosa.');
+  await say('stephanie','Tú. Cam Drake. Hijo de Aldric Drake.');
+  await say('stephanie','¿Es verdad que partiste un Centinela de Ceniza con un rayo negro? ¿Es verdad que bajaste a una cripta a sacar a siete semihumanos? ¿Es verdad que rompiste una Vara de Pureza con la mano?');
+  const i=await choose(['«Sí, sí y... más o menos.»','«¿Quién quiere saberlo?»','Hacer una reverencia: «Alteza.»']);
+  if(i===0){aff('stephanie',8);S.f.stFirst='si';await say('stephanie','¿Más o menos? ¿Qué parte es más o menos? No, no me digas. Lo voy a averiguar yo sola.')}
+  if(i===1){aff('stephanie',5);S.f.stFirst='quien';await say('stephanie','¿Quién quiere...? ¿Quién quiere saberlo? ¡La princesa de este reino quiere saberlo! ¡Hay un carruaje entero detrás de mí que lo dice!');await say('stephanie','...Me gusta. Nadie me contesta así. Lo anoto.')}
+  if(i===2){aff('stephanie',3);S.f.stFirst='reverencia';await say('stephanie','No. No, no. No me hagas reverencias. Todo el mundo me hace reverencias y nadie me dice nada. Mírame a la cara y contesta como una persona.')}
+  await N('La princesa saca de entre los pliegues del vestido un cuaderno forrado en terciopelo rosado. En la tapa, con letra dorada: «Investigación Real n.º 1».');
+  await say('stephanie','Desde hoy eres mi objeto de estudio, Cam Drake. Voy a saber todo de ti. Lo que comes, cómo peleas, qué piensas de tu padre y por qué tu rayo es negro.');
+  await say('stephanie','No es una petición. Es un decreto. Bueno, no tengo sello para decretos todavía. Pero suena igual de bonito.');
+  await N('Un murmullo recorre la fila. Felix hace un ruido raro, como un pájaro que se atraganta.');
+  await N('Entonces la temperatura baja de golpe. A Cam se le empaña el aliento. Mary Jace está a dos puestos de él, con los brazos cruzados y la escarcha subiéndole por las mangas.');
+  await say('mary','Alteza. La directora tiene un discurso. Lleva una semana escribiéndolo. Sería una lástima que nadie lo oyera.');
+  await say('stephanie','¿Y tú quién eres?');
+  await say('mary','Mary Jace. Primera del examen de ingreso. Noventa y ocho.');
+  await say('stephanie','¿Jace? ¿Como la maga Jace? ¿La de la estatua que quitaron del Puente Viejo?');
+  await N('Mary no contesta. La escarcha se le detiene en los codos. Algo se le cierra en la cara, como aquella vez en la escalinata.');
+  const j=await choose(['Cambiar de tema: «Alteza, el discurso. De verdad, es largo.»','«Mary, ¿estás bien?»','Quedarse callado']);
+  if(j===0){aff('mary',6);aff('stephanie',2);await say('stephanie','Uf. Bueno. Está bien. Discurso. Qué emoción.');await N('Mary le lanza a Cam una mirada que podría ser de gracias. O de que no vuelva a hacerlo. Con Mary nunca se sabe.')}
+  if(j===1){aff('mary',4);await say('mary','Estoy perfectamente. Y si me lo vuelves a preguntar delante de una princesa, te congelo los zapatos al suelo.')}
+  if(j===2){await N('Mary vuelve a su puesto. La princesa la sigue con los ojos, curiosa, y anota algo en el cuaderno.')}
+  await N('La directora da su discurso. Dura cuarenta minutos. La princesa no escucha ni uno: se pasa los cuarenta minutos mirando a Cam y escribiendo.');
+  await bg('pasillo');music('academia');
+  await N('Esa tarde, el rumor llega antes que nadie a la Torre Este: la princesa rechazó las habitaciones reales del ala sur. Pidió un cuarto en la Torre Este. Junto al del número doce.');
+  await say('felix','Vale le dijo que no. Que ni loca. Así que la princesa pidió el cuarto de arriba. El que está justo encima del nuestro. Y Vale no tenía ninguna regla en contra de eso.');
+  await say('felix','Cam. Hay una princesa encima de nuestro techo. Literalmente. Se oyen sus zapatos.');
+  sfx('tap');await N('Toc, toc, toc. Pasos arriba. Luego se detienen justo encima de la cama de Cam.');
+  await say('felix','...Se paró justo encima de tu cama. Eso no es normal. Eso no es normal, ¿verdad? Dime que no es normal.');
+  S.f.stUni=1;
+  await N('A la mañana siguiente, la princesa aparece en el desayuno con el uniforme azul noche de la academia, como todos. Pero le cosió cintas rosadas en los puños y en el cuello. Nadie se atreve a decirle nada.');
+  await say('stephanie','Buenos días, objeto de estudio. Primera pregunta del día: ¿por qué comes el pan antes que la sopa? ¿Es una costumbre de tu barrio o una manía personal?');
+}
+
+// ---------- 3. Clase de Historia del Reino + la sonámbula
+async function a2c3(){
+  music('aula');
+  await bg('aula');
+  await N('Aula Norte. Como el profesor Grey huyó, la directora Vale toma en persona la clase de Historia del Reino. Nadie se atreve a hablar. Ni siquiera Felix.');
+  await N('La princesa se sienta al lado de Cam sin preguntar. Abre el cuaderno rosado. Lo mira a él, escribe. Mira la pizarra, mira a Cam otra vez, escribe más.');
+  const s=await choose(['«Alteza, la pizarra está allá.»','Ignorarla y prestar atención','Escribir tú también en su cuaderno: «Deja de mirarme.»']);
+  if(s===0){aff('stephanie',4);await say('stephanie','La pizarra no partió un Centinela. Tú sí. Prioridades, Drake.')}
+  if(s===1){aff('stephanie',2);await N('Cam no la mira. Ella se acerca más, hasta que su pelo rosado le roza el hombro. Huele a jabón de rosas y a tinta cara.')}
+  if(s===2){aff('stephanie',8);S.f.stNote=1;await N('La princesa lee la nota. Se pone roja hasta las orejas. Escribe debajo, con letra furiosa: «NO». Y luego, más chiquito: «¿Me prestas tu pluma? La mía se secó.»')}
+  await say('vale','Hoy hablaremos de la Noche de Ceniza. La versión oficial. La que está en los libros de este reino.');
+  await say('vale','Hace diez años, Aldric Drake, comandante de la Guardia de Tormenta, abrió la Grieta sobre la capital usando un ritual prohibido. Murieron trescientas doce personas. Fue juzgado y ejecutado.');
+  await say('vale','La Grieta fue cerrada al amanecer por los magos de la corona. Fin de la versión oficial.');
+  await N('Lo dice como quien lee la etiqueta de un frasco de veneno. Sin mirar a nadie. Cuarenta cabezas se giran hacia Cam.');
+  await say('stephanie','Directora. ¿Qué magos de la corona? ¿Cómo se llamaban?');
+  await say('vale','No están en el libro, Alteza.');
+  await say('stephanie','Qué raro. Mi padre tiene un libro con el nombre de cada cocinero que le ha hecho una sopa. Pero no el de los magos que salvaron la capital.');
+  await N('Silencio total. Alguien en la clase general deja caer una pluma.');
+  await say('vale','Examen. Sin libros. Sobre la versión oficial.');
+  music('prueba');
+  const ok=await quiz([
+    {q:'Primera. Según la versión oficial, ¿quién abrió la Grieta?',o:['Los semihumanos del Barrio de los Brazales','Aldric Drake, con un ritual prohibido','Un demonio que cruzó solo'],a:1,good:'Correcto. Eso dice el libro.',bad:'No. El libro dice Aldric Drake. Aprenda lo que dice el libro, aunque no le guste.'},
+    {q:'Segunda. ¿Cuántas personas murieron esa noche, según el registro?',o:['Trescientas doce','Cuarenta y una','Treinta mil'],a:0,good:'Trescientas doce. Recuérdelo. Detrás de cada número hay un nombre.',bad:'Trescientas doce. No lo olvide nunca.'},
+    {q:'Tercera. ¿Qué barrio de la capital quedó cerrado por orden real después de esa noche?',o:['El Barrio de las Goteras','El Barrio de los Brazales','El Barrio Alto, con su plaza'],a:2,good:'El Barrio Alto. Correcto. La Plaza de la Fuente sigue cerrada.',bad:'No. El Barrio Alto. La Plaza de la Fuente sigue cerrada hasta hoy.'},
+    {q:'Última. Pregunta personal, señor Drake. ¿Usted cree la versión oficial?',o:['Sí. Es lo que dice el libro.','No. Mi padre no dijo nada en su juicio, y nadie calla así si es culpable.','No lo sé todavía. Por eso estoy aquí.'],a:2,good:'...Buena respuesta. La única honesta. Cinco puntos más.',bad:'Esa pregunta no tenía respuesta correcta, señor Drake. Pero había una honesta, y no era esa.'}
+  ],'vale');
+  S.f.quiz2=ok;music('aula');
+  if(ok===4){await say('vale','Cuatro de cuatro. Su padre también sabía exactamente lo que el libro decía. Y nunca le creyó.');gainExp(40,'Examen perfecto')}
+  else if(ok>=2){await say('vale',`${ok} de cuatro. Suficiente. La historia es un campo de batalla, señor Drake. Hay que conocer el terreno.`);gainExp(20,'Examen aprobado')}
+  else await say('vale','Repase, señor Drake. Uno no puede desmentir un libro que no ha leído.');
+  await N('Cuando la directora nombra la Plaza de la Fuente, Mary se levanta. No pide permiso. Sale del aula con la cara blanca y deja detrás un camino de escarcha en el suelo de madera.');
+  await say('stephanie','(en voz baja) Anotado. La de hielo y la Plaza de la Fuente. Hay algo ahí.');
+  // de noche
+  await bg('pasillo','night');music('hielo');
+  await N('Esa noche, a las tres de la mañana, Cam se despierta de frío. La ventana está cubierta de escarcha por dentro. Felix ronca con la nariz roja.');
+  await N('En el pasillo hay huellas de pies descalzos. Cada huella es una flor de hielo.');
+  await N('Al fondo, junto a la escalera, Mary Jace camina en camisón, con los ojos abiertos y vacíos. No parpadea. Las antorchas se apagan cuando pasa a su lado.');
+  await say('mary','(dormida) Quieta... quieta. Mamá dijo quieta. Si me muevo se rompe. Si me muevo se la lleva.');
+  const i=await choose(['Seguirla sin despertarla, como dijo Vale','Tomarla de la mano con cuidado','Llamarla por su nombre, despacio']);
+  if(i===0){S.f.sonam='seguir';aff('mary',4);await N('Cam la sigue escaleras abajo, por el patio, hasta el portón de la academia. Mary pone las manos en el hierro. El hierro se congela. Al otro lado, lejos, se ve el Barrio Alto.')}
+  if(i===1){S.f.sonam='mano';aff('mary',8);await N('La mano de Mary está tan fría que quema. Pero al contacto, ella deja de caminar. Aprieta los dedos de Cam con una fuerza que no tiene despierta.');await say('mary','(dormida) Tú otra vez. El niño de las chispas. No me sueltes. No me sueltes esta vez.')}
+  if(i===2){S.f.sonam='nombre';aff('mary',5);await say('cam','Mary. Mary, soy yo. Drake.');await say('mary','(dormida) Drake. ...Drake no. El niño no tenía nombre. Tenía chispas.')}
+  sfx('tap');
+  await N('Un ruido detrás. Cam se gira. En lo alto de la escalera, la princesa Stephanie, en bata de seda rosada, con el cuaderno apretado contra el pecho y una vela en la mano.');
+  await say('stephanie','¡No te estaba siguiendo! Estaba... paseando. A las tres de la mañana. Es una costumbre real. Muy antigua.');
+  await say('stephanie','...¿Qué le pasa? Tiene los ojos abiertos. Y está nevando. Adentro. Drake, está nevando adentro.');
+  const j=await choose(['«Ayúdame a llevarla a su cuarto. Y no lo anotes.»','«Vuelve a tu cuarto, Alteza. Esto no es para tu cuaderno.»','«Shh. Si la despiertas de golpe, puede pasar algo malo.»']);
+  if(j===0){aff('stephanie',8);S.f.stHelp=1;await N('Entre los dos llevan a Mary a la Torre Oeste. La princesa le pone su propia bata encima, aunque se queda tiritando en camisón.');await say('stephanie','No lo voy a anotar. ...Bueno, lo voy a anotar. Pero en una página aparte. Una página que nadie va a leer. Ni yo.')}
+  if(j===1){aff('stephanie',2);await say('stephanie','No me des órdenes. ...Pero está bien. Por esta vez. Solo porque está nevando adentro y eso me da miedo.')}
+  if(j===2){aff('stephanie',5);await N('La princesa se tapa la boca con las dos manos. Baja la escalera de puntitas, como si el suelo fuera de cristal.');await say('stephanie','(susurrando) ¿Así? ¿Así está bien?')}
+  await N('Cuando Mary está en su cama, dormida de verdad, Cam ve algo en su mesa de noche: una cinta azul de niña, vieja, descolorida. Y un papel arrugado con una sola frase escrita una y otra vez: «No me moví».');
+}
+
+// ---------- tardes libres del Acto 2
+const FT2={
+  mary:{l:'Mary · Biblioteca Mayor',bg:'biblioteca',async run(v){
+    music('hielo');
+    if(v===1){await N('Mary está en la misma mesa de siempre. Pero esta vez no lee. Dibuja. Una plaza con una fuente, una y otra vez, siempre desde el mismo ángulo: como la vería una niña bajita.');
+      await say('mary','No preguntes. Es un ejercicio de memoria. Dibujo lo que recuerdo para ver qué falta.');
+      const i=await choose(['«¿Y qué falta?»','Sentarse a su lado y mirar el dibujo en silencio','«Anoche caminaste dormida. Te llevé a tu cuarto.»']);
+      if(i===0){aff('mary',8);await say('mary','Falta un pedazo. Mi madre está en la fuente. Yo estoy en el borde. Y entre las dos hay... algo. Alguien. No lo puedo dibujar. Cada vez que lo intento, me tiembla la mano.')}
+      if(i===1){aff('mary',10);await N('Ella sigue dibujando. Al rato, sin mirarlo, pone otra hoja delante de Cam y le pasa un carboncillo.');await say('mary','Dibuja tú algo. Lo que sea. Me pone nerviosa que me mires.');await N('Cam dibuja una lanza. Mary la mira mucho tiempo. Demasiado.')}
+      if(i===2){aff('mary',6);S.f.maryKnows=1;await say('mary','...Lo sé. Me desperté con un olor a tormenta en las manos. Pensé que lo había soñado.');await say('mary','Gracias. No se lo digas a nadie. Y menos a la de rosado.')}}
+    else{await N('La biblioteca, ya de noche. Mary tiene el dibujo de la fuente terminado. Entre la madre y la niña dibujó, por fin, una figura pequeña. Un niño. Con chispas negras en las manos.');
+      await say('mary','Lo soñé otra vez. El niño de las chispas. Me tomaba de la mano y me decía algo. No me acuerdo qué.');
+      await say('mary','Drake. ¿Tú dónde estabas la Noche de Ceniza?');
+      const i=await choose(['«En mi casa. Creo. No me acuerdo bien de esa noche.»','«No lo sé, Mary. Y eso me asusta.»','«¿Por qué? ¿Crees que era yo?»']);
+      if(i===0){aff('mary',6);await say('mary','Nadie se acuerda bien de esa noche. Es raro, ¿no? Toda una ciudad con el mismo agujero en la memoria.')}
+      if(i===1){aff('mary',10);await say('mary','A mí también. Es lo primero que nos asusta igual.')}
+      if(i===2){aff('mary',8);S.f.maryDrew=1;await N('Mary no contesta. Mira el dibujo, mira a Cam, y guarda la hoja en su libro de escarcha sin decir nada.')}}
+  }},
+  stephanie:{l:'Stephanie · Jardín del ala sur',bg:'patio',cls:'gold',async run(v){
+    music('princesa');
+    if(v===1){await N('La princesa tomó el Patio de Armas. Literalmente. Mandó traer una mesa de té, un mantel bordado y cuatro guardias que miran a todos lados menos a ella.');
+      await say('stephanie','¡Drake! Siéntate. Te invito el té. Bueno, el reino te invita el té. Es lo mismo pero suena más grande.');
+      await say('stephanie','Pregunta número cuarenta y siete: ¿qué se siente ser odiado por todo un reino?');
+      const i=await choose(['«Se siente igual que tomar té con la princesa de ese reino.»','«Uno se acostumbra. Mi madre no.»','«¿Qué se siente ser amada por todo un reino?»']);
+      if(i===0){aff('stephanie',8);await say('stephanie','...Eso fue muy grosero. Y muy bueno. Lo anoto con estrellita.')}
+      if(i===1){aff('stephanie',10);S.f.stMama=1;await say('stephanie','Tu madre. No había pensado en tu madre. En los libros solo sale tu padre. Como si las familias de los traidores no tuvieran madres.');await say('stephanie','...Le voy a mandar algo. No sé qué. Algo útil. Una manta, o diez.')}
+      if(i===2){aff('stephanie',6);await say('stephanie','Nadie me ama, Drake. Aman la corona. La corona va encima de mi cabeza, y la gente le habla al sombrero.');await say('stephanie','...No anotes eso. Digo, no lo recuerdes.')}}
+    else{await N('La mesa de té otra vez. Esta vez no hay guardias. La princesa los mandó a «contar palomas».');
+      await say('stephanie','Drake, te voy a confesar algo. Pero si se lo cuentas a alguien, te mando a la torre de los presos. Tengo una. Bueno, mi padre tiene una.');
+      await say('stephanie','No tengo amigos. Ni uno. Tengo damas de compañía que me dicen que todo me queda precioso. Eres la primera persona que me dice que no a la cara.');
+      const i=await choose(['«Entonces tienes uno.»','«Sigue haciendo preguntas raras y tendrás más.»','«Las damas de compañía tienen razón. Ese moño te queda precioso.»']);
+      if(i===0){aff('stephanie',12);S.f.stFriend=1;await say('stephanie','...Uno. Tengo uno. Lo voy a escribir en la primera página del cuaderno. Con tinta de oro.')}
+      if(i===1){aff('stephanie',6);await say('stephanie','Mis preguntas no son raras. Son científicas. Y reales. Científicas y reales.')}
+      if(i===2){aff('stephanie',8);await say('stephanie','¡No! ¡No hagas eso! ¡Tú no! Tú eres el que dice la verdad. Si tú también me dices que estoy preciosa, ya no sé a quién creerle.');await N('Se tapa la cara con el cuaderno. Pero se le ven las orejas, rojas como fresas.')}}
+  }},
+  vanessa:{l:'Vanessa · Botica Baltimore',bg:'barrio',async run(v){
+    music('casa');
+    if(v===1){await N('El Barrio de los Brazales sin toque de queda. La gente sale de noche por primera vez en diez años. Hay música en la plaza del pozo. La Botica Baltimore tiene la puerta abierta.');
+      await N('Detrás del mostrador, el retrato ya no tiene la tela negra. Es una mujer de pelo oscuro y ojos rojos, sonriendo con los colmillos al aire.');
+      await say('vanessa','Mi padre lo destapó anoche. No dijo nada. Lo destapó y se sentó a mirarlo dos horas. Después se fue a dormir.');
+      const i=await choose(['«Se parece a ti cuando sonríes.»','«¿Cómo se llamaba?»','Ayudarla a moler hierbas en el mortero']);
+      if(i===0){aff('vanessa',10);await say('vanessa','Yo no sonrío así. ...Bueno, ahora sí. Por tu culpa.')}
+      if(i===1){aff('vanessa',8);await say('vanessa','Selina. Selina Baltimore. Es la primera vez que lo digo en voz alta fuera de esta casa.')}
+      if(i===2){aff('vanessa',6);await N('Muelen hierbas una hora. El padre de Vanessa pasa, ve a Cam con el mortero, y por primera vez dice una frase entera: «Muy fino. Más grueso».')}}
+    else{await N('La azotea de la Torre Este. Vanessa trajo dos tazas otra vez. Esta vez las dos huelen normal.');
+      if(S.f.rtVanessa==='unica')await say('vanessa','La princesa te sigue como un perrito con corona. No me molesta. Me molesta muchísimo. Son cosas distintas.');
+      else await say('vanessa','La princesa te sigue a todas partes. Felix ya hace apuestas. Yo aposté a que te cansas tú primero.');
+      await say('vanessa','Y Mary... Mary está mal, Drake. Huele a nieve todo el tiempo. Hasta en sueños. Ten cuidado con ella. No porque sea peligrosa. Porque está rota, y lo roto corta.');
+      const i=await choose(['«Tú también estabas rota. Y mírate.»','«¿Celosa?»','«Lo sé. Por eso no la voy a dejar sola.»']);
+      if(i===0){aff('vanessa',10);await say('vanessa','Yo sigo rota. Solo aprendí dónde están los pedazos. ...Gracias por ayudarme a encontrarlos.')}
+      if(i===1){aff('vanessa',6);await say('vanessa','Hija de boticario, Drake. Sé exactamente cuánto veneno lleva un té. No me provoques.')}
+      if(i===2){aff('vanessa',8);await say('vanessa','Eso. Eso es lo que me gusta de ti. Aunque a veces me gustaría que te quedaras un poco menos con todos.')}}
+  }},
+  alice:{l:'Alice · Capilla de la Luz',bg:'capilla',async run(v){
+    music('aula');
+    if(v===1){await N('Alice prende las velas de la Noche de Ceniza. Pero hoy son trescientas trece. Prendió una nueva. La deja aparte, junto a las otras dos que nunca cuenta.');
+      await say('alice','Por la madre de Vanessa. No estaba en la lista. Grey la borró. Yo la vuelvo a escribir con fuego.');
+      await say('alice','La princesa vino a la capilla ayer. Se arrodilló. No rezó. Me preguntó si la Luz sabe mentir.');
+      const i=await choose(['«¿Y qué le dijiste?»','«¿La Luz sabe mentir?»','Prender una vela para la madre de Mary']);
+      if(i===0){aff('alice',8);await say('alice','Que la Luz no. Que los que hablan en su nombre, todo el tiempo. Se fue muy pensativa. Creo que le gustó.')}
+      if(i===1){aff('alice',6);await say('alice','La Luz no habla, Drake. Por eso nunca miente. Los que mienten somos los que la traducimos.')}
+      if(i===2){aff('alice',10);S.f.aliceIria=1;await N('Cam la prende. Esta vez la chispa sale azul, no negra. Alice abre mucho los ojos.');await say('alice','...Eso no lo había visto nunca. Tu fuego cambió de color. Por ella.')}}
+    else{await N('La capilla de noche. Alice tiene otra vez el libro de cuentas de la Orden. Esta vez lo tiene abierto en una página arrancada a medias.');
+      await say('alice','La Orden tiene una partida más vieja que la de Grey. Diez años. «Pensión de la Casa Jace.» Cada mes, desde la Noche de Ceniza. Firmada por la Corona.');
+      await say('alice','La Corona le paga una pensión a la hija de una mujer que, según los libros, murió por accidente. ¿Desde cuándo la Corona paga los accidentes, Drake?');
+      const i=await choose(['«Desde que no fueron accidentes.»','«¿Mary lo sabe?»','«Alice, deja de robar libros de la Orden.»']);
+      if(i===0){aff('alice',8);S.f.alicePension=1;await say('alice','Eso pienso yo. La pensión no es caridad. Es silencio, pagado a plazos.')}
+      if(i===1){aff('alice',6);S.f.alicePension=1;await say('alice','No. Y no voy a ser yo quien se lo diga. Pero alguien tiene que hacerlo. Y creo que va a ser alguien con chispas en las manos.')}
+      if(i===2){aff('alice',4);await say('alice','No los robo. Los leo fuera de su sitio. La Luz entiende de geografía.')}}
+  }},
+  melanie:{l:'Melanie · Patio de Armas',bg:'patio',async run(v){
+    music('prueba');
+    if(v===1){await N('Melanie entrena con la cinta azul en el pelo. La princesa está sentada en la valla, mirando. Melanie hace como que no la ve. Lo hace muy mal.');
+      await say('melanie','Drake. Dile a tu princesa que deje de mirarme. Me pone nerviosa. Cada vez que fallo, anota.');
+      const i=await choose(['«No es mi princesa.»','«Entrena conmigo. Así te mira a los dos.»','«Fallas porque estás pensando en tu padre.»']);
+      if(i===0){aff('melanie',6);await say('melanie','Ah, ¿no? Pues ella cree que sí. Lo dice en voz alta. Muy alta.')}
+      if(i===1){aff('melanie',10);await N('Entrenan juntos. La princesa aplaude cada golpe, incluso los que fallan. Melanie termina riéndose, contra su voluntad.');await say('melanie','Bueno. Es útil para algo. Aplaude con ganas.')}
+      if(i===2){aff('melanie',8);S.f.melPadre=1;await say('melanie','...Mi padre me volvió a escribir. Dice que la princesa está aquí para vigilarte. Que el rey la mandó. Que me aleje antes de que caiga la corona encima de todos.')}}
+    else{await N('Melanie te espera en el patio con dos espadas de práctica. Te lanza una.');
+      await say('melanie','Te prometí que algún día te iba a ganar un duelo limpio. Hoy no. Hoy solo quiero pegarle a algo que no sea un poste.');
+      await say('melanie','Mi padre arrestó al tuyo la mañana después de la Noche de Ceniza. Esta semana le pregunté por carta dónde lo arrestó. Me contestó: «En la Plaza de la Fuente. Tenía a su hijo en brazos».');
+      const i=await choose(['«¿A mí? ¿Yo estaba ahí?»','«Tu padre nunca lo dijo en el juicio.»','Bajar la espada sin decir nada']);
+      if(i===0){aff('melanie',10);S.f.melPlaza=1;await say('melanie','Eso dice. Que tenías diez años y no te despertabas. Que tenías las manos negras como el carbón.')}
+      if(i===1){aff('melanie',8);S.f.melPlaza=1;await say('melanie','No. Porque no hubo juicio de verdad. Alice tiene razón: no hay papeles. Mi padre arrestó a un hombre con un niño dormido en brazos, y lo mataron a la semana.')}
+      if(i===2){aff('melanie',6);S.f.melPlaza=1;await N('Melanie baja la suya también. Se sientan en la arena, uno al lado del otro, sin pelear.');await say('melanie','Lo arrestó en la Plaza de la Fuente. Contigo en brazos. Perdón. No sé por qué te pido perdón yo.')}}
+  }},
+  felix:{l:'Felix · Habitación catorce',bg:'dormitorio',async run(v){
+    music('casa');
+    if(v===1){await N('Felix tiene un plato de pasteles de crema en la cama. Pasteles caros. Del palacio.');
+      await say('felix','Antes de que digas nada: sí, la princesa me sobornó. Seis pasteles a cambio de tu horario. Ya me comí cuatro. No hay devoluciones.');
+      const i=await choose(['Comerse uno de los dos que quedan','«Felix. Otra vez vendiéndome.»','«¿Al menos le diste un horario falso?»']);
+      if(i===0){aff('felix',8);await say('felix','¡Eh! ...Bueno, es justo. Es tu horario. Te corresponde un pastel por derechos de autor.')}
+      if(i===1){aff('felix',4);await say('felix','¡No es lo mismo! ¡Ella no quiere hacerte daño! Quiere saber a qué hora te bañas para... no, eso suena mal. Para saber cuándo no buscarte. Eso.')}
+      if(i===2){aff('felix',10);S.f.felFalso=1;await say('felix','Le dije que los martes cantas en el coro de la capilla. Mañana la vas a ver ahí esperándote con su cuaderno. Es mi obra maestra.')}}
+    else{await N('Felix está sentado en la ventana, con una carta abierta en las rodillas. Por primera vez desde que lo conoces, no habla primero.');
+      await say('felix','Las deudas de mi padre desaparecieron. Todas. Alguien las pagó esta mañana. Sin firma. Con sello rojo.');
+      await say('felix','El sello tiene una corona, Cam. La corona de los Kingless.');
+      const i=await choose(['«¿La princesa?»','«¿El rey?»','«Lo que sea, no se lo debes a nadie. Las deudas eran de tu padre.»']);
+      if(i===0){aff('felix',6);await say('felix','Le pregunté. Se puso roja y me dijo que no sabe de qué le hablo. Luego me regaló otro pastel. Así que sí, fue ella. Y no quiere que se sepa.')}
+      if(i===1){aff('felix',6);S.f.felRey=1;await say('felix','Eso me da miedo. Grey compró las deudas para que te vigilara. Si ahora las compra el rey... ¿qué va a querer él?')}
+      if(i===2){aff('felix',10);await say('felix','...Eso es lo más bonito que me han dicho desde que me dijiste que te gané a las cartas. Lo cual, aclaro, nunca pasó.')}}
+  }}
+};
+async function freeTime2(n){
+  S.f.ft2=S.f.ft2||{};
+  await bg('pasillo','gold');music('academia');
+  await N(n===4?'La academia vuelve a respirar. Por primera vez en semanas, una tarde entera sin nada que salvar.':n===1?'Pasan unos días. La princesa ya tiene el cuaderno por la mitad. Mary sigue sin dormir.':n===2?'Otra tarde libre. Los rumores dicen que la Plaza de la Fuente cruje de noche, como un lago que se va a romper.':'Mañana es luna llena. La primera desde que la Grieta se quedó con hambre.');
+  await N('Tarde libre. ¿Con quién pasa Cam la tarde?');
+  const keys=Object.keys(FT2);
+  const i=await choose(keys.map(k=>FT2[k].l+((S.f.ft2[k]||0)>=2?' (ya la conoces bien)':'')));
+  const k=keys[i];S.f.ft2[k]=(S.f.ft2[k]||0)+1;
+  await bg(FT2[k].bg,FT2[k].cls||'');
+  const v=S.f.ft2[k];
+  if(v<=2)await FT2[k].run(v);
+  else{await N(k==='felix'?'Felix y Cam se quedan despiertos hasta tarde, hablando de nada. A veces eso es justo lo que hace falta.':`Cam pasa la tarde con ${CH[k].n}. No pasa nada especial. Y por eso mismo, se siente especial.`);aff(k,4)}
+  S.f.lastFT2=k;save();
+}
+async function a2ft1(){await freeTime2(1)}
+async function a2ft2(){await freeTime2(2)}
+async function a2ft3(){await freeTime2(3)}
+
+// ---------- 4. La princesa no se rinde
+async function a2c4(){
+  music('princesa');
+  await bg('pasillo');
+  await N('Día doce de la Investigación Real. La princesa aparece en todas partes.');
+  await N('En el comedor, sentada enfrente. En la biblioteca, detrás del estante de Botánica. En el Patio de Armas, en la valla. En la puerta del baño de los chicos, de espaldas, con el cuaderno, «solo para saber cuánto tardas».');
+  await say('felix','Cam, tienes que esconderte. Por tu salud mental. Y por la mía, que duermo debajo de sus zapatos.');
+  toast('Escóndete de la princesa: tres intentos',3200);
+  const spots=[['Detrás de la estatua del fundador','En el armario de las escobas','Entre los alumnos de la clase general'],['En la torre del reloj','En la cocina, detrás de los sacos de harina','Debajo de la mesa del comedor'],['En la capilla, en la primera banca','En el tejado de la Torre Este','En la cama de Felix, bajo las mantas']];
+  const caught=['¡Ajá! El fundador no tiene sombra de lanza. Tú sí. Anotado: escondite número uno, pésimo.','¡Te encontré! Huele a escoba y a vergüenza. Anotado: escondite número dos, peor.','¡AJÁ! ¡Te vi! Bueno, te olí. Anotado: escondite número tres. No hay escondite número cuatro, Drake. Ya me sé todos.'];
+  let hid=0;
+  for(let r=0;r<3;r++){const j=await choose(spots[r]);
+    if(r===2&&j===1){hid=1;await N('Desde el tejado de la Torre Este se ve toda la academia. Cam ve a la princesa abajo, dando vueltas por el patio, cada vez más enojada.');await N('Al rato se sienta en un banco y deja el cuaderno a un lado. Y se queda mirando al cielo, sola, como si de verdad hubiera perdido algo.');break}
+    await say('stephanie',caught[r])}
+  S.f.hide=hid;
+  if(hid){await N('Cam baja del tejado. No sabe muy bien por qué. Se sienta en el otro extremo del banco.');await say('stephanie','...Ganaste. Una vez. No te acostumbres.');aff('stephanie',8)}
+  else aff('stephanie',4);
+  await say('stephanie','Drake. Ya sé lo que comes, cuánto duermes y que roncas bajito. Me falta lo único importante. Y no te lo puedo preguntar. Te lo tengo que ver.');
+  await say('stephanie','Quiero ver tu rayo. De cerca. En un duelo. Ahora.');
+  const i=await choose(['«No peleo con princesas.»','«Está bien. Pero no me voy a dejar ganar.»','«¿Y si te hago daño? Tu padre me cuelga.»']);
+  if(i===0)await say('stephanie','Qué bueno, porque no vas a pelear con una princesa. Vas a pelear con Stephanie. Ella sí pelea. La princesa mira.');
+  if(i===1){aff('stephanie',6);await say('stephanie','Si te dejas ganar, te mando a la torre de los presos. Y si me ganas, también, pero con una manta.')}
+  if(i===2){aff('stephanie',3);await say('stephanie','Mi padre ya colgó a un Drake. No va a colgar a otro. No mientras yo... no mientras yo esté mirando.')}
+  await bg('patio');
+  await N('Patio de Armas. Media academia se juntó en la valla. El examinador, con el brazo todavía en cabestrillo, se frota la cara con la mano buena.');
+  await say('ex','Primero un Hale, ahora una Kingless. Drake, ¿tú no puedes pelear con gente normal? A primera sangre. Y que nadie le rompa nada a la heredera, que el papeleo de eso es una guerra.');
+  await N('La princesa se quita los guantes de encaje. Entre sus palmas se enciende una llama rosada, brillante, que no quema el aire sino que lo hace cantar.');
+  await say('stephanie','Llama Real. La tienen todos los Kingless. Mi padre la usa para prender la chimenea. Yo la uso para esto.');
+  heal();
+  await fightUntilWin({foe:'stephanie',where:'hall',intro:'¡Stephanie Kingless enciende la Llama Real!',after:'princesa'},'La princesa baja las manos. «¿Ya? ¿Eso era todo? Levántate, Drake. No vine desde el palacio para esto.»');
+  await N('Al último golpe, el rayo negro de Cam y la llama rosada chocan en el aire. Por un instante, el patio entero se llena de chispas de los dos colores.');
+  await N('La princesa cae sentada en la arena. Tiene el pelo despeinado, una mancha de hollín en la nariz y la sonrisa más grande que nadie le ha visto nunca.');
+  await say('stephanie','Es el mismo. Es el mismo rayo.');
+  await say('cam','¿El mismo que qué?');
+  await N('Ella mira a los lados. Hay demasiada gente. Lo toma de la manga y se lo lleva detrás de la armería, donde no hay nadie.');
+  music('oscuro');
+  await say('stephanie','La Noche de Ceniza yo tenía diez años. Mi padre cerró las puertas del palacio y nos encerró a mi madre y a mí en la torre más alta. Desde la ventana se veía toda la ciudad ardiendo.');
+  await say('stephanie','Y vi un rayo. Negro. Subió desde el Barrio Alto, desde una plaza con una fuente. Pegó en la Grieta. Y la Grieta se cerró.');
+  await say('stephanie','Al día siguiente, mi padre dijo que Aldric Drake había abierto la Grieta con un rayo negro. Y yo pensé: no. Yo lo vi. El rayo la cerró.');
+  await say('stephanie','Tenía diez años. Nadie le cree a una niña de diez años. Ni siquiera la niña. Diez años pensando que me lo había inventado.');
+  await say('stephanie','Hasta que el mes pasado llegó un informe al palacio: el hijo de Drake partió un Centinela de Ceniza con un rayo negro. Y me escapé. Bueno, le dije a mi padre que quería estudiar. Pero me escapé.');
+  const k=await choose(['«¿Por eso me sigues a todas partes?»','«No sé qué pasó esa noche. No me acuerdo de nada.»','«Gracias por creerle a esa niña.»']);
+  if(k===0){aff('stephanie',6);await say('stephanie','Te sigo porque quiero saber si eres real. Si lo que hiciste es verdad. Si lo que yo vi es verdad. Si tú eres verdad, entonces yo no estaba loca.')}
+  if(k===1){aff('stephanie',8);S.f.stMem=1;await say('stephanie','¿Nada? ¿Nada de nada? ...Entonces somos dos con un agujero en la misma noche. Lo vamos a llenar juntos. Es una orden real. Con sello.')}
+  if(k===2){aff('stephanie',12);S.f.stThanks=1;await N('La princesa abre la boca. La cierra. Se le llenan los ojos de lágrimas, de golpe, como a los niños.');await say('stephanie','¡No me hagas llorar detrás de una armería! ¡Soy la heredera de un reino! ...Gracias. Idiota. Gracias.')}
+  await say('stephanie','Una cosa más. Escuché a la directora hablar con un inquisidor. La Plaza de la Fuente cruje de noche. Y la que está escuchando ese ruido desde la Torre Oeste es tu amiga de hielo.');
+}
+
+// ---------- 5. La Plaza de la Fuente
+async function a2c5(){
+  music('hielo');
+  await bg('biblioteca');
+  await N('Esa misma tarde, Mary encuentra a Cam en la biblioteca. Tiene el abrigo puesto y la cinta azul de niña atada a la muñeca.');
+  await say('mary','Voy a ir a la Plaza de la Fuente. Hoy. Llevo diez años sin atreverme y esta mañana me desperté con la cara llena de escarcha y la palabra «ven» escrita en el espejo. Con mi letra.');
+  await say('mary','No te estoy pidiendo que vengas. Te estoy avisando. Por si no vuelvo, que alguien sepa dónde buscar.');
+  const i=await choose(['«Voy contigo.»','«Mary, eso suena exactamente a una trampa.»','«Si no vuelves, te voy a buscar. Así que mejor voy de una vez.»']);
+  if(i===0)aff('mary',6);
+  if(i===1){aff('mary',4);await say('mary','Claro que es una trampa. Por eso voy. Las trampas son la única forma de saber quién las puso.')}
+  if(i===2)aff('mary',10);
+  await say('mary','...Está bien. Pero la plaza está cerrada por orden real. Hay guardias de la corona en la cerca. No nos van a dejar...');
+  await say('stephanie','¿Cerrada por orden real? ¿Alguien dijo orden real?');
+  await N('La princesa sale de detrás del estante de Botánica. Tiene el cuaderno, un abrigo de piel rosado y una sonrisa de quien lleva media hora escuchando.');
+  await say('mary','...¿Nos estabas espiando?');
+  await say('stephanie','Estaba investigando. En voz baja. Y mi orden real es más real que cualquier cerca. Así que o voy con ustedes, o no van.');
+  const j=await choose(['«Viene con nosotros.»','Mirar a Mary: «Tú decides.»']);
+  if(j===1){aff('mary',6);await say('mary','...Que venga. Pero si anota algo de mi madre en ese cuaderno, se lo congelo.');await say('stephanie','Trato hecho. Anotaré en el aire.')}
+  else{aff('stephanie',4);await N('Mary suspira. Una nubecita de escarcha le sale de la boca.')}
+  await bg('ruinas','night');
+  await N('El Barrio Alto. Calles de casas ricas, con balcones y escudos de familia. Todas vacías. Todas con las ventanas reventadas hacia afuera, como si algo hubiera respirado muy fuerte desde dentro.');
+  await N('La princesa enseña su anillo al guardia de la cerca. El guardia palidece, hace una reverencia y abre el candado sin decir nada.');
+  await N('Del otro lado, todo es hielo. Las calles, las fuentes, los faroles. Hay gente congelada en mitad de la carrera, con la boca abierta, desde hace diez años. Mary camina entre ellos sin mirarlos.');
+  await say('stephanie','(muy bajo) Mi padre dijo que esta plaza se cerró por peligro de derrumbe. No dijo que había gente adentro.');
+  await say('mary','Mi madre está en la fuente. En el centro. Lo sé. Siempre lo supe. Busquemos tres cosas antes de llegar. Las tres cosas que yo dejé aquí.');
+  await say('mary','Mi cinta. Mi recuerdo. Y el niño.');
+  toast('Explora las ruinas heladas: 3 recuerdos y la salida al centro de la plaza',4200);
+  heal();S.pot=Math.max(S.pot,3);save();
+  music('bosque');
+  await forest({
+    fight:async k=>{bgEl.style.backgroundImage='url(assets/ruinas.jpg)';bgEl.className='night';const ok=await battle({foe:k,where:'ice',allies:['mary','stephanie'],after:'bosque'});if(!ok){heal();await N('Cam abre los ojos en la nieve. Mary le está frotando las manos para que no se le congelen. La princesa le grita al monstruo que se fue, en idioma real.');hideText()}return ok},
+    pick:ruinaClue,
+    v:ruinaEstatuas
+  },RUINAS);
+  await bg('ruinas','night');
+  await N('El centro de la plaza. La fuente es un bloque de hielo del tamaño de una casa, azul y transparente.');
+  await N('Adentro, flotando, hay una mujer de pelo blanco con los brazos abiertos. Tiene los ojos cerrados. Parece dormida. Lleva diez años así.');
+  await say('mary','...Mamá.');
+  await N('Mary pone la mano en el hielo. Y el hielo responde. Desde dentro, despacio, la mujer abre los ojos.');
+  await N('Son negros. Completamente negros. Y sonríe con una boca que es demasiado ancha para una cara humana.');
+  shake();sfx('big');
+  await say('dama','Ya era hora, mi amor. Te tardaste diez años.');
+  await N('Mary retrocede. La fuente cruje. La sonrisa de la mujer se cierra despacio, y sus ojos vuelven a cerrarse, como si nunca se hubieran abierto.');
+  await say('stephanie','Eso... eso no era una persona. ¿Verdad? Díganme que no era una persona.');
+  await say('mary','Era la cara de mi madre. Pero no era mi madre. Mi madre nunca me llamaba «mi amor». Me llamaba «copito».');
+  await N('Salen de la plaza sin hablar. Detrás, en el silencio del hielo, alguien empieza a cantar una canción de cuna.');
+  gainExp(30,'Ruinas heladas');
+}
+async function ruinaClue(n){
+  const C=[
+    async()=>{await N('Recuerdo: una cinta azul de niña, congelada al borde de una fuente pequeña. Es igual a la que Mary lleva en la muñeca. Es la otra mitad.');
+      await say('mary','Mi madre me hizo dos trenzas esa noche. Para la fiesta del barrio. Una cinta se perdió. Diez años guardando una sola.');aff('mary',3)},
+    async()=>{await N('Recuerdo: una página de cuaderno, protegida en un bloque de hielo como en un frasco. Letra de mujer, apurada.');
+      await N('«Si el sello funciona, Mary no va a recordar nada. Morwen dice que es mejor así. Que una niña no puede cargar con esto. Perdóname, copito. Quédate quieta. Quédate quieta y no tengas miedo.»');
+      await say('mary','...Quédate quieta. Era ella. Era su voz. Durante diez años pensé que me había congelado de miedo.');await N('Mary aprieta el papel contra el pecho. No llora. La escarcha sí: le cae de las pestañas como si lloviera hacia abajo.')},
+    async()=>{await N('Recuerdo: una lanza de juguete, de madera, quemada de negro de punta a punta. Tallado en el mango, con letra torcida de niño: «C. D.».');
+      await say('stephanie','C. D. ...Cam Drake. Drake, esta es tuya.');
+      await N('Cam la toma. Y por un segundo no está en la plaza. Está aquí mismo, pero diez años antes, y le arden las manos, y una voz grave le dice: «No sueltes, hijo. Si sueltas, se la lleva».');
+      await N('El recuerdo se corta como un hilo. Cam está de rodillas en la nieve. Mary le está sujetando la cara con las dos manos heladas.');
+      await say('mary','Estabas aquí. Tú estabas aquí esa noche. El niño de las chispas eras tú.');S.f.lanzita=1;aff('mary',5)}
+  ];
+  sfx('seal');await C[Math.min(n,3)-1]();hideText();
+}
+async function ruinaEstatuas(){
+  music('oscuro');
+  await N('En una esquina de la plaza, doce personas congeladas forman un círculo. No huían. Estaban tomadas de las manos, mirando hacia la fuente.');
+  await N('En las capas llevan bordada una estrella de seis puntas. La princesa la reconoce antes que nadie.');
+  await say('stephanie','Es el escudo de los magos de la corona. Los que, según la versión oficial, cerraron la Grieta al amanecer.');
+  await say('stephanie','No la cerraron al amanecer. No la cerraron nunca. Están aquí. Congelados. Sosteniendo algo.');
+  const i=await choose(['«Están sosteniendo el sello. Desde hace diez años.»','Poner la mano en el hombro de la princesa','«Tu padre lo sabía.»']);
+  if(i===0){aff('mary',4);await say('mary','Doce magos y mi madre. Trece personas haciendo de cerca para que la Grieta no se mueva. Y el libro dice «accidente».')}
+  if(i===1){aff('stephanie',8);await N('La princesa no se aparta. Le tiembla el hombro. Respira hondo, dos veces, como le enseñaron en el palacio para no llorar en público.');await say('stephanie','Estoy bien. Las princesas siempre están bien. Es lo primero que te enseñan.')}
+  if(i===2){aff('stephanie',2);S.f.stAcusa=1;await say('stephanie','¡No lo sabes! ¡No sabes nada de mi padre!');await say('stephanie','...Perdón. Perdón. Es que yo tampoco lo sé. Y eso es peor.')}
+  hideText();music('bosque');
+}
+
+// ---------- 6. El Archivo Real
+async function a2c6(){
+  music('princesa');
+  await bg('dormitorio','night');
+  await N('Dos noches después. Golpes en la ventana del cuarto catorce. Felix ni se mueve: ya se acostumbró a las chicas en la ventana.');
+  await N('Es la princesa. Colgada de una cuerda de sábanas atadas, con la capucha de un abrigo negro y el pelo rosado asomando por todos lados.');
+  await say('stephanie','Vístete. Nos vamos al palacio. Al Archivo Real. Esta noche.');
+  await say('cam','¿Al palacio? ¿De tu padre?');
+  await say('stephanie','Hay un papel. La mañana después de la Noche de Ceniza, mi padre firmó dos. La sentencia de tu padre la conoce todo el mundo. El otro está en el Archivo, en la cámara de los sellos. Y yo tengo la llave.');
+  await say('stephanie','Bueno. Tengo un dibujo de la llave. Y una horquilla. Es casi lo mismo.');
+  await N('Mary los espera abajo, en el patio, sin abrigo. Ya no siente el frío. Desde la plaza, nada le da frío.');
+  await say('mary','La de rosado me lo dijo. Si hay un papel con el nombre de mi madre, quiero leerlo con mis ojos.');
+  await bg('archivo','night');music('oscuro');
+  await N('Los túneles del palacio son de mármol blanco y huelen a cera de abeja. Cada veinte pasos, una antorcha y un guardia de capa roja.');
+  toast('Llega a la cámara de los sellos sin que te vean',3000);
+  let seen=0;
+  const st=[
+    ['Hay un guardia en el cruce. ¿Qué hacen?',['Esperar a que dé la vuelta','Que la princesa lo distraiga','Que Mary congele el suelo para que resbale'],[0,2]],
+    ['Una puerta de hierro con tres cerraduras. Pasos que se acercan.',['Que la princesa use la horquilla','Romper la cerradura con el rayo','Esconderse detrás de un tapiz'],[0,2]],
+    ['La cámara de los sellos. Una guardia dormida en una silla, justo delante.',['Pasar de puntitas','Que Mary le enfríe la taza para que se despierte a buscar otra','Que Cam le quite las llaves del cinto'],[1,0]]];
+  for(const [t,o,good] of st){await N(t);const k=await choose(o);
+    if(good.includes(k)){sfx('ok');await N(['Funciona. Pasan por detrás sin que nadie los vea.','Funciona, por poco. Nadie se entera.'][good.indexOf(k)])}
+    else{seen++;sfx('bad');await N('Un ruido. El guardia mira. Por un segundo, nadie respira.');if(seen<2)await N('Pasa de largo. Suerte.')}}
+  if(seen>=2){await say('guardia','¡Alto! ¿Quién anda ahí?');
+    await say('stephanie','¡Nadie! ¡Es decir, yo! ¡La princesa! ¡Volviendo de una cena! ¡Muy tarde!');
+    await say('guardia','Alteza. Con todo respeto, la cámara de los sellos está prohibida incluso para usted. Órdenes de Su Majestad. Le pido que se aleje.');
+    await say('stephanie','Y yo le pido que se haga a un lado. Con todo respeto también.');
+    heal();await fightUntilWin({foe:'guardia',where:'hall',allies:['mary','stephanie'],intro:'¡La capitana de la guardia desenvaina!',after:'oscuro'},'La capitana te desarma. La princesa grita: «¡Otra vez! ¡Exijo otra vez!» Y, extrañamente, la capitana obedece.');
+    await N('La capitana cae de rodillas, sin aliento. Mira a la princesa con algo que no es enojo. Es cansancio.');
+    await say('guardia','Su madre también se escapaba a esta cámara, Alteza. A su edad. Yo nunca la vi. Hoy tampoco la vi a usted.');S.f.capitana=1}
+  else gainExp(20,'Sigilo');
+  await N('La cámara de los sellos es pequeña y redonda. En las paredes, cajones de bronce con fechas. Mary encuentra el de la Noche de Ceniza antes que nadie: está escarchado por fuera.');
+  await N('Adentro hay un solo papel. Pergamino grueso. Sello de cera negra.');
+  await N('«ACTA DEL PRIMER SELLO. Por orden de Su Majestad el Rey de Solmira, de la Casa Kingless, se autoriza el Rito de Cierre sobre la Plaza de la Fuente.»');
+  await N('«Ejecutores: Aldric Drake, Lanza Tormenta. Iria Jace, Maga Mayor de Escarcha. Morwen Vale, Maga Mayor de Sellos.»');
+  await N('«Anclas del sello, por ser los únicos de la sangre adecuada: el hijo de Drake, para la mitad del rayo. La hija de Jace, para la mitad del hielo. Mientras las anclas vivan, el sello resiste.»');
+  await N('Y más abajo, con otra tinta, otra letra, la letra del rey:');
+  await N('«Que el pueblo no sepa que el sello existe. Que nadie busque a las anclas. Que alguien cargue con la noche. Drake se ofreció.»');
+  music('hielo');
+  await say('mary','...Anclas. Nos usaron de anclas. A dos niños de diez años.');
+  await say('mary','Por eso no duermo. Por eso hace frío donde me siento. No es miedo. Es el sello. Lo llevo dentro.');
+  await say('cam','Y mi padre... se ofreció. Para que nadie buscara al hijo de Drake. Para que nadie me buscara a mí.');
+  await N('La princesa tiene el papel en las manos. Lee la última línea una vez, dos, tres. Las manos le tiemblan tanto que el sello de cera se agrieta.');
+  await say('stephanie','Mi padre. Mi padre escribió esto. «Que alguien cargue con la noche.» Como quien pide que alguien cargue con un baúl.');
+  const i=await choose(['«No es tu culpa, Stephanie.»','«Ahora sabes lo mismo que nosotros. ¿Qué vas a hacer?»','Abrazar a Mary, que no se ha movido']);
+  if(i===0){aff('stephanie',10);S.f.stName=1;await say('stephanie','...Me dijiste Stephanie. No Alteza. Stephanie.');await say('stephanie','No es mi culpa. Pero es mi apellido. Y voy a hacer algo con él. Todavía no sé qué. Algo que no quepa en un papel con sello.')}
+  if(i===1){aff('stephanie',8);await say('stephanie','Lo que hago siempre: averiguar. Pero esta vez no para mi cuaderno. Para ustedes.');await N('Arranca la página de «Investigación Real n.º 1» donde dice «Objeto de estudio: Cam Drake». Debajo escribe: «Aliados». Dos nombres.')}
+  if(i===2){aff('mary',12);S.f.maryHug=1;await N('Mary no se mueve. Durante diez años no se movió. Pero cuando Cam la abraza, ella levanta las manos, despacio, y le agarra la capa por la espalda con los puños cerrados.');await say('mary','No me sueltes. Esta vez no me sueltes.')}
+  music('oscuro');
+  await N('Antes de irse, la princesa se detiene frente a un armario de cristal al fondo de la cámara. Adentro, sobre terciopelo rojo, hay una lanza. Una de verdad.');
+  await N('El asta es de acero azul, con anillos de oro. La punta tiene forma de rayo. Una etiqueta de papel amarillo cuelga del mango: «Prueba del crimen de Aldric Drake. Que nadie la toque».');
+  await say('stephanie','La Lanza Tormenta. La que usaba tu padre en las tres guerras. Mi padre la guardó aquí como si fuera un trofeo.');
+  const lz=await choose(['Tomarla','«No es mía. Era de él.»','Mirar a la princesa: «Si me la llevo, es robo.»']);
+  if(lz===1){aff('mary',4);await say('mary','Era de él. Y él te la dejaba a ti, Drake. Lo dijo esa noche en la plaza. «No sueltes.» Tómala.')}
+  if(lz===2){aff('stephanie',6);await say('stephanie','No es robo. Es una devolución. Te la devuelvo yo, en nombre de la casa Kingless. Es una orden real. Con sello. Ponle tú el sello.')}
+  await N('Cam abre el cristal. Al tocar el asta, la lanza está fría y muerta, como un instrumento al que le cortaron las cuerdas. Pero es mucho más ligera de lo que parece. Y le cabe en la mano como si alguien la hubiera hecho para ella.');
+  await N('Deja su lanza vieja en el terciopelo, con el alambre y todo. Que el rey encuentre eso en su vitrina.');
+  S.f.lanza='tormenta';sfx('seal');
+  toast('Cam consigue la Lanza Tormenta: ataque y magia suben',3600);
+  await N('La Lanza Tormenta reemplaza a la vieja. Sube el ataque y la magia de Cam. Todavía no responde a su rayo. Está dormida.');
+  await N('Salen del palacio antes del amanecer. Nadie los detiene. Arriba, en una ventana de la torre más alta, una sombra los mira irse. Tiene corona.');
+}
+
+// ---------- 7. Luna llena
+async function a2c7(){
+  music('oscuro');
+  await bg('despacho','night');
+  await N('La noche de luna llena. La directora Vale los manda llamar a todos: Cam, Vanessa, Mary, Alice, Melanie, Felix. Y la princesa, que no fue llamada pero ya estaba sentada.');
+  await say('vale','Leyeron el acta. No pregunten cómo lo sé. Esta academia tiene más paredes que oídos, pero tiene muchos oídos.');
+  await say('vale','Iria Jace no murió. Hizo de hielo su propio cuerpo para tapar la Grieta desde adentro. Doce magos sostienen el sello desde afuera. Y dos niños lo anclaron.');
+  await say('vale','Durante diez años la Grieta solo tuvo hambre. Grey le daba de comer para que no mordiera el sello. Ahora no come. Y lo único que tiene a mano para comer es a Iria.');
+  await say('vale','La cosa que vieron en la fuente no es ella. Es la Grieta usando su cara. Lleva diez años aprendiendo a ser ella. Y esta noche va a llamar a su hija con su voz.');
+  sfx('big');shake();
+  await N('Un estruendo. Todas las ventanas de la torre se cubren de escarcha a la vez. Felix corre al pasillo y vuelve blanco.');
+  await say('felix','¡Mary! ¡Mary no está! ¡Hay un camino de hielo desde la Torre Oeste hasta el portón!');
+  await N('Cam se gira. Mary estaba sentada a su lado hace un minuto. En la silla queda solo la cinta azul.');
+  await say('vale','Ya la llamó. Drake, las anclas se sienten. Si alguien puede traerla de vuelta, eres tú.');
+  await say('stephanie','Voy. No me miren así. Tengo el anillo, y la cerca, y una llama rosada que quema demonios. Voy.');
+  await N('A la plaza solo pueden ir tres. Más gente congela el sello y lo rompe, dice la directora. Cam, la princesa, y una persona más.');
+  const opts=[['vanessa','Vanessa'],['alice','Alice'],['melanie','Melanie'],['felix','Felix']];
+  const i=await choose(opts.map(o=>'Llevar a '+o[1]));
+  const k=opts[i][0];S.f.a2ally=k;aff(k,6);
+  const L={vanessa:'Bien. Sangre de la Grieta contra la Grieta. Esta vez sabemos de qué va el juego.',alice:'La Luz no se lleva bien con el frío. Pero yo sí. Vamos.',melanie:'Por fin. Llevo un acto entero esperando pegarle a algo que lo merezca.',felix:'¿Yo? ¿Otra vez yo? ...Llevo pasteles. Por si acaso. Los demonios no comen pasteles, pero yo sí, cuando tengo miedo.'};
+  await say(k,L[k]);
+  if(k==='melanie')await say('melanie','Mi padre arrestó al tuyo en esa plaza. Esta noche voy a pelear en ella. Me parece justo.');
+  await bg('ruinas','night');music('hielo');
+  await N('La Plaza de la Fuente. La luna llena está justo encima, blanca como un ojo. El bloque de hielo de la fuente se ha abierto en dos, como una flor.');
+  await N('Mary está de pie delante, descalza, con los brazos abiertos igual que su madre. La escarcha le sube por las piernas. Ya le llega a la cintura.');
+  await N('Frente a ella, la mujer de pelo blanco sale del hielo, flotando, con un vestido hecho de carámbanos y una corona de agujas de escarcha. Tiene una grieta negra que le cruza la cara de la frente a la barbilla.');
+  await splash('dama','Lo que la Grieta hizo con Iria Jace');
+  await say('dama','Copito. Mi copito. Ven con mamá. Ya no tienes que quedarte quieta. Ya puedes moverte. Ven.');
+  await say('mary','(dormida) Mamá...');
+  await say('cam','¡Mary! ¡No es ella! ¡Te dijo «mi amor»! ¡Tu madre te decía «copito» solo cuando estaba asustada!');
+  await N('La Dama gira la cabeza hacia Cam. Despacio. Demasiado despacio.');
+  await say('dama','El niño de las chispas. El ancla del rayo. Tu padre te puso la mano en mi herida y me quemaste por dentro durante diez años.');
+  await say('dama','Esta noche me como a las dos anclas. Primero el hielo. Después el rayo. Y después, la ciudad.');
+  const allies=['stephanie',k];
+  await say('stephanie','¡Drake! ¡Órdenes! ¡Dame órdenes! ¡Por una vez en la vida quiero que alguien me diga qué hacer!');
+  heal();S.pot=Math.max(S.pot,3);
+  await fightUntilWin({foe:'dama',where:'ice',allies,music:'jefe',after:'hielo',intro:'¡La Dama del Invierno abre los brazos!',onHalf:damaHalf},'Cam cae en la nieve. La voz de la princesa lo atraviesa: «¡NO! ¡Levántate! ¡Te lo ordeno! ¡Por favor!»');
+  bgEl.className='';
+}
+async function damaHalf(b){
+  shake();sfx('big');
+  if(S.f.mAwake&&S.f.lanza==='eclipse'){ // si Cam ya había caído y repite el combate
+    await N('La Dama vuelve a tender la mano hacia Mary. Esta vez Mary no se queda quieta: le tira un carámbano a la cara.');
+    await say('mary','No me vuelvas a llamar copito. Ese nombre no es tuyo.');
+    if(!b.team.includes('mary')){b.team.push('mary');if(b.team.length>3)b.team.shift()}ordPanel(b);return}
+  music('hielo');
+  await N('La Dama deja de pelear. Se ríe, con la voz de Iria. Extiende la mano hacia Mary, y el hielo de Mary le sube hasta el cuello.');
+  await say('dama','¿Quieres ver lo que pasó aquella noche, niño? Te lo regalo. Es lo último que vas a ver.');
+  flash();
+  await black(['Diez años antes. La Plaza de la Fuente.','La Grieta sobre la ciudad, enorme, abierta como una boca. Un hombre alto con una lanza de tormenta. Una mujer de pelo blanco. Una maga joven con un libro de sellos: Morwen Vale.','Dos niños de diez años, de la mano, en el borde de la fuente. Un niño de pelo negro. Una niña con dos trenzas y una sola cinta.']);
+  await black(['«Quédate quieta, copito. Quédate quieta y no tengas miedo.»','«No sueltes, hijo. Pase lo que pase, no sueltes su mano. Si sueltas, se la lleva.»','El rayo baja por el brazo del padre y pasa al hijo. El hielo baja por el brazo de la madre y pasa a la hija. Los dos niños se toman fuerte de la mano. Y la Grieta se cierra.'],'');
+  await black(['El niño le dice algo a la niña antes de desmayarse. Ella nunca lo recordó. Hasta ahora.','«Si tú te quedas quieta, yo me quedo contigo.»'],'red');
+  await N('Mary abre los ojos. Ojos de verdad, despiertos. Llenos de lágrimas que se congelan antes de caer.');
+  await say('mary','...Te quedaste conmigo. Hace diez años. Te quedaste conmigo hasta el final.');
+  await say('cam','Y me quedo ahora. Dame la mano, Mary. Igual que esa noche.');
+  toast('Sujeta la mano de Mary: toca cuando el anillo coincida con el círculo',3600);
+  const r=await pulseGame();
+  S.f.anclaPulso=r.score;
+  flash();sfx('eclipse');
+  if(r.hits>=3)await N('Los dos pulsos se encuentran. El rayo negro de Cam y la escarcha de Mary se enredan entre sus dedos, como aquella noche. El hielo que le subía por el cuello se rompe en mil pedazos.');
+  else await N('Al principio los pulsos no coinciden. Mary aprieta más fuerte. Cam también. Al final se encuentran, a tirones. El hielo que le subía por el cuello se rompe en mil pedazos.');
+  await say('mary','Mamá me dijo que me quedara quieta. Y me quedé quieta diez años.');
+  await say('mary','Ya me puedo mover.');
+  S.f.mAwake=1;
+  toast('Mary despierta: Invierno de Iria',3200);
+  await N('Mary despierta el Invierno de Iria. Su hielo ahora pega mucho más fuerte y congela al enemigo mucho más seguido.');
+  if(!b.team.includes('mary')){b.team.push('mary');if(b.team.length>3)b.team.shift()}
+  ordPanel(b);
+  // la lanza del padre despierta
+  flash();sfx('eclipse');shake();
+  await N('Entonces la Lanza Tormenta, dormida en la mano de Cam, se calienta. El rayo negro de él y la escarcha de ella le suben por el asta al mismo tiempo, igual que aquella noche.');
+  await N('El acero azul se vuelve negro como el cielo sin luna. La punta se abre en una hoja de cristal violeta, con escarcha viva en los bordes. Ya no es la lanza de Aldric Drake.');
+  S.f.lanza='eclipse';
+  await splash('cam','La Lanza del Eclipse despierta');
+  await N('La Lanza del Eclipse. Sube mucho el ataque, la magia y la defensa de Cam. Su Eclipse cuesta menos vida y pega más fuerte. Y sus ataques pueden evolucionar a su forma final.');
+  for(const o of newMoves()){sfx('lvl');await N(learnText(o))}
+  if(r.hits>=4){b.hp-=Math.round(b.e.hp*.08);await N('El golpe de los dos juntos le arranca a la Dama un pedazo de su vestido de hielo.')}
+  S.hp=Math.max(S.hp,Math.round(stats().hp*.6));
+  music('jefe');
+}
+
+// ---------- 8. Copito
+async function a2c8(){
+  music('hielo');
+  await bg('ruinas','night');
+  await N('La Dama del Invierno se rompe como un espejo. Primero la corona. Después el vestido. Después la grieta negra de la cara, que se deshace en humo y vuelve al cielo, chillando.');
+  await N('Lo último que queda es una mujer de pelo blanco, en camisón, de pie sobre la fuente. Transparente como el aliento en el invierno. Esta vez tiene los ojos azules.');
+  await say('iria','Copito.');
+  await N('Mary no corre. Camina. Despacio, como si el suelo fuera a romperse. Se detiene delante de su madre.');
+  await say('mary','Me dijiste que me quedara quieta.');
+  await say('iria','Y lo hiciste. Lo hiciste tan bien, mi niña. Diez años. Nadie en este reino ha sido tan valiente como tú.');
+  await say('iria','Perdóname por hacerte olvidar. Perdóname por la pensión, por la estatua, por el libro. Perdóname por no estar.');
+  await say('mary','No te perdono. Te extraño. No es lo mismo. Las dos cosas son verdad.');
+  await N('Iria se ríe. Es la risa de Mary, la que nadie le ha oído nunca.');
+  await say('iria','Así eres. Igual que yo. ...Niño de las chispas. Ven aquí.');
+  await say('iria','Tu padre no abrió la Grieta. La cerró contigo en brazos. Y cuando vinieron a buscar a quién culpar, se puso delante de ti y no dijo una palabra. Para que nadie preguntara por qué el hijo de Drake tenía las manos negras.');
+  await say('iria','No te enojes con él por callar. Fue la única forma que encontró de quedarse contigo.');
+  const i=await choose(['«Gracias por decírmelo.»','«¿Dónde está mi padre ahora? ¿También está en la Grieta?»','No poder hablar']);
+  if(i===0){aff('mary',4);await say('iria','Gracias a ti por quedarte con mi hija. Las dos veces.')}
+  if(i===1){S.f.preguntaPadre=1;await N('Iria lo mira largo rato. Abre la boca. La cierra. Y por primera vez en toda la noche, parece asustada.');await say('iria','...Busca en la Grieta, niño. No te digo más. No puedo decirte más.')}
+  if(i===2){aff('mary',6);await N('Cam no puede hablar. Mary le toma la mano sin mirarlo. Fría, y firme.')}
+  await say('iria','Princesa. Ven también. No tengas miedo.');
+  await say('stephanie','...¿Yo? ¿A mí también?');
+  await say('iria','Tu madre también se escapaba a la cámara de los sellos. Te pareces a ella. Ella sí hubiera venido a esta plaza.');
+  await say('iria','Cuídalos. Tu apellido les debe una noche entera.');
+  await say('stephanie','...Se lo prometo. Con sello. Con todos los sellos que tenga.');
+  await N('El sol empieza a salir por detrás del Barrio Alto. La luz toca la fuente. Iria se vuelve más transparente, como la escarcha en una ventana.');
+  await say('iria','Ya te puedes mover, copito. Ve. Ve a donde quieras.');
+  await N('Y se va. Sin ruido. Como se va el frío cuando sale el sol.');
+  await N('Por primera vez en diez años, la Plaza de la Fuente empieza a gotear. El hielo se derrite. Los doce magos de la corona caen de rodillas en la nieve blanda, vivos, tosiendo, sin entender qué año es.');
+  await N('Mary se queda mirando la fuente vacía mucho tiempo. Después se agacha, recoge la otra cinta azul del borde, y se hace una trenza. Solo una. Torcida.');
+  await say('mary','Nunca supe hacer trenzas. Ella me las hacía.');
+  const j=await choose(['Hacerle la otra trenza','«Te queda bien así. Torcida.»','Quedarte a su lado en silencio']);
+  if(j===0){aff('mary',10);S.f.trenza=1;await N('Cam no sabe hacer trenzas. Le queda horrible. Mary se toca el pelo, se mira en el agua de la fuente, y se ríe. Fuerte. Por primera vez.')}
+  if(j===1){aff('mary',8);await say('mary','Mentiroso. ...Gracias.')}
+  if(j===2){aff('mary',6);await N('Se quedan así hasta que el sol está alto. Nadie tiene frío.')}
+  gainExp(60,'La Dama del Invierno');
+}
+
+// ---------- 9. La corona viene a buscar a la princesa
+async function a2c9(){
+  music('academia');
+  await bg('porton','gold');
+  await N('Tres días después. El carruaje blanco vuelve a entrar por el portón. Esta vez con veinte guardias, no seis.');
+  await N('La capitana de capa roja baja primero. Trae un papel con sello de cera negra.');
+  await say('guardia','Alteza. Por orden de Su Majestad, debe volver al palacio hoy mismo. El rey sabe que estuvo en la cámara de los sellos. Y en la plaza.');
+  if(S.f.capitana)await say('guardia','(más bajo) No fui yo quien se lo dijo, Alteza. Se lo juro por su madre.');
+  await say('stephanie','No.');
+  await say('guardia','Alteza...');
+  await say('stephanie','¡No! ¡Dije que no! ¿Hay alguna parte de «no» que no se entienda en el palacio? ¡Se la explico!');
+  await N('La princesa se planta delante del carruaje con los puños cerrados. Las cintas rosadas de los puños se le encienden con la Llama Real.');
+  await say('stephanie','Díganle a mi padre que su hija está estudiando. Que tiene un examen el martes. Y que si quiere hablar con ella, que venga él mismo. Sin papeles con sello.');
+  const i=await choose(['Ponerse a su lado','«Alteza, no rompas con tu padre por nosotros.»','«Capitana. Ella se queda. Yo respondo por ella.»']);
+  if(i===0){aff('stephanie',8);await N('Cam se para a su lado. Luego Mary, con el hielo en las manos. Luego Vanessa, Alice, Melanie y Felix, que se esconde un poco detrás de Melanie.')}
+  if(i===1){aff('stephanie',4);await say('stephanie','No es por ustedes. Es por mí. Es la primera vez en mi vida que decido algo. No me lo quites, Drake.')}
+  if(i===2){aff('stephanie',12);S.f.stDefend=1;await say('guardia','¿Usted? ¿Un Drake responde por la heredera de los Kingless?');await say('cam','Mi padre respondió por todo el reino una vez. Yo solo respondo por una princesa terca.');await N('La princesa se gira hacia él con la boca abierta. Por una vez, no tiene ninguna pregunta.')}
+  await N('La capitana mira a la princesa. Mira a la fila de alumnos. Mira a la directora Vale, que observa desde lo alto de la escalinata con los brazos cruzados.');
+  await say('guardia','...Le diré a Su Majestad que la heredera tiene un examen el martes.');
+  await N('Antes de subir al carruaje, la capitana le deja a la princesa un sobre pequeño. Lacrado con cera rosada, no negra.');
+  await say('stephanie','Es... es el sello de mi madre. Mi madre murió hace cinco años.');
+  await N('La princesa no lo abre. Lo guarda dentro del cuaderno rosado, en la última página.');
+  await bg('despacho');music('oscuro');
+  await N('Esa noche, Cam sube solo al despacho de la directora. La puerta está abierta.');
+  await say('vale','Sí. Yo sellé la memoria de Mary. Me lo pidió su madre, la última vez que la vi entera. También intenté sellar la tuya. No pude. Tu rayo se comió mi sello en dos días.');
+  await say('vale','Por eso te dejé en el Barrio de las Goteras. Lejos. Pobre. Invisible. Pensé que así nadie te buscaría.');
+  await say('vale','Me equivoqué. Siempre hay alguien que busca.');
+  const j=await choose(['«¿Quién más me buscaba?»','«Mi madre pasó hambre diez años porque usted decidió esconderme.»','«Gracias por intentarlo.»']);
+  if(j===0){S.f.valeQuien=1;await say('vale','Los que no salen en los libros. Los de las capuchas. Los que pagaron a Grey. Ellos sabían lo que eras antes que tú. Y ahora saben que tú también lo sabes.')}
+  if(j===1){S.f.valeCulpa=1;await say('vale','Sí. Y no tengo nada que decir a eso. La beca que tienes es lo único que he podido darle. No es suficiente. Nada lo va a ser.')}
+  if(j===2){S.f.valeGracias=1;await say('vale','...Tu padre me habría dicho lo mismo. Con esa misma cara de no estar muy seguro.')}
+}
+
+// ---------- 10. El balcón de la biblioteca
+async function a2c10(){
+  music('hielo');
+  await bg('biblioteca','night');
+  await N('La Biblioteca Mayor de noche. Mary está en el balcón, con las dos trenzas hechas. Esta vez bien hechas. Se las hizo Vanessa, aunque las dos lo niegan.');
+  await N('Hace frío. Pero un frío normal. El de diciembre, no el de ella.');
+  await say('mary','Dormí. Anoche. Ocho horas. Sin soñar con la fuente. Soñé con un examen que no había estudiado. Un sueño de persona normal. Lloré de felicidad al despertarme.');
+  await say('mary','Drake. Hace diez años me dijiste: «Si tú te quedas quieta, yo me quedo contigo». Ya no estoy quieta. ¿Te vas a quedar igual?');
+  const a=S.aff.mary;
+  if(a>=55){
+    await N('Lo dice mirando al frente, a la ciudad. Pero tiene la mano en la baranda, muy cerca de la de él. A un dedo de distancia.');
+    const i=await choose(['Tomarle la mano: «Me quedo. Contigo. Solo contigo.»','«Me quedo. Pero no te voy a mentir: no sé todavía lo que siento por todas.»','«Me quedo. Alguien tiene que hacerte las trenzas mal.»','«Me quedo, Mary. Como tu amigo. Siempre.»']);
+    if(i===0){S.f.rtMary='unica';aff('mary',10);
+      await kissScene('mary','unica')}
+    if(i===1){S.f.rtMary='abierta';aff('mary',6);
+      await say('mary','...Es la respuesta más Drake posible. Honesta hasta doler.');
+      await say('mary','Está bien. Yo tampoco sé hacer trenzas y aquí estoy. Las cosas se aprenden. Pero si un día eliges, quiero saberlo primero. Antes que el cuaderno rosado.');
+      await kissScene('mary','abierta')}
+    if(i===2){S.f.rtMary='broma';aff('mary',4);
+      await kissScene('mary','broma');
+      await N('Se ríe otra vez. Le está tomando el gusto.')}
+    if(i===3){S.f.rtMary='amiga';
+      await say('mary','Amigo. Está bien. Es más de lo que he tenido en diez años.');
+      await N('Le aprieta la mano un segundo y la suelta. No es una despedida. Es un trato.')}
+  } else {
+    await say('cam','Me quedo, Mary. Como amigo. Siempre.');
+    await say('mary','Bien. Me basta. Por ahora me basta muchísimo.');
+    S.f.rtMary='amiga';
+  }
+  // la princesa
+  sfx('tap');
+  await N('Un ruido detrás de las estanterías. Una cinta rosada asoma por encima de la sección de Historia del Reino.');
+  await say('mary','Alteza. La estamos oyendo respirar.');
+  await say('stephanie','¡No estaba escuchando! Bueno, sí. Pero en voz baja. Y no anoté nada. Miren, el cuaderno está cerrado.');
+  await N('La princesa sale. No tiene el cuaderno de la Investigación Real. Tiene uno nuevo, blanco, sin título.');
+  await say('stephanie','Drake. Mi investigación terminó. Eres real. Lo que hiciste es verdad. Lo que yo vi es verdad. Ya no te tengo que seguir.');
+  await say('stephanie','...Pero quiero. ¿Te puedo seguir igual? No como objeto de estudio. Como... como lo que sea que soy ahora.');
+  const k=await choose(['«Sígueme. Pero camina a mi lado, no detrás.»','«Solo si dejas de anotar cuánto tardo en el baño.»','«Ya no tienes que seguir a nadie, Stephanie. Puedes ir donde quieras.»']);
+  if(k===0){S.f.rtSteph='lado';aff('stephanie',10);await say('stephanie','A tu lado. ...A tu lado está bien. Lo pongo en la primera página del cuaderno nuevo.')}
+  if(k===1){S.f.rtSteph='broma';aff('stephanie',6);await say('stephanie','¡Eso fue ciencia! ...Está bien. Lo dejo. Casi seguro. Probablemente.')}
+  if(k===2){S.f.rtSteph='libre';aff('stephanie',8);await say('stephanie','Donde yo quiera.');await N('Lo piensa un rato muy largo. Luego se sienta en el balcón, entre Mary y Cam, con las piernas colgando.');await say('stephanie','Quiero aquí. Por ahora, aquí.')}
+}
+
+// ---------- 11. Epílogo
+async function a2c11(){
+  music('oscuro');
+  await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
+  hideText();$('#blk').hidden=false;
+  await say('x1','La Dama del Invierno cayó. El ancla del hielo despertó. El sello de la fuente ya no tiene a nadie adentro.');
+  await say('x2','Entonces la Grieta ya no tiene a quién comerse. Solo le queda el rayo.');
+  await say('x1','Y la princesa leyó el acta.');
+  await say('x2','Bien. El rey quería que la leyera. Por eso dejó la cámara sin llave. Por eso su capitana se dejó ganar.');
+  await say('x1','¿Y el sobre con el sello rosado? Ese no lo mandó el rey.');
+  await say('x2','No. Ese lo mandamos nosotros.');
+  $('#blk').hidden=true;
+  await black(['FIN DEL ACTO 2','Continuará · Acto 3'],'big');
+  const a=S.aff;
+  const rv={unica:'Vanessa cree que es la única.',abierta:'Vanessa sabe que todavía no has elegido.',broma:'Vanessa cree que es la única. Tú no lo negaste.',amiga:'Vanessa te ve como un amigo, por ahora.'}[S.f.rtVanessa]||'';
+  const rm={unica:'Le dijiste a Mary «solo contigo».',abierta:'Le dijiste a Mary la verdad: todavía no sabes lo que sientes por todas.',broma:'Mary sabe que te quedas. Lo demás, después.',amiga:'Mary te ve como un amigo, por ahora.'}[S.f.rtMary]||'';
+  await black([`Nivel de Cam: ${S.lv}`,`Mary ♥ ${a.mary}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Vanessa ♥ ${a.vanessa}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.lanza==='eclipse'?'Arma: Lanza del Eclipse':'',rm,rv,'Tus decisiones del Acto 2 se recuerdan en el Acto 3.']);
+}
+
+// ================= escenas de beso (animadas, reutilizables) =================
+const KISS={
+  vanessa:{t:'Vanessa · La azotea',bg:'azotea',flag:'rtVanessa',lines:{
+    unica:[['*','Vanessa lo mira un largo rato. Después lo besa. En los labios. Despacio, como alguien que por fin deja de pedir permiso.'],['*','Abajo, las luces del barrio siguen encendidas. Por una vez, nadie tiene prisa.'],['vanessa','Te voy a cobrar esa palabra, Drake. Con intereses. Soy hija de boticario.']],
+    abierta:[['*','Lo besa. Un beso corto en los labios, casi un desafío. Después lo empuja del hombro, como si lo hubiera hecho él.'],['vanessa','Eso es para que no se te olvide quién llegó primero.']],
+    broma:[['vanessa','Idiota.'],['*','Y lo besa, para que se calle. Funciona.'],['vanessa','...Sí. La única. Que no se te olvide.']]}},
+  mary:{t:'Mary · El balcón de la biblioteca',bg:'biblioteca',flag:'rtMary',lines:{
+    unica:[['*','Ella mira las dos manos juntas. Luego lo mira a él. Y lo besa. Tiene los labios fríos. Después ya no.'],['*','Alrededor de los dos, la escarcha de la baranda se derrite en gotas que brillan como chispas.'],['mary','Esa palabra, «solo», te la voy a recordar. Tengo buena memoria. Ahora sí.']],
+    abierta:[['*','Se pone de puntillas y le da un beso. Breve. Decidido. Como quien firma algo.'],['mary','Para que lo tengas en cuenta cuando elijas.']],
+    broma:[['mary','Idiota. ...Sí. Te quedas.'],['*','Le tira de la corbata y lo besa, rápido, antes de pensarlo dos veces.'],['mary','Eso es todo lo que quería oír. Lo demás lo decides después.']]}}
+};
+async function kissScene(key,route,replay){
+  const K=KISS[key],L=K.lines[route];if(!L)return;
+  const el=$('#kiss');el.querySelector('.ki').style.backgroundImage=`url(assets/kiss_${key}.jpg)`;
+  const ks=el.querySelector('.ks');ks.replaceChildren();
+  for(let i=0;i<16;i++){const p=document.createElement('i');p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(5+Math.random()*6)+'s';p.style.animationDelay=(-Math.random()*8)+'s';p.style.transform=`scale(${.5+Math.random()})`;ks.append(p)}
+  hideText();music('romance');sfx('ok');
+  el.classList.remove('on','out');el.hidden=false;void el.offsetWidth;el.classList.add('on');
+  await wait(1500);flash();
+  for(const [w,t] of L){if(w==='*')await N(t);else await say(w,t)}
+  hideText();el.classList.add('out');await wait(800);el.hidden=true;el.classList.remove('on','out');
+}
+function kissUnlocked(sv){const f=(sv&&sv.f)||{};return Object.keys(KISS).filter(k=>KISS[k].lines[f[KISS[k].flag]])}
+async function kissGallery(){
+  const sv=loadSave();const ks=kissUnlocked(sv);if(!ks.length||G.mode!=='title')return;
+  const box=document.createElement('div');box.id='mn';box.style.cssText='position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9';
+  const h=document.createElement('p');h.textContent='Recuerdos · vuelve a ver sus escenas';h.style.cssText='font:900 26px Cinzel,serif;margin:0 0 6px;color:#ffc4e4';box.append(h);
+  const mkb=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='width:380px;padding:14px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#6a2450,#3a1430);font-weight:800;font-size:20px';b.onclick=ev=>{ev.stopPropagation();box.remove();f()};return b};
+  for(const k of ks)box.append(mkb('♥ '+KISS[k].t,async()=>{
+    const keep=S;S=JSON.parse(JSON.stringify(sv));G.mode='replay';$('#title').hidden=true;$('#brec').hidden=true;
+    await bg(KISS[k].bg,'night');await kissScene(k,sv.f[KISS[k].flag],true);S=keep;showTitle()}));
+  box.append(mkb('Volver',()=>{}));
+  box.addEventListener('pointerdown',ev=>ev.stopPropagation());stage.append(box);
+}
+
+// ---------- 2b. Interrogatorio en el cuarto 214
+async function a2n1(){
+  music('princesa');
+  await bg('dormitorio','night');
+  await N('Esa misma noche. Cuarto 214, ala de los chicos. Felix ya está dormido, o lo finge muy bien. Alguien llama a la ventana. Es un segundo piso.');
+  sfx('tap');
+  await N('Es la princesa. Colgada del alféizar, con el vestido recogido en un nudo y un cuaderno rosado entre los dientes.');
+  await say('stephanie','¡Ábreme! ¡Rápido! Los guardias dan la vuelta cada siete minutos. Llevo seis colgada.');
+  const i=await choose(['Abrir la ventana','«Alteza, existen las puertas.»','Cerrar la cortina']);
+  if(i===0){aff('stephanie',4);await N('Cam abre. La princesa entra rodando, se levanta, se sacude el vestido y se sienta en la cama de Cam como si fuera un trono.')}
+  if(i===1){aff('stephanie',3);await say('stephanie','Las puertas tienen bisagras. Las bisagras chirrían. Las bisagras son las enemigas de la investigación.');await N('Cam abre igual. Ella entra rodando.')}
+  if(i===2){aff('stephanie',1);await N('Cam corre la cortina. Tres segundos después, la cortina se aparta sola. La princesa ya está dentro, con una horquilla en la mano y cara de no haber hecho nada.');await say('stephanie','El pestillo es del siglo pasado. Te hago un favor avisándote.')}
+  await say('felix','(sin abrir los ojos) Alteza, con todo respeto, esta es una habitación de chicos.');
+  await say('stephanie','La corona entra donde quiere. Y tú estás dormido. Los dormidos no opinan.');
+  await say('felix','...Justo.');
+  await N('La princesa abre el cuaderno. En la tapa, con letra de colegio caro: «INVESTIGACIÓN REAL Nº 1. SUJETO: CAM DRAKE».');
+  await say('stephanie','Pregunta uno. Dicen que hace diez años un niño cerró la Grieta con un rayo negro. Dicen que ese niño eres tú. ¿Es verdad?');
+  const a=await choose(['«No me acuerdo. De verdad. Tengo un agujero en esa noche.»','«Si fuera verdad, ¿crees que viviría en el barrio bajo?»','«Pregúntale a tu padre. Él firmó el papel que dice que fue un accidente.»']);
+  if(a===0){aff('stephanie',8);await N('La princesa deja de escribir. Lo mira como si esa fuera la respuesta más rara que ha oído.');await say('stephanie','Todos me mienten para quedar bien. Tú me dices que no sabes. Eso... eso lo voy a subrayar.')}
+  if(a===1){aff('stephanie',5);await say('stephanie','Esa es justo la pregunta dos.');await say('stephanie','Tu padre era Aldric Drake. Héroe de tres guerras. Y tu familia vive en una casa con el techo remendado. ¿Por qué?')}
+  if(a===2){aff('stephanie',3);S.f.stPadre=1;await say('stephanie','...Ya le pregunté. Me mandó a mi cuarto. Mi padre nunca me manda a mi cuarto. Por eso estoy aquí.')}
+  await say('cam','A mi padre lo arrestaron un mes después de esa noche. Dijeron que había robado algo del palacio. Murió en la cárcel. Nos quitaron la pensión, la casa grande, el apellido limpio.');
+  await say('cam','Mi madre lava ropa ajena. Lía, mi hermana, cose uniformes que nunca va a poder ponerse. Todo lo que tengo aquí lo pagaron ellas.');
+  await N('Silencio. Hasta Felix deja de fingir que ronca.');
+  const b=await choose(['«No quiero tu lástima. Solo querías la verdad. Ahí la tienes.»','«Por eso no me puedo dar el lujo de fallar. Ni una vez.»','«Ahora te toca a ti. ¿Qué viste esa noche desde la torre?»']);
+  if(b===0){aff('stephanie',5);await say('stephanie','No es lástima. Es... rabia. Mi casa tiene cuarenta habitaciones vacías. Y la tuya no tiene techo. Eso no está bien.')}
+  if(b===1){aff('stephanie',6);await say('stephanie','Falla una vez. Delante de mí. Te lo ordeno. Quiero ver qué pasa. Seguro que no se cae el mundo.')}
+  if(b===2){aff('stephanie',9);S.f.stTorre=1;await say('stephanie','...Esa es la pregunta que nadie me hace.');await say('stephanie','Vi un relámpago negro que subía en vez de bajar. Y vi que mi padre lo miraba desde la otra ventana. Y que no parecía sorprendido.')}
+  sfx('tap');await N('Pasos en el pasillo. Siete minutos exactos.');
+  await say('stephanie','Fin de la sesión uno. Mañana, sesión dos. No me esperes despierto. Bueno, sí. Espérame.');
+  await N('Sale por la ventana. Desde abajo se oye un golpe seco, un «¡estoy bien!» y unos pasos que se alejan corriendo.');
+  await say('felix','Drake. Te persigue una princesa. Y yo debo cuatrocientas coronas. Uno de los dos tiene mejor suerte, y no soy yo.');
+  hideText();save();
+}
+
+// ---------- 4b. Clase práctica en el patio
+async function a2n2(){
+  music('academia');
+  await bg('patio');
+  await N('Lunes. Clase práctica de combate en el patio cubierto. El examinador de la prueba de ingreso ahora da la materia. Sigue sin sonreír.');
+  await say('ex','Hoy, combate en pareja contra un eco de escarcha. Los ecos son lo que sale de la Grieta cuando se enfría. No sienten dolor. Ustedes sí. Elijan pareja.');
+  const opts=[['melanie','Melanie'],['vanessa','Vanessa'],['alice','Alice'],['stephanie','la princesa']];
+  const i=await choose(opts.map(o=>'Hacer pareja con '+o[1]));
+  const k=opts[i][0];aff(k,5);
+  const L={melanie:['Bien. Tú atacas por la izquierda, yo por la derecha. Si te cruzas en mi espada, es tu culpa.','Llevo una semana mirando cómo cambia tu forma de mover la lanza. Ya no peleas como un chico de barrio. Peleas como alguien que piensa.'],
+    vanessa:['Pareja. Qué palabra tan peligrosa, Drake. Me gusta.','Si te sangra algo, avísame. No para ayudarte. Para no distraerme.'],
+    alice:['La Luz dice que los compañeros se eligen con el corazón. Yo digo que me elegiste porque curo. Las dos cosas pueden ser verdad.','Quédate cerca. Si caes, te levanto. Si me caigo yo, haz como que no lo viste.'],
+    stephanie:['¡Me elegiste a mí! ¡Delante de todos! Esto va al cuaderno. En la portada.','Advertencia: no sé pelear en pareja. Nunca tuve pareja. En el palacio todos se dejaban ganar.']};
+  await say(k,L[k][0]);
+  await N('El examinador rompe un frasco de hielo negro en el suelo. Del vapor se levanta una figura sin cara, hecha de escarcha y lamentos.');
+  await fightUntilWin({foe:'eco',where:'hall',allies:[k],intro:'¡El eco de escarcha se despierta!',after:'academia'},'El examinador ni se inmuta. «Otra vez. Los ecos no esperan a que respires.»');
+  await say(k,L[k][1]);
+  await say('ex','Drake. Aprobado. Y no se emocione: el eco era de los pequeños.');
+  await N('Al salir del patio, Cam se da cuenta de algo. Mary no estuvo en clase. Mary nunca falta a clase.');
+  await bg('pasillo','dim');music('hielo');
+  await N('La encuentra en la enfermería, sentada en una camilla, con las manos metidas en un balde de agua tibia. El agua se congela una y otra vez. La enfermera la cambia una y otra vez.');
+  await say('mary','No me mires las manos. Esta mañana toqué a un compañero en el hombro para pedirle una pluma. Le dejé la marca de cinco dedos de hielo en la piel.');
+  await say('mary','Antes lo controlaba. Desde que vimos la fuente, ya no.');
+  const j=await choose(['Meter las manos en el mismo balde','«Lo vamos a arreglar. Juntos. Como esa noche.»','«Mi rayo también se escapa a veces. No eres un monstruo, Mary.»']);
+  if(j===0){aff('mary',10);S.f.balde=1;await N('El agua se congela alrededor de las cuatro manos. Y luego, despacio, se calienta. Chispas negras pequeñas suben por la escarcha y la deshacen.');await say('mary','...Ya no me duele. ¿Cómo hiciste eso?');await say('cam','No tengo idea. Pero no las saques todavía.')}
+  if(j===1){aff('mary',7);await say('mary','Juntos. Dices eso como si fuera fácil. Hace diez años éramos dos niños y casi nos morimos.');await say('mary','...Pero sí. Juntos. Prefiero eso a solos.')}
+  if(j===2){aff('mary',6);await say('mary','No dije que fuera un monstruo. Lo pensé. Que es peor.');await N('Pero por primera vez en el día, saca una mano del balde. No pasa nada.')}
+  hideText();save();
+}
+
+// ---------- 5b. Carta de casa
+async function a2n3(){
+  music('academia');
+  await bg('biblioteca','gold');
+  await N('Dos días después de las ruinas. Llega correo del barrio bajo. Un sobre de papel barato, cosido con hilo azul en vez de pegamento, porque el pegamento cuesta.');
+  await N('Cam lo abre en la biblioteca. Mary está en la mesa de al lado. No pregunta. Pero tampoco finge que no mira.');
+  await say('mama','«Cam, hijo. ¿Estás comiendo? No me mientas, que te conozco la letra cuando mientes.»');
+  await say('mama','«Aquí todo bien. El techo aguantó la lluvia. Lía cosió un cuello de encaje para la hija del panadero y nos pagaron con pan de una semana.»');
+  await say('lia','«¡Hermano! Mamá no quiere que te lo diga, pero lo digo: ¡vamos a ir al Festival de Invierno de la academia! Ahorré seis meses. Quiero ver a la princesa. ¿Es bonita? ¿Es mala? ¿Te habla?»');
+  await say('mama','«Una cosa más. Ayer soñé con tu padre. Estaba en la plaza de la fuente con su amiga de pelo blanco, la que nos traía pan en invierno cuando eras chico. Tú no te acuerdas. Ella te decía chispita.»');
+  await N('Cam se queda quieto. Mary deja caer la pluma.');
+  await say('mary','...Chispita. Mi madre te decía chispita. Yo era copito. Tú eras chispita. Nuestras madres se conocían, Drake.');
+  const i=await choose(['Leerle la carta entera a Mary','«Escríbele tú también. A mi madre. Le va a gustar.»','Guardar la carta y tomarle la mano a Mary']);
+  if(i===0){aff('mary',8);await N('Cam lee la carta otra vez, en voz alta. Mary se ríe con lo del cuello de encaje. Se pone seria con lo del pan. Y cuando oye «chispita» otra vez, cierra los ojos.')}
+  if(i===1){aff('mary',10);S.f.cartaMary=1;await N('Mary escribe tres líneas. Tacha dos. Escribe cuatro. Al final el papel dice solo: «Señora Drake: soy Mary Jace. Su hijo come poco. Yo me encargo».');await say('mary','No se lo leas. Bueno, sí. No. Mándalo así.')}
+  if(i===2){aff('mary',7);await N('Mary no aparta la mano. Esta vez no está fría. Está tibia, como la de cualquiera.')}
+  sfx('tap');
+  await say('stephanie','(desde detrás de una estantería) ¿Tu hermana quiere conocerme? ¡Que venga! ¡Le reservo un asiento en el palco real! Y que traiga más cuellos de encaje. Los del palacio pican.');
+  await say('mary','Alteza. Otra vez.');
+  await say('stephanie','¡Era una investigación pasiva! Yo estaba aquí primero. Bueno, segunda. Bueno, llegué después pero me escondí antes.');
+  hideText();save();
+}
+
+// ---------- 6b. Patrulla en los tejados
+async function a2n4(){
+  music('oscuro');
+  await bg('azotea','night');
+  await N('Después del archivo, la directora pone patrullas nocturnas. De a dos, por los tejados. Esta noche le toca a Cam con Vanessa.');
+  const rv=S.f.rtVanessa;
+  if(rv==='unica'||rv==='broma'){
+    await say('vanessa','Llevas tres días con la princesa pegada a la espalda. Tres. Los conté. Soy hija de boticario: cuento todo.');
+    const i=await choose(['«Me sigue ella. Yo te sigo a ti.»','«¿Estás celosa, Baltimore?»','Tomarle la mano sin decir nada']);
+    if(i===0){aff('vanessa',8);await say('vanessa','...Esa frase te la estudiaste. Igual funciona. Qué rabia.')}
+    if(i===1){aff('vanessa',5);await say('vanessa','Celosa no. Territorial. Es distinto. Lo dicen los libros de mi madre sobre murciélagos.')}
+    if(i===2){aff('vanessa',9);await N('Ella mira las dos manos. No dice nada tampoco. Pero aprieta.')}
+  } else if(rv==='abierta'){
+    await say('vanessa','La princesa te mira como yo te miraba en primero. Te aviso para que no digas que no te avisé.');
+    const i=await choose(['«¿Y cómo me miras ahora?»','«Tú me avisas de todo. Es tu forma de cuidar.»','«Gracias por el aviso.»']);
+    if(i===0){aff('vanessa',9);await say('vanessa','Como alguien que todavía no ha elegido. Igual que tú.')}
+    if(i===1){aff('vanessa',7);await say('vanessa','No digas «cuidar». Me salen ronchas.')}
+    if(i===2){aff('vanessa',3);await say('vanessa','De nada. Es gratis. Por ahora.')}
+  } else {
+    await say('vanessa','Patrulla nocturna. Tú y yo. Si nos pasa algo, que conste que fue idea de la directora.');
+    const i=await choose(['«Si nos pasa algo, te cubro.»','«Prefiero esto a dormir con Felix roncando.»']);
+    if(i===0){aff('vanessa',7);await say('vanessa','Eso lo dicen todos. Tú lo haces. Por eso vine.')}
+    if(i===1){aff('vanessa',4);aff('felix',1);await say('vanessa','Felix no ronca. Murmura apuestas. Lo oí desde el pasillo.')}
+  }
+  sfx('big');shake();
+  await N('Algo cruje en la escarcha del tejado vecino. Dos ojos blancos. Luego cuatro. Luego seis.');
+  await say('vanessa','Lobos de escarcha. En la academia. Eso no estaba en el horario.');
+  await fightUntilWin({foe:'lobohielo',where:'street',allies:['vanessa'],intro:'¡La manada de escarcha salta entre los tejados!',after:'oscuro'},'Vanessa lo sujeta del cuello del uniforme antes de que resbale. «Arriba, Drake. Los lobos no esperan.»');
+  await N('Cuando cae el último lobo, Vanessa se queda mirando hacia el este, por encima de los tejados, hacia el campo vacío detrás de la muralla.');
+  await say('vanessa','Drake. ¿Ves esa luz? Allá. Alta. Como una ventana encendida.');
+  await N('Cam la ve. Un punto de luz violeta, flotando en el aire, demasiado alto para ser una casa. Parpadea dos veces. Se apaga.');
+  await say('vanessa','Ahí no hay nada. Me crié en este barrio. Detrás de la muralla solo hay pasto y un pozo seco. Nunca hubo una torre.');
+  await say('cam','...Nunca hubo una torre.');
+  await N('Ninguno de los dos lo anota en el informe de patrulla. Ninguno de los dos sabe por qué.');
+  hideText();save();
+}
+
+// ---------- 9b. El Baile de Invierno
+async function a2n5(){
+  music('princesa');
+  await bg('salon','gold');
+  await N('El Baile de Invierno. Lo organizó la princesa en tres días, con un presupuesto que nadie se atreve a preguntar. Hay velas flotando y nieve falsa que no moja.');
+  await N('Lía y la madre de Cam llegaron en la carreta del correo. Lía no deja de mirar todo con la boca abierta. La madre se acomoda el único vestido bueno que tiene.');
+  await say('lia','¡Hermano! ¡Esa es la princesa! ¡Es rosada! ¡Toda! ¡Hasta los zapatos!');
+  await say('stephanie','¡Tú debes de ser Lía! ¿Me trajiste cuellos de encaje? Mentira, no hace falta. Ven, te presento a todo el mundo. Te sientas conmigo.');
+  await say('mama','(a Cam, en voz baja) Hijo. Esa niña de pelo blanco que no deja de mirarte. ¿Es la hija de Iria?');
+  await say('cam','Sí, mamá.');
+  await say('mama','Tiene sus ojos. Y su forma de quedarse quieta cuando está asustada. Ve a sacarla a bailar. O a alguien. Pero no te quedes aquí parado como tu padre.');
+  await N('La música empieza. Cam tiene, por lo visto, una sola oportunidad de abrir el baile antes de que Felix lo empuje a la pista.');
+  const opts=[['mary','Mary'],['vanessa','Vanessa'],['alice','Alice'],['melanie','Melanie'],['stephanie','la princesa']];
+  const i=await choose(opts.map(o=>'Abrir el baile con '+o[1]));
+  const k=opts[i][0];S.f.baile=k;aff(k,10);
+  const D={
+    mary:[['mary','No sé bailar. Nunca fui a un baile. Me pasé diez años sin que nadie me tocara la mano porque la congelaba.'],['*','Cam le toma la mano igual. No se congela. Bailan mal, chocan dos veces, y Mary se ríe tanto que la mitad del salón se da vuelta a mirarla.'],['mary','...Gracias. Esa risa no era mía hace un mes.']],
+    vanessa:[['vanessa','¿A mí? ¿Delante de todos los nobles? Drake, vas a arruinar tu reputación.'],['*','Vanessa baila como pelea: rápido, segura y sin pedir perdón. Al final de la pieza, lo inclina hacia atrás ella a él.'],['vanessa','Así se baila en el barrio bajo. Que aprendan.']],
+    alice:[['alice','En la iglesia no bailamos. Dicen que la Luz no lo ve bien.'],['*','Alice tropieza en el primer paso. En el segundo ya cuenta en voz baja. En el tercero cierra los ojos y sonríe.'],['alice','Si la Luz no lo ve bien, que no mire. Esta pieza es mía.']],
+    melanie:[['melanie','Bailo como peleo. Te advierto que voy a llevar yo.'],['*','Y lleva. Firme, precisa, sin un paso de más. Cuando termina la música, no le suelta la mano enseguida.'],['melanie','No está mal, Drake. Para alguien que aprendió a pelear con un palo.']],
+    stephanie:[['stephanie','¡Sí! ¡Sí! ¡Abro el baile con el sujeto de mi investigación! ¡Esto es histórico!'],['*','La princesa baila de maravilla. Le enseñaron desde los cuatro años. Pero a mitad de la pieza deja de contar los pasos y empieza a hacer preguntas.'],['stephanie','¿Te gusta esta música? ¿Bailabas en el barrio? ¿Alguna vez bailaste con alguien? ...No me contestes la última. Mejor no.']]};
+  for(const [w,t] of D[k]){if(w==='*')await N(t);else await say(w,t)}
+  await N('Más tarde, Felix baila con Brin, la sirvienta de la Torre Este, que hoy tiene la noche libre y trajo pasteles. Melanie arrastra a Alice a la pista. Vanessa le roba el postre a un duque.');
+  await say('felix','Drake. Mira. Bailo. Con una chica. Que me trajo pasteles. Esto es mejor que ganar una apuesta.');
+  await N('Cerca de la medianoche, Cam se da cuenta de que Mary ya no está en el salón. En la silla queda su abrigo. Y una huella de escarcha que va hacia la escalera de la biblioteca.');
+  await N('Esta vez no es sonambulismo. Esta vez camina despierta. Cam sabe dónde encontrarla.');
+  hideText();save();
+}
+
+// ---------- 10b. La mañana siguiente
+async function a2n6(){
+  music('academia');
+  await bg('salon');
+  await N('A la mañana siguiente, en el comedor. Cam no ha dormido. Y por lo visto, la academia entera tampoco, porque todo el mundo lo está mirando.');
+  await say('felix','Te vieron en el balcón. No me preguntes quién. Fui yo. Bueno, y media academia, porque fui a contarlo.');
+  const rm=S.f.rtMary,rv=S.f.rtVanessa;
+  if(rm&&rm!=='amiga'&&rv&&rv!=='amiga'){
+    await N('Vanessa entra en el comedor. Se sienta frente a Cam. Le quita el pan del plato. Se lo come mirándolo a los ojos.');
+    await say('vanessa','Buenos días, Drake. ¿Dormiste bien? Yo no. Estuve pensando. Pienso mucho cuando alguien me hace pensar.');
+    const i=await choose(['«Tenemos que hablar. Los tres.»','«Vanessa, no te voy a mentir nunca. Ni a ti ni a ella.»','Devolverle el pan']);
+    if(i===0){aff('vanessa',5);aff('mary',5);S.f.hablarTres=1;await say('vanessa','Los tres. Bien. Por lo menos eres valiente. Eso te lo concedo.')}
+    if(i===1){aff('vanessa',7);await say('vanessa','Lo sé. Por eso duele un poco menos. Un poco.')}
+    if(i===2){aff('vanessa',3);await say('vanessa','No. Este pan es mío. Es un impuesto.')}
+  } else if(rm&&rm!=='amiga'){
+    await say('vanessa','(pasando) Por fin. Esa chica lleva diez años esperando que alguien se quede. Cuídala, Drake. O te muerdo.')}
+  await say('alice','Que la Luz bendiga lo que haya pasado anoche. Y que nadie me lo cuente con detalles, que me confieso los jueves.');
+  await say('melanie','Drake. Duelo, a las cuatro, en el patio. No es por nada. Tengo ganas de pegarle a alguien feliz.');
+  await say('stephanie','¡Cuaderno nuevo, página uno! «El sujeto tiene sentimientos». Lo sospechaba desde la sesión tres. Ahora es oficial.');
+  await N('Mary entra la última. Se sienta al lado de Cam, como siempre, en el puesto que le guarda desde el primer día. No dice nada. Le roba a Vanessa el pan robado. Vanessa, por primera vez en su vida, se ríe en el desayuno.');
+  hideText();save();
+}
+async function a2ft4(){await freeTime2(4)}
+
+const ACT2=[a2c0,a2c1,a2c2,a2n1,a2c3,a2ft1,a2c4,a2n2,a2ft2,a2c5,a2n3,a2c6,a2n4,a2ft3,a2c7,a2c8,a2ft4,a2c9,a2n5,a2c10,a2n6,a2c11];
+
+const A2START=A1START+ACT1.length;
+const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2];
 
 async function run(from){
-  $('#title').hidden=true;
+  $('#title').hidden=true;$('#brec').hidden=true;
   for(let i=from;i<CHAPTERS.length;i++){S.ch=i;save();await CHAPTERS[i]();hideText()}
   S.ch=CHAPTERS.length;S.done=1;save();G.mode='end';G.done=true;
   showTitle();
@@ -1559,8 +2549,12 @@ function showTitle(){
   G.mode='title';hideText();cv.hidden=true;hud.hidden=true;bgEl.style.backgroundImage='none';
   const t=$('#title');t.style.backgroundImage='url(assets/porton.jpg)';t.hidden=false;
   const sv=loadSave();$('#bcont').hidden=!(sv&&sv.ch>0&&sv.ch<CHAPTERS.length);
-  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
+  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
   $('#bact').textContent=sv&&sv.done?`Jugar el Acto 1 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 1';
+  // el Acto 2 suelto solo aparece si no pisa una partida a medias
+  $('#bact2').hidden=!!(sv&&sv.ch>0&&sv.ch<A2START&&!sv.done);
+  $('#bact2').textContent=sv&&(sv.done||sv.ch>=A2START)?`Jugar el Acto 2 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 2';
+  $('#brec').hidden=!kissUnlocked(sv).length;
   $('#bnew').classList.remove('warn');$('#bnew').textContent='Nueva partida (desde el prólogo)';G.newArmed=false;
 }
 $('#bnew').onclick=e=>{e.stopPropagation();const sv=loadSave();
@@ -1568,7 +2562,9 @@ $('#bnew').onclick=e=>{e.stopPropagation();const sv=loadSave();
   if(sv&&(sv.ch>0||sv.done)&&!G.newArmed){G.newArmed=true;const b=$('#bnew');b.classList.add('warn');b.textContent=`¿Seguro? Se pierde tu Cam de nivel ${sv.lv}. Toca otra vez`;sfx('bad');return}
   S=NEW();heal();run(0)};
 $('#bact').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A1START)};
+$('#bact2').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A2START)};
 $('#bcont').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(S.ch)};
+$('#brec').onclick=e=>{e.stopPropagation();kissGallery()};
 $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menuOpen)return;G.menuOpen=true;
   const box=document.createElement('div');box.id='mn';box.style.cssText='position:absolute;inset:0;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9';
   const mkb=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='width:340px;padding:14px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);font-weight:800;font-size:20px';b.onclick=ev=>{ev.stopPropagation();box.remove();G.menuOpen=false;f()};return b};
@@ -1582,7 +2578,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='v6';
+const VERSION='v7';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});

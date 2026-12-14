@@ -108,11 +108,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07031af2 0,#07031acc 45%,#07031a33 100%)}
 #ver{position:absolute;left:0;bottom:-26px;font-size:13px;color:#9a8cc0;opacity:.8}
 #title img{position:absolute;right:40px;top:-20px;height:600px;border:6px solid #000;border-radius:18px;transform:rotate(2.5deg);box-shadow:0 0 0 3px #a98bff,0 0 60px #6a3bff99}
-#title .t{position:absolute;left:60px;top:70px;width:470px}
+#title .t{position:absolute;left:60px;top:46px;width:470px}
 #title h1{margin:0;font:900 62px/1 Cinzel,serif;text-shadow:4px 4px 0 #000,0 0 30px #8a4dff}
 #title h1 span{display:block;font-size:24px;color:#c4a8ff;margin-top:12px;letter-spacing:1px}
-#title .b{margin-top:34px;display:flex;flex-direction:column;gap:12px;width:330px}
-#title .b button{padding:14px 20px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 6px 0 #0b0616;font-weight:800;font-size:21px;text-align:left}
+#title .b{margin-top:22px;display:flex;flex-direction:column;gap:9px;width:340px}
+#title .b button{padding:10px 18px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 5px 0 #0b0616;font-weight:800;font-size:19px;text-align:left}
 #title .b button#bnew{font-size:17px;background:linear-gradient(180deg,#2a1f48,#1a1230)}
 #title .b button#bnew.warn{background:linear-gradient(180deg,#8a2030,#5a1020)}
 #ord{position:absolute;top:12px;left:350px;width:260px;padding:6px 8px 8px;border-radius:12px;background:#0d0720e6;border:3px solid #1a0e30;box-shadow:0 0 0 2px #ffd76a55 inset;pointer-events:auto;text-align:center}
@@ -131,6 +131,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 #rot h2{margin:0;font:900 26px Cinzel,serif}
 #rot p{margin:0;color:#cdbfe6;max-width:340px}
 #rot button{padding:14px 22px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);font-weight:800;font-size:18px}
+#kiss{position:absolute;inset:0;overflow:hidden;background:#000}
+#kiss .ki{position:absolute;inset:-3%;background:#000 center/cover no-repeat;opacity:0;transform:scale(1.2)}
+#kiss.on .ki{animation:kin 1.8s ease-out forwards,kz 22s ease-out 1.8s forwards}
+@keyframes kin{to{opacity:1;transform:scale(1.07)}}
+@keyframes kz{from{opacity:1;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}
+#kiss .kg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 38%,#ffd2ea55,transparent 45%),radial-gradient(ellipse at center,transparent 45%,#2a0820d9 100%);opacity:0}
+#kiss.on .kg{animation:kg 3.2s ease-in-out 1s infinite alternate}
+@keyframes kg{from{opacity:.55}to{opacity:1}}
+#kiss .ks i{position:absolute;bottom:-12px;width:7px;height:7px;border-radius:50%;background:#ffe6f3;box-shadow:0 0 10px 2px #ff9ad0;animation:kp linear infinite}
+@keyframes kp{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:40px -580px;opacity:0}}
+#kiss.out{animation:kout .8s forwards}
+@keyframes kout{to{opacity:0}}
+#brec{color:#ff9ad0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -148,18 +161,19 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="pad" hidden><button id="pu" aria-label="Arriba">▲</button><button id="pl" aria-label="Izquierda">◀</button><button id="pr" aria-label="Derecha">▶</button><button id="pd" aria-label="Abajo">▼</button></div>
   <div id="fh" hidden></div>
   <div id="splash" hidden><div class="t"><h2 id="sn"></h2><p id="ss"></p></div><img id="si" alt=""></div>
+  <div id="kiss" hidden><div class="ki"></div><div class="kg"></div><div class="ks"></div></div>
   <div id="dlg" hidden><div id="por"></div><div id="nm"></div><div id="txt"></div><div id="more" hidden>▼</div></div>
   <div id="ch" hidden></div>
   <div id="blk" hidden></div>
   <div id="title" hidden>
     <img src="assets/cam_uni_full.jpg" alt="Cam Drake con el uniforme de la academia">
-    <div class="t"><h1>Lanza del Eclipse<span>Acto 1 · Sangre a medias</span></h1><small id="ver">versión 6</small>
-      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
+    <div class="t"><h1>Lanza del Eclipse<span>Acto 2 · Lo que vio la niña de hielo</span></h1><small id="ver">versión 7</small>
+      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bact2">Jugar el Acto 2</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
     <div class="r">Para mayores de 16 · Violencia y temas fuertes · Toca la pantalla para avanzar el texto</div>
   </div>
   <div id="veil"></div><div id="flash"></div>
   <div id="toast"></div>
-  <div id="top"><button id="bfs2" aria-label="Pantalla completa">⛶</button><button id="bmenu" aria-label="Menú">☰</button></div>
+  <div id="top"><button id="brec" aria-label="Recuerdos" title="Recuerdos" hidden>♥</button><button id="bfs2" aria-label="Pantalla completa">⛶</button><button id="bmenu" aria-label="Menú">☰</button></div>
   <div id="load"><div>Cargando el juego…</div><div class="bar"><i id="lb" style="width:0"></i></div></div>
 </div>
 <div id="rot" hidden><div class="ph"></div><h2>Gira el teléfono</h2><p>El prólogo se juega en horizontal. Pon el celular de lado y activa la pantalla completa.</p><button id="bfs3">⛶ Pantalla completa</button></div>
