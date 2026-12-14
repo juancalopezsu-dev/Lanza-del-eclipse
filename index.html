@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#120a22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lanza Eclipse">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Lanza del Eclipse · Prólogo</title>
+<meta name="claude:search" content="Videojuego 2D jugable de fantasía para mayores de 16: el prólogo de una historia en una academia de magia. Se lee como novela visual con decisiones y se juega con pruebas de ritmo, exploración de un bosque en pixel art y combates por turnos. Pensado para jugar en el celular en horizontal y a pantalla completa. Parecido a un RPG de citas y combate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05030a;color:#f4eefc;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font:18px/1.45 Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:540px;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;background:#000}
+#bg{position:absolute;inset:0;background:#000 center/cover no-repeat;transition:filter .6s}
+#bg.night{filter:brightness(.42) saturate(1.25) hue-rotate(-18deg)}
+#bg.blood{filter:brightness(.5) sepia(.5) hue-rotate(-45deg) saturate(2.4) contrast(1.1)}
+#bg.gold{filter:brightness(1.04) sepia(.28) saturate(1.25)}
+#bg.dim{filter:brightness(.55) blur(1px)}
+#bg.dark{filter:brightness(.3) saturate(.8)}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#veil,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}
+#veil{background:#000;transition:opacity .35s}
+#flash{background:#fff}
+#flash.go{animation:fl .32s}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#stage.shake{animation:sh .38s}
+@keyframes sh{20%{transform:translate(calc(-50% - 8px),calc(-50% + 4px)) scale(var(--s))}40%{transform:translate(calc(-50% + 7px),calc(-50% - 5px)) scale(var(--s))}60%{transform:translate(calc(-50% - 5px),calc(-50% + 3px)) scale(var(--s))}80%{transform:translate(calc(-50% + 3px),-50%) scale(var(--s))}}
+
+#dlg{position:absolute;left:18px;right:18px;bottom:16px;min-height:150px;padding:20px 26px 18px 230px;border-radius:14px;background:linear-gradient(180deg,rgba(18,10,36,.93),rgba(8,4,20,.96));border:3px solid #1d0f33;box-shadow:0 0 0 2px #8f6cff55 inset,0 10px 30px #000a}
+#dlg.np{padding-left:28px}
+#dlg.nar #txt{font-style:italic;color:#e6dcf7}
+#por{position:absolute;left:18px;bottom:16px;width:196px;height:250px;border-radius:12px;border:4px solid #120a22;box-shadow:0 0 0 2px var(--c,#a98bff) inset,0 8px 24px #000c;background:#222 center 12%/170% no-repeat}
+#dlg.np #por{display:none}
+#nm{position:absolute;top:-17px;left:226px;padding:3px 16px;border-radius:8px;background:#120a22;border:2px solid var(--c,#a98bff);color:var(--c,#fff);font:800 17px Nunito,sans-serif;letter-spacing:.3px}
+#dlg.np #nm{left:24px}
+#txt{font-size:22px;line-height:1.42;min-height:94px;text-shadow:0 2px 0 #000}
+#more{position:absolute;right:18px;bottom:10px;color:#cdb8ff;animation:bob .8s infinite alternate;font-size:15px}
+@keyframes bob{to{transform:translateY(4px)}}
+
+#ch{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#0008,#000c 70%);padding:40px 120px 120px}
+#ch button{width:min(640px,100%);padding:14px 22px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 6px 0 #0b0616;font-weight:800;font-size:20px;text-align:left}
+#ch button:active{transform:translateY(3px);box-shadow:0 0 0 2px #b79cff66 inset,0 3px 0 #0b0616}
+#ch button:focus-visible{outline:3px solid #ffd76a}
+
+#splash{position:absolute;inset:0;background:radial-gradient(circle at 70% 50%,var(--c),#000 75%);display:flex;align-items:center}
+#splash img{position:absolute;right:60px;top:-30px;height:620px;border:6px solid #000;border-radius:18px;transform:rotate(3deg);box-shadow:0 0 0 3px var(--c),0 20px 50px #000;animation:sin .55s cubic-bezier(.2,1.4,.4,1)}
+#splash .t{position:relative;margin-left:60px;max-width:480px;animation:tin .6s}
+#splash h2{margin:0;font:900 54px/1.02 Cinzel,serif;color:#fff;text-shadow:4px 4px 0 #000,0 0 30px var(--c)}
+#splash p{margin:12px 0 0;font:800 20px Nunito;color:var(--c);text-shadow:2px 2px 0 #000}
+@keyframes sin{from{transform:translateX(120px) rotate(10deg);opacity:0}}
+@keyframes tin{from{transform:translateX(-80px);opacity:0}}
+
+#blk{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;padding:0 110px;gap:14px}
+#blk p{margin:0;font-size:24px;line-height:1.5;color:#e9e1f6;animation:fin 1s both}
+#blk p.big{font:900 40px Cinzel,serif;color:#fff;text-align:center}
+#blk p.red{color:#ff6f7d}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud .pn{position:absolute;top:12px;width:330px;padding:10px 14px;border-radius:12px;background:#0d0720e6;border:3px solid #1a0e30;box-shadow:0 0 0 2px #8f6cff44 inset}
+#hud .pn b{font:800 18px Nunito}
+#hud .me{left:12px}#hud .fo{right:12px}
+.bar{height:14px;border-radius:7px;background:#2a1d40;border:2px solid #000;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(#7bff9a,#2fbf5a);transition:width .35s}
+.bar.mp i{background:linear-gradient(#8fd0ff,#3b7bff)}
+.bar.foe i{background:linear-gradient(#ff8a8a,#d82a3c)}
+.bar.xp{height:6px}.bar.xp i{background:#ffd76a}
+.lb{font-size:14px;color:#cdbfe6;display:flex;justify-content:space-between}
+.it{margin-top:6px;font-size:15px;font-weight:800;color:#ffd76a}
+.it.warn{color:#ff7b6b;animation:bob .5s infinite alternate}
+#acts{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;pointer-events:auto}
+#acts button{min-height:70px;padding:8px 8px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 5px 0 #0b0616;font-weight:800;font-size:18px;line-height:1.15}
+#acts button small{display:block;font-size:13px;font-weight:700;color:#cdbfe6}
+#acts button.ec{background:linear-gradient(180deg,#1a1a1a,#000);box-shadow:0 0 0 2px #c8a0ff inset,0 0 18px #8a4dff,0 5px 0 #0b0616}
+#acts button:disabled{opacity:.4}
+#log{position:absolute;left:0;right:0;bottom:100px;text-align:center;font:800 21px Nunito;text-shadow:0 2px 0 #000,0 0 8px #000}
+.pop{position:absolute;font:900 30px Nunito;text-shadow:2px 2px 0 #000;pointer-events:none;animation:up .9s forwards}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+
+#pad{position:absolute;left:26px;bottom:24px;width:200px;height:200px}
+#pad button{position:absolute;width:70px;height:70px;border-radius:16px;border:3px solid #000;background:#ffffff26;box-shadow:0 0 0 2px #ffffff33 inset;font-size:28px;font-weight:900}
+#pad button:active,#pad button.on{background:#ffffff55}
+#pu{left:65px;top:0}#pd{left:65px;top:130px}#pl{left:0;top:65px}#pr{left:130px;top:65px}
+#fh{position:absolute;right:16px;top:60px;padding:8px 14px;border-radius:10px;background:#0009;font-weight:800;font-size:17px}
+#top{position:absolute;right:12px;top:10px;display:flex;gap:8px;z-index:5}
+@media (display-mode:fullscreen){#bfs,#bfs2{display:none!important}}
+#top button{width:44px;height:44px;border-radius:10px;border:2px solid #000;background:#0009;font-size:20px;font-weight:900}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:10px 20px;border-radius:12px;background:#140a26f0;border:2px solid #b79cff;font-weight:800;white-space:nowrap;pointer-events:none;transition:opacity .3s;opacity:0}
+#toast.on{opacity:1}
+
+#title{position:absolute;inset:0;background:#000 center/cover}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07031af2 0,#07031acc 45%,#07031a33 100%)}
+#title img{position:absolute;right:40px;top:-20px;height:600px;border:6px solid #000;border-radius:18px;transform:rotate(2.5deg);box-shadow:0 0 0 3px #a98bff,0 0 60px #6a3bff99}
+#title .t{position:absolute;left:60px;top:70px;width:470px}
+#title h1{margin:0;font:900 62px/1 Cinzel,serif;text-shadow:4px 4px 0 #000,0 0 30px #8a4dff}
+#title h1 span{display:block;font-size:24px;color:#c4a8ff;margin-top:12px;letter-spacing:1px}
+#title .b{margin-top:34px;display:flex;flex-direction:column;gap:12px;width:330px}
+#title .b button{padding:14px 20px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 6px 0 #0b0616;font-weight:800;font-size:21px;text-align:left}
+#title .b button.sec{background:#0008;font-size:17px}
+#title .r{position:absolute;left:60px;bottom:24px;font-size:14px;color:#b9a9d6}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#05030a;font-weight:800}
+#load .bar{width:320px}
+
+#rot{position:fixed;inset:0;z-index:20;background:#07031a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center}
+#rot .ph{width:70px;height:120px;border:5px solid #c4a8ff;border-radius:14px;animation:rt 1.8s infinite ease-in-out}
+@keyframes rt{50%,80%{transform:rotate(-90deg)}}
+#rot h2{margin:0;font:900 26px Cinzel,serif}
+#rot p{margin:0;color:#cdbfe6;max-width:340px}
+#rot button{padding:14px 22px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);font-weight:800;font-size:18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <canvas id="cv" width="320" height="180" hidden></canvas>
+  <div id="hud" hidden>
+    <div class="pn me"><b>Cam Drake</b> <span id="hlv"></span><div class="lb"><span>PV</span><span id="hhp"></span></div><div class="bar"><i id="bhp"></i></div><div class="lb"><span>PM</span><span id="hmp"></span></div><div class="bar mp"><i id="bmp"></i></div><div class="bar xp"><i id="bxp"></i></div></div>
+    <div class="pn fo"><b id="fn"></b><div class="lb"><span>PV</span><span id="fhp"></span></div><div class="bar foe"><i id="bfh"></i></div><div class="it" id="fint"></div></div>
+    <div id="log"></div>
+    <div id="acts"></div>
+  </div>
+  <div id="pad" hidden><button id="pu" aria-label="Arriba">▲</button><button id="pl" aria-label="Izquierda">◀</button><button id="pr" aria-label="Derecha">▶</button><button id="pd" aria-label="Abajo">▼</button></div>
+  <div id="fh" hidden></div>
+  <div id="splash" hidden><div class="t"><h2 id="sn"></h2><p id="ss"></p></div><img id="si" alt=""></div>
+  <div id="dlg" hidden><div id="por"></div><div id="nm"></div><div id="txt"></div><div id="more" hidden>▼</div></div>
+  <div id="ch" hidden></div>
+  <div id="blk" hidden></div>
+  <div id="title" hidden>
+    <img src="assets/cam_full.jpg" alt="Cam Drake con su lanza">
+    <div class="t"><h1>Lanza del Eclipse<span>Prólogo · La herencia de los Drake</span></h1>
+      <div class="b"><button id="bnew">Nueva partida</button><button id="bcont" hidden>Continuar</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
+    <div class="r">Para mayores de 16 · Violencia y temas fuertes · Toca la pantalla para avanzar el texto</div>
+  </div>
+  <div id="veil"></div><div id="flash"></div>
+  <div id="toast"></div>
+  <div id="top"><button id="bfs2" aria-label="Pantalla completa">⛶</button><button id="bmenu" aria-label="Menú">☰</button></div>
+  <div id="load"><div>Cargando el prólogo…</div><div class="bar"><i id="lb" style="width:0"></i></div></div>
+</div>
+<div id="rot" hidden><div class="ph"></div><h2>Gira el teléfono</h2><p>El prólogo se juega en horizontal. Pon el celular de lado y activa la pantalla completa.</p><button id="bfs3">⛶ Pantalla completa</button></div>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

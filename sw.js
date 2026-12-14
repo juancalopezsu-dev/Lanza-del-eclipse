@@ -1,0 +1,11 @@
+// Lanza del Eclipse · funciona sin conexión una vez instalado
+const CACHE='lde-prologo-v1';
+const FILES=["./", "index.html", "game.js", "audio.js", "manifest.json", "assets/alice_full.jpg", "assets/aula.jpg", "assets/bosque.jpg", "assets/cam_full.jpg", "assets/casa.jpg", "assets/crisis.jpg", "assets/mary_full.jpg", "assets/melanie_full.jpg", "assets/pasillo.jpg", "assets/porton.jpg", "assets/salon.jpg", "assets/vanessa_full.jpg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);
+  if(u.origin!==location.origin){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return res}).catch(()=>r)));return}
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return res})));
+});
