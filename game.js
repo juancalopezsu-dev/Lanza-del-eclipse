@@ -55,7 +55,7 @@ const CH={
   felix:{n:'Felix Harrow',c:'#9fe8b0',img:'felix'},brin:{n:'Brin',c:'#ffb878',img:'brin'},
   grey:{n:'Profesor Grey',c:'#d8dce6',img:'grey'},corwin:{n:'Corwin Hale',c:'#e6c27a',img:'corwin'},
   cazador:{n:'Cazabrazales',c:'#b0a898',img:'cazador'},
-  lia:{n:'Lía',c:'#e8d9c4',img:'lia'},mama:{n:'Mamá',c:'#e8d9c4',img:'mama'},
+  yvel:{n:'Yvel',c:'#e8d9c4',img:'yvel'},mama:{n:'Mamá',c:'#e8d9c4',img:'mama'},
   vale:{n:'Directora Vale',c:'#d6b4ff',img:'vale'},ex:{n:'Examinador',c:'#cfd6e0',img:'examinador'},
   noble:{n:'Aspirante del broche',c:'#e6c27a',img:'noble'},noble2:{n:'Otro aspirante',c:'#e6c27a',img:'noble2'},
   crowd:{n:'Gradas',c:'#e6c27a',img:'gradas'},
@@ -64,7 +64,7 @@ const CH={
 };
 const IMG={};
 function uni(){return !!(S.f&&S.f.uni)}
-const ASSETS=['casa','porton','salon','bosque','aula','corredor','enfermeria','crisis','cam_full','campobre_full','mama_full','lia_full','vale_full','examinador_full','noble_full','noble2_full','gradas_full','encapuchado1_full','encapuchado2_full','mary_full','vanessa_full','alice_full','melanie_full','cam_uni_full','mary_uni_full','vanessa_uni_full','alice_uni_full','melanie_uni_full','felix_full','brin_full','grey_full','corwin_full','cazador_full','dormitorio','barrio','azotea','biblioteca','capilla','patio','cripta','stephanie_full','stephanie_uni_full','iria_full','guardia_full','cam_eclipse_full','despacho','ruinas','archivo','kiss_vanessa','kiss_mary','kiss_stcasi','natalie_uni_full','reina_full','seraphine_full','caius_full','catedral','pozo','torre','kiss_alice'];
+const ASSETS=['casa','porton','salon','bosque','aula','corredor','enfermeria','crisis','cam_full','campobre_full','mama_full','yvel_full','vale_full','examinador_full','noble_full','noble2_full','gradas_full','encapuchado1_full','encapuchado2_full','mary_full','vanessa_full','alice_full','melanie_full','cam_uni_full','mary_uni_full','vanessa_uni_full','alice_uni_full','melanie_uni_full','felix_full','brin_full','grey_full','corwin_full','cazador_full','dormitorio','barrio','azotea','biblioteca','capilla','patio','cripta','stephanie_full','stephanie_uni_full','iria_full','guardia_full','cam_eclipse_full','despacho','ruinas','archivo','kiss_vanessa','kiss_mary','kiss_stcasi','natalie_uni_full','reina_full','seraphine_full','caius_full','catedral','pozo','torre','kiss_alice'];
 
 // ================= capa de texto =================
 let adv=null,tapHandler=null;
@@ -921,9 +921,9 @@ async function c1(){
   await bg('casa');
   await N('Barrio de las Goteras. Diez años después.');
   await N('Gotea. Siempre gotea. Cam lleva despierto desde antes del alba, sentado en el borde de la cama, mirando la lanza colgada en la pared.');
-  await say('lia','(tose) ¿Cam? ¿Ya es hoy?');
-  await say('cam','Ya es hoy. Duérmete otro rato, Lía.');
-  await N('Lía tiene doce años. Desde el invierno tose un polvo gris, fino como ceniza. En el barrio lo llaman veta gris. Los sanadores de la academia lo llaman de otra forma, pero cobran por decirlo.');
+  await say('yvel','(tose) ¿Cam? ¿Ya es hoy?');
+  await say('cam','Ya es hoy. Duérmete otro rato, Yvel.');
+  await N('Yvel tiene doce años. Desde el invierno tose un polvo gris, fino como ceniza. En el barrio lo llaman veta gris. Los sanadores de la academia lo llaman de otra forma, pero cobran por decirlo.');
   await say('mama','Te dejé pan. Y esto.');
   await N('Una bolsa con monedas. Demasiadas. Cam no pregunta qué vendió. Ya no queda casi nada en la casa que se pueda vender.');
   await say('mama','Escúchame bien. Allá arriba no digas tu apellido si no te lo preguntan. Y si te lo preguntan...');
@@ -931,14 +931,14 @@ async function c1(){
   await say('mama','Lo dices rápido y miras al suelo. La frente en alto fue lo que mató a tu padre.');
   await N('Cam descuelga la lanza. El asta está partida en dos y amarrada con alambre de cobre. La punta tiene una mella negra que ningún herrero supo explicar.');
   await N('Cuando la toca, el alambre zumba. Siempre zumba. Como si algo adentro estuviera despierto.');
-  await say('lia','Cam... ¿vas a volver?');
+  await say('yvel','Cam... ¿vas a volver?');
   const i=await choose(['«Voy a volver con tu cura.»','«Voy a volver con nuestro apellido limpio.»','«Voy a volver. Y nadie nos va a volver a mirar por debajo.»']);
   S.f.motive=['cura','nombre','orgullo'][i];
-  if(i===0)await say('lia','Las curas de la academia cuestan más que esta casa. Pero tú siempre fuiste malo para las cuentas.');
-  if(i===1)await say('lia','Papá decía que un apellido es solo una palabra. Luego lo mataron por una palabra. Así que ten cuidado.');
-  if(i===2)await say('lia','Mamá va a decir que eso es justo lo que no tienes que hacer. Yo digo que lo hagas.');
-  await say('lia','Entonces gana. Aunque sea feo.');
-  await N('Cam sale a la calle con la lanza al hombro. A sus espaldas, Lía vuelve a toser. Él no se da la vuelta. Si se da la vuelta, no se va.');
+  if(i===0)await say('yvel','Las curas de la academia cuestan más que esta casa. Pero tú siempre fuiste malo para las cuentas.');
+  if(i===1)await say('yvel','Papá decía que un apellido es solo una palabra. Luego lo mataron por una palabra. Así que ten cuidado.');
+  if(i===2)await say('yvel','Mamá va a decir que eso es justo lo que no tienes que hacer. Yo digo que lo hagas.');
+  await say('yvel','Entonces gana. Aunque sea feo.');
+  await N('Cam sale a la calle con la lanza al hombro. A sus espaldas, Yvel vuelve a toser. Él no se da la vuelta. Si se da la vuelta, no se va.');
 }
 async function c2(){
   music('academia');
@@ -1164,7 +1164,7 @@ async function c8(){
   else await say('alice','Recé por ti anoche. No pongas esa cara, es lo único gratis que tengo.');
   await N('En el bolsillo, Cam lleva una carta que le llegó al amanecer. La letra es torcida y la tinta está corrida por las lágrimas o por la lluvia.');
   const m=S.f.motive;
-  await say('lia',m==='cura'?'«Hoy tosí menos. Mamá dice que es por la noticia. Yo digo que es porque me prometiste algo. Cumple.»':m==='nombre'?'«Hoy una vecina nos saludó por el apellido. Mamá lloró. Yo no, porque soy fuerte. Bueno, un poquito.»':'«Dicen que el hijo de los Drake hizo temblar la academia. Mamá dice que no te metas en problemas. Yo digo que no pares.»');
+  await say('yvel',m==='cura'?'«Hoy tosí menos. Mamá dice que es por la noticia. Yo digo que es porque me prometiste algo. Cumple.»':m==='nombre'?'«Hoy una vecina nos saludó por el apellido. Mamá lloró. Yo no, porque soy fuerte. Bueno, un poquito.»':'«Dicen que el hijo de los Drake hizo temblar la academia. Mamá dice que no te metas en problemas. Yo digo que no pares.»');
 }
 async function c9(){
   music('misterio');
@@ -2657,7 +2657,7 @@ async function a2n1(){
   if(a===2){aff('stephanie',3);S.f.stPadre=1;await say('stephanie','...Ya le pregunté. Me mandó a mi cuarto. Mi padre nunca me manda a mi cuarto. Por eso estoy aquí.')}
   await say('cam','A mi padre lo arrestaron la mañana después de esa noche. A la semana lo ejecutaron en la plaza de la catedral, delante de toda la ciudad, por las trescientas doce muertes. No dijo una palabra para defenderse.');
   await say('cam','Después nos quitaron la pensión, la casa grande, el apellido limpio.');
-  await say('cam','Mi madre lava ropa ajena. Lía, mi hermana, cose uniformes que nunca va a poder ponerse. Todo lo que tengo aquí lo pagaron ellas.');
+  await say('cam','Mi madre lava ropa ajena. Yvel, mi hermana, cose uniformes que nunca va a poder ponerse. Todo lo que tengo aquí lo pagaron ellas.');
   await N('Silencio. Hasta Felix deja de fingir que ronca.');
   const b=await choose(['«No quiero tu lástima. Solo querías la verdad. Ahí la tienes.»','«Por eso no me puedo dar el lujo de fallar. Ni una vez.»','«Ahora te toca a ti. ¿Qué viste esa noche desde la torre?»']);
   if(b===0){aff('stephanie',5);await say('stephanie','No es lástima. Es... rabia. Mi casa tiene cuarenta habitaciones vacías. Y la tuya no tiene techo. Eso no está bien.')}
@@ -2707,8 +2707,8 @@ async function a2n3(){
   await N('Dos días después de las ruinas. Llega correo del barrio bajo. Un sobre de papel barato, cosido con hilo azul en vez de pegamento, porque el pegamento cuesta.');
   await N('Cam lo abre en la biblioteca. Mary está en la mesa de al lado. No pregunta. Pero tampoco finge que no mira.');
   await say('mama','«Cam, hijo. ¿Estás comiendo? No me mientas, que te conozco la letra cuando mientes.»');
-  await say('mama','«Aquí todo bien. El techo aguantó la lluvia. Lía cosió un cuello de encaje para la hija del panadero y nos pagaron con pan de una semana.»');
-  await say('lia','«¡Hermano! Mamá no quiere que te lo diga, pero lo digo: ¡vamos a ir al Festival de Invierno de la academia! Ahorré seis meses. Quiero ver a la princesa. ¿Es bonita? ¿Es mala? ¿Te habla?»');
+  await say('mama','«Aquí todo bien. El techo aguantó la lluvia. Yvel cosió un cuello de encaje para la hija del panadero y nos pagaron con pan de una semana.»');
+  await say('yvel','«¡Hermano! Mamá no quiere que te lo diga, pero lo digo: ¡vamos a ir al Festival de Invierno de la academia! Ahorré seis meses. Quiero ver a la princesa. ¿Es bonita? ¿Es mala? ¿Te habla?»');
   await say('mama','«Una cosa más. Ayer soñé con tu padre. Estaba en la plaza de la fuente con su amiga de pelo blanco, la que nos traía pan en invierno cuando eras chico. Tú no te acuerdas. Ella te decía chispita.»');
   await N('Cam se queda quieto. Mary deja caer la pluma.');
   await say('mary','...Chispita. Mi madre te decía chispita. Yo era copito. Tú eras chispita. Nuestras madres se conocían, Drake.');
@@ -2765,9 +2765,9 @@ async function a2n5(){
   music('baile');
   await bg('salon','gold');
   await N('El Baile de Invierno. Lo organizó la princesa en tres días, con un presupuesto que nadie se atreve a preguntar. Hay velas flotando y nieve falsa que no moja.');
-  await N('Lía y la madre de Cam llegaron en la carreta del correo. Lía no deja de mirar todo con la boca abierta. La madre se acomoda el único vestido bueno que tiene.');
-  await say('lia','¡Hermano! ¡Esa es la princesa! ¡Es rosada! ¡Toda! ¡Hasta los zapatos!');
-  await say('stephanie','¡Tú debes de ser Lía! ¿Me trajiste cuellos de encaje? Mentira, no hace falta. Ven, te presento a todo el mundo. Te sientas conmigo.');
+  await N('Yvel y la madre de Cam llegaron en la carreta del correo. Yvel no deja de mirar todo con la boca abierta. La madre se acomoda el único vestido bueno que tiene.');
+  await say('yvel','¡Hermano! ¡Esa es la princesa! ¡Es rosada! ¡Toda! ¡Hasta los zapatos!');
+  await say('stephanie','¡Tú debes de ser Yvel! ¿Me trajiste cuellos de encaje? Mentira, no hace falta. Ven, te presento a todo el mundo. Te sientas conmigo.');
   await say('mama','(a Cam, en voz baja) Hijo. Esa niña de pelo blanco que no deja de mirarte. ¿Es la hija de Iria?');
   await say('cam','Sí, mamá.');
   await say('mama','Tiene sus ojos. Y su forma de quedarse quieta cuando está asustada. Ve a sacarla a bailar. O a alguien. Pero no te quedes aquí parado como tu padre.');
