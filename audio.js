@@ -157,6 +157,25 @@ const T={
   epico:{bpm:124,chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],pad:'pad',padV:.045,bassOn:[0,4,6,8,12,14],bassLen:2,bassIns:'gbass',bassV:.12,bassOct:-24,
     arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:12,kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14],hatV:.03,tom:[14,15],
     mel:'lead',melV:.08,melody:parse('0:72:4 4:76:4 8:79:6 14:77:2 16:76:4 20:74:4 24:71:8 32:72:4 36:76:4 40:81:6 46:79:2 48:77:4 52:79:4 56:84:8')},
+  // ---- Acto 4 · El Torneo de la Luna de Hielo
+  torneo:{bpm:116,chords:[[62,66,69],[67,71,74],[64,67,71],[69,73,76]],pad:'pad',padV:.04,bassOn:[0,4,8,10,12],bassLen:2,bassIns:'bass',bassV:.12,bassOct:-12,
+    arp:'pluck',arpSteps:[0,4,8,12],arpV:.04,arpOct:12,kick:[0,8],snare:[4,12],hat:[2,6,10,14],hatV:.025,tom:[14,15],
+    mel:'lead',melV:.07,melody:parse('0:74:2 2:74:2 4:78:4 8:81:6 14:79:2 16:78:4 20:76:4 24:74:8 32:76:2 34:76:2 36:79:4 40:83:6 46:81:2 48:79:4 52:78:4 56:81:8')},
+  feria:{bpm:132,steps:12,chords:[[65,69,72],[60,64,67],[62,65,69],[58,62,65]],pad:'softpad',padV:.03,bassOn:[0,6],bassLen:3,bassIns:'bass',bassV:.11,
+    arp:'bell',arpSteps:[0,3,6,9],arpV:.04,arpOct:12,kick:[0],snare:[6],hat:[3,9],hatV:.02,
+    mel:'flute',melV:.06,melody:parse('0:77:3 3:76:3 6:77:3 9:81:3 12:79:6 18:77:6 24:74:3 27:76:3 30:77:3 33:79:3 36:81:12')},
+  melanie:{bpm:100,chords:[[57,60,64],[60,64,67],[55,59,62],[62,65,69]],pad:'softpad',padV:.05,bassOn:[0,8,12],bassLen:4,bassIns:'bass',bassV:.1,bassOct:-12,
+    arp:'pluck',arpSteps:[0,2,6,8,10,14],arpV:.04,arpOct:12,kick:[0,8],snare:[12],hat:[4,12],hatV:.02,
+    mel:'flute',melV:.065,melody:parse('0:76:4 4:79:2 6:76:2 8:72:6 16:76:4 20:79:2 22:81:2 24:79:8 32:77:4 36:76:2 38:74:2 40:72:6 48:71:2 50:72:2 52:74:4 56:76:8')},
+  sigilo:{bpm:92,chords:[[52,55,59],[53,57,60],[52,55,59],[51,55,58]],pad:'pad',padV:.03,bassOn:[0,3,6,8,11,14],bassLen:1,bassIns:'bass',bassV:.11,bassOct:-12,
+    arp:'pluck',arpSteps:[0,3,6,10,13],arpV:.045,arpOct:12,kick:[0,8],hat:[2,6,10,14],hatV:.02,tom:[15],
+    mel:'bell',melV:.04,melody:parse('0:76:1 3:75:1 6:76:1 10:79:2 16:76:1 19:75:1 22:76:1 26:72:2 32:71:1 35:72:1 38:74:1 42:76:2 48:75:1 51:74:1 54:72:1 58:71:4')},
+  combate4:{bpm:148,chords:[[57,60,64],[53,57,60],[55,59,62],[52,56,59]],pad:'pad',padV:.035,bassOn:[0,2,3,4,6,8,10,11,12,14],bassLen:1,bassIns:'gbass',bassV:.13,bassOct:-24,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:12,kick:[0,4,8,10,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.035,tom:[14,15],
+    mel:'lead',melV:.075,melody:parse('0:76:2 2:79:2 4:81:4 8:84:2 10:83:2 12:81:4 16:79:2 18:77:2 20:76:4 24:80:8 32:81:2 34:83:2 36:84:4 40:88:4 44:86:4 48:84:2 50:83:2 52:81:4 56:80:8')},
+  jefe4:{bpm:164,chords:[[52,55,59],[48,52,55],[50,53,57],[47,50,54]],pad:'pad',padV:.05,bassOn:[0,1,2,4,6,7,8,10,12,14],bassLen:1,bassIns:'gbass',bassV:.15,bassOct:-24,
+    arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.045,arpOct:24,kick:[0,3,4,8,11,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.045,tom:[12,13,14,15],
+    mel:'lead',melV:.08,melody:parse('0:76:4 4:79:2 6:76:2 8:83:4 12:82:4 16:79:6 22:76:2 24:75:8 32:76:4 36:81:2 38:79:2 40:84:4 44:83:4 48:79:6 54:78:2 56:76:8')},
 };
 
 function play(name){

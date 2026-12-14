@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bg.blood{filter:brightness(.5) sepia(.5) hue-rotate(-45deg) saturate(2.4) contrast(1.1)}
 #bg.gold{filter:brightness(1.04) sepia(.28) saturate(1.25)}
 #bg.dim{filter:brightness(.55) blur(1px)}
+#bg.noche{filter:brightness(.8) saturate(1.25) hue-rotate(-12deg)}
 #bg.dark{filter:brightness(.3) saturate(.8)}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #veil,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}
@@ -88,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #acts button:disabled{opacity:.4}
 .sts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-height:4px}
 .sts i{font-style:normal;font-size:12px;font-weight:800;padding:1px 7px;border-radius:8px;background:#3a2a5a;color:#fff}
-.sts .s-stun{background:#b08a10}.sts .s-bleed{background:#a3192c}.sts .s-atkUp{background:#b4471c}.sts .s-accDown,.sts .s-defDown,.sts .s-atkDown{background:#3b5fa8}
+.sts .s-stun{background:#b08a10}.sts .s-ward{background:#6a2ab0}.sts .s-bleed{background:#a3192c}.sts .s-atkUp{background:#b4471c}.sts .s-accDown,.sts .s-defDown,.sts .s-atkDown{background:#3b5fa8}
 #log{position:absolute;left:0;right:0;bottom:138px;text-align:center;font:800 21px Nunito;text-shadow:0 2px 0 #000,0 0 8px #000}
 .pop{position:absolute;font:900 30px Nunito;text-shadow:2px 2px 0 #000;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-46px);opacity:0}}
@@ -167,8 +168,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="blk" hidden></div>
   <div id="title" hidden>
     <img src="assets/cam_uni_full.jpg" alt="Cam Drake con el uniforme de la academia">
-    <div class="t"><h1>Lanza del Eclipse<span>Acto 3 · La Torre del Alba</span></h1><small id="ver">versión 0.3.1</small>
-      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bact2">Jugar el Acto 2</button><button id="bact3">Jugar el Acto 3</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
+    <div class="t"><h1>Lanza del Eclipse<span>Acto 4 · El Torneo de la Luna de Hielo</span></h1><small id="ver">versión 0.4.2</small>
+      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bact2">Jugar el Acto 2</button><button id="bact3">Jugar el Acto 3</button><button id="bact4">Jugar el Acto 4</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
     <div class="r">Para mayores de 16 · Violencia y temas fuertes · Toca la pantalla para avanzar el texto</div>
   </div>
   <div id="veil"></div><div id="flash"></div>
