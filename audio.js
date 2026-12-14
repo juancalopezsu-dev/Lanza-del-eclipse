@@ -18,8 +18,8 @@ function init(){
   const d=c.createDelay(1);d.delayTime.value=.32;const fb=c.createGain();fb.gain.value=.28;const wet=c.createGain();wet.gain.value=.22;
   A.mus.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(A.master);
   const len=c.sampleRate;const b=c.createBuffer(1,len,c.sampleRate);const ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;A.noise=b;
-  c.onstatechange=()=>{if(c.state==='running'&&A.want&&A.curName!==A.want)play(A.want)};
-  document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend();else{A.ctx.resume().catch(()=>{})}});
+  c.onstatechange=()=>{if(c!==A.ctx)return;if(c.state==='running'&&A.want&&A.curName!==A.want)play(A.want)};
+  document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden){A.ctx.suspend().catch(()=>{});try{keep&&keep.pause()}catch(e){}}else{A.ctx.resume().catch(()=>{});chk={w:Date.now(),t:-1}}});
   addEventListener('pageshow',()=>{if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{})});
   return c;
 }
@@ -31,7 +31,13 @@ function silentWav(){const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataVi
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function keepAlive(){try{if(!keep){keep=document.createElement('audio');keep.setAttribute('playsinline','');keep.setAttribute('x-webkit-airplay','deny');keep.loop=true;keep.preload='auto';keep.src=silentWav();keep.volume=.01}
   if(keep.paused){const pr=keep.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
-function unlock(){const c=init();if(!c)return;
+let chk={w:0,t:-1};
+function rebuild(){try{A.ctx&&A.ctx.close&&A.ctx.close()}catch(e){}A.ctx=null;A.cur=null;A.curName=null;init()}
+function unlock(){let c=init();if(!c)return;
+  // iPhone: a veces el audio queda "vivo" pero congelado; si el reloj no avanza, se rehace
+  const now=Date.now();
+  if(c.state==='running'){if(chk.t===c.currentTime&&now-chk.w>1500){rebuild();c=A.ctx;if(!c)return}chk={w:now,t:c.currentTime}}
+  else chk={w:now,t:-1};
   keepAlive();
   try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
   if(c.state!=='running'){const pr=c.resume();if(pr&&pr.then)pr.then(()=>{if(A.want&&A.curName!==A.want)play(A.want)}).catch(()=>{})}
@@ -99,6 +105,40 @@ const T={
   princesa:{bpm:120,chords:[[65,69,72],[62,65,69],[58,62,65],[60,64,67]],pad:'softpad',padV:.04,bassOn:[0,6,8,14],bassLen:2,bassIns:'bass',bassV:.1,
     arp:'pluck',arpSteps:[0,2,4,7,8,10,12,15],arpV:.06,arpOct:12,kick:[0,8],hat:[4,12],hatV:.03,
     mel:'bell',melV:.07,melody:parse('0:77:2 2:79:2 4:81:4 8:84:2 10:81:2 12:79:4 16:77:2 18:76:2 20:74:4 24:72:6 32:74:2 34:76:2 36:77:4 40:81:2 42:79:2 44:77:4 48:76:4 52:79:4 56:77:8')},
+  // ---- temas nuevos (versión 8)
+  tension:{bpm:104,chords:[[50,53,57],[46,50,53],[43,46,50],[45,49,52]],pad:'pad',padV:.04,bassOn:[0,2,4,6,8,10,12,14],bassLen:2,bassIns:'gbass',bassV:.1,
+    arp:'bell',arpSteps:[0,6,12],arpV:.03,arpOct:24,kick:[0,8],kickV:.35,hat:[0,2,4,6,8,10,12,14],hatV:.022,tom:[14],
+    mel:'lead',melV:.045,melody:parse('0:74:6 8:73:6 16:74:4 20:77:4 24:76:8 32:74:6 40:73:6 48:70:4 52:69:4 56:73:8')},
+  triste:{bpm:66,chords:[[50,53,57],[46,50,53],[53,57,60],[45,49,52]],pad:'softpad',padV:.055,bassOn:[0,8],bassLen:8,bassIns:'bass',bassV:.09,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.04,arpOct:12,
+    mel:'flute',melV:.08,melody:parse('0:74:6 6:72:2 8:69:8 16:70:6 22:69:2 24:65:8 32:72:4 36:74:4 40:77:6 46:76:2 48:73:12')},
+  cuarto:{bpm:82,chords:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],pad:'softpad',padV:.045,bassOn:[0,10],bassLen:6,bassIns:'bass',bassV:.1,
+    arp:'pluck',arpSteps:[0,3,6,8,11,14],arpV:.05,arpOct:12,kick:[0,10],kickV:.25,hat:[4,12],hatV:.02,
+    mel:'bell',melV:.06,melody:parse('4:72:4 12:76:4 20:74:4 28:71:4 36:69:4 44:72:4 52:67:8')},
+  ciudad:{bpm:108,chords:[[55,59,62],[60,64,67],[62,66,69],[55,59,62]],pad:'softpad',padV:.035,bassOn:[0,4,8,12],bassLen:2,bassIns:'bass',bassV:.11,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.045,arpOct:12,kick:[0,8],kickV:.35,hat:[2,6,10,14],hatV:.025,tom:[15],
+    mel:'flute',melV:.08,melody:parse('0:79:2 2:81:2 4:83:4 8:81:2 10:79:2 12:76:4 16:76:2 18:79:2 20:84:4 24:83:4 28:81:4 32:78:2 34:79:2 36:81:4 40:83:2 42:81:2 44:79:4 48:79:8 56:74:8')},
+  palacio:{bpm:92,chords:[[51,55,58],[46,50,53],[48,51,55],[44,48,51]],pad:'pad',padV:.045,bassOn:[0,8],bassLen:7,bassIns:'bass',bassV:.12,
+    arp:'bell',arpSteps:[0,4,8,12],arpV:.05,arpOct:24,kick:[0],snare:[8],tom:[12,14],
+    mel:'lead',melV:.07,melody:parse('0:70:4 4:75:4 8:74:2 10:72:2 12:70:4 16:70:6 22:72:2 24:67:8 32:68:4 36:72:4 40:75:4 44:77:4 48:79:8 56:75:8')},
+  baile:{bpm:150,steps:12,chords:[[62,66,69],[57,61,64],[59,62,66],[55,59,62]],pad:'softpad',padV:.03,bassOn:[0],bassLen:3,bassIns:'bass',bassV:.12,
+    arp:'pluck',arpSteps:[],arp2:[4,8],arp2V:.035,
+    mel:'flute',melV:.08,melody:parse('0:74:6 6:76:3 9:78:3 12:81:9 21:78:3 24:83:6 30:81:3 33:79:3 36:78:12')},
+  misterio:{bpm:70,chords:[[48,52,56],[50,54,58],[47,51,55],[49,53,57]],pad:'pad',padV:.04,bassOn:[0],bassLen:16,bassIns:'bass',bassV:.1,
+    arp:'bell',arpSteps:[0,5,10],arpV:.04,arpOct:24,
+    mel:'flute',melV:.05,melody:parse('8:76:4 24:80:4 40:78:4 56:74:6')},
+  duelo:{bpm:136,chords:[[57,60,64],[55,59,62],[53,57,60],[52,56,59]],pad:'pad',padV:.03,bassOn:[0,2,4,6,8,10,12,14],bassLen:2,bassIns:'gbass',bassV:.11,bassOct:-24,
+    arp:'pluck',arpSteps:[0,3,6,8,11,14],arpV:.055,arpOct:12,kick:[0,8,10],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.03,
+    mel:'lead',melV:.07,melody:parse('0:69:2 2:72:2 4:76:4 8:74:2 10:72:2 12:71:4 16:72:4 20:71:2 22:69:2 24:67:8 32:65:2 34:69:2 36:72:4 40:71:2 42:69:2 44:68:4 48:64:8 56:68:8')},
+  combate2:{bpm:146,chords:[[55,58,62],[51,55,58],[53,57,60],[50,54,57]],pad:'pad',padV:.03,bassOn:[0,2,3,6,8,10,11,14],bassLen:2,bassIns:'gbass',bassV:.12,bassOct:-24,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:24,kick:[0,6,8,14],snare:[4,12],hat:[2,6,10,14],hatV:.035,tom:[15],
+    mel:'lead',melV:.07,melody:parse('0:67:2 2:70:2 4:74:4 8:72:4 12:70:4 16:67:2 18:70:2 20:75:4 24:74:8 32:65:2 34:69:2 36:72:4 40:70:4 44:69:4 48:66:6 54:69:2 56:67:8')},
+  jefe2:{bpm:156,chords:[[52,55,59],[48,52,55],[45,48,52],[47,51,54]],pad:'pad',padV:.045,bassOn:[0,2,3,4,6,8,10,11,12,14],bassLen:1,bassIns:'gbass',bassV:.14,bassOct:-24,
+    arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.04,arpOct:24,kick:[0,4,8,10,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.04,tom:[14,15],
+    mel:'lead',melV:.08,melody:parse('0:76:4 4:79:4 8:83:6 14:81:2 16:79:4 20:76:4 24:71:8 32:72:4 36:76:4 40:79:4 44:84:4 48:83:6 54:81:2 56:78:8')},
+  epico:{bpm:124,chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],pad:'pad',padV:.045,bassOn:[0,4,6,8,12,14],bassLen:2,bassIns:'gbass',bassV:.12,bassOct:-24,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:12,kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14],hatV:.03,tom:[14,15],
+    mel:'lead',melV:.08,melody:parse('0:72:4 4:76:4 8:79:6 14:77:2 16:76:4 20:74:4 24:71:8 32:72:4 36:76:4 40:81:6 46:79:2 48:77:4 52:79:4 56:84:8')},
 };
 
 function play(name){
@@ -114,17 +154,19 @@ function play(name){
   if(!A.timer)A.timer=setInterval(tick,30);
 }
 function tick(){
-  const cur=A.cur;if(!cur||!A.ctx)return;const c=A.ctx,th=cur.th,sd=60/th.bpm/4;
+  const cur=A.cur;if(!cur||!A.ctx||A.ctx.state!=='running')return;const c=A.ctx,th=cur.th,sd=60/th.bpm/4,st=th.steps||16;
+  if(cur.next<c.currentTime-.05)cur.next=c.currentTime+.05;
   while(cur.next<c.currentTime+.15){
-    const s=cur.step,t=cur.next,o=cur.g,inBar=s%16,bar=Math.floor(s/16)%th.chords.length,ch=th.chords[bar];
-    if(inBar===0)for(const m of ch)INS[th.pad](o,m,t,sd*16*1.02,th.padV);
+    const s=cur.step,t=cur.next,o=cur.g,inBar=s%st,bar=Math.floor(s/st)%th.chords.length,ch=th.chords[bar];
+    if(inBar===0)for(const m of ch)INS[th.pad](o,m,t,sd*st*1.02,th.padV);
     if(th.bassOn.includes(inBar))INS[th.bassIns](o,ch[0]+(th.bassOct??-12),t,sd*th.bassLen*.95,th.bassV);
     if(th.arpSteps.includes(inBar)){const i=th.arpSteps.indexOf(inBar);INS[th.arp](o,ch[i%ch.length]+(th.arpOct||0),t,sd*2,th.arpV)}
-    if(th.kick&&th.kick.includes(inBar))INS.kick(o,t);
+    if(th.kick&&th.kick.includes(inBar))INS.kick(o,t,th.kickV||.5);
+    if(th.arp2&&th.arp2.includes(inBar))for(const m of ch)INS.pluck(o,m+12,t,sd*2,th.arp2V||.04);
     if(th.snare&&th.snare.includes(inBar))INS.snare(o,t);
     if(th.hat&&th.hat.includes(inBar))INS.hat(o,t,th.hatV);
     if(th.tom&&th.tom.includes(inBar))INS.tom(o,t,.22);
-    if(th.melody){const ml=Math.max(64,th.chords.length*16),ms=s%ml;for(const [st,n,d] of th.melody)if(st===ms)INS[th.mel](o,n,t,sd*d,th.melV)}
+    if(th.melody){const ml=Math.max(st*4,th.chords.length*st),ms=s%ml;for(const [st,n,d] of th.melody)if(st===ms)INS[th.mel](o,n,t,sd*d,th.melV)}
     cur.step++;cur.next+=sd;
   }
 }
@@ -153,5 +195,5 @@ function sfx(type){
   }
 }
 function setMuted(m){A.muted=m;try{localStorage.setItem('lde-mute',m?'1':'0')}catch(e){}if(A.master){const c=A.ctx;A.master.gain.cancelScheduledValues(c.currentTime);A.master.gain.setTargetAtTime(m?0:1,c.currentTime,.05)}}
-window.AUDIO={music:play,sfx,setMuted,isMuted:()=>A.muted,unlock};
+window.AUDIO={music:play,sfx,setMuted,isMuted:()=>A.muted,unlock,current:()=>A.want,themes:()=>Object.keys(T)};
 })();

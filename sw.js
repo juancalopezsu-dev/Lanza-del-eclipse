@@ -1,9 +1,10 @@
 // Lanza del Eclipse · funciona sin conexión una vez instalado
-const CACHE='lde-prologo-v7';
+const CACHE='lde-prologo-v8';
 const FILES=["./", "index.html", "game.js", "audio.js", "manifest.json", "assets/alice_full.jpg", "assets/alice_uni_full.jpg", "assets/archivo.jpg", "assets/aula.jpg", "assets/azotea.jpg", "assets/barrio.jpg", "assets/biblioteca.jpg", "assets/bosque.jpg", "assets/brin_full.jpg", "assets/cam_eclipse_full.jpg", "assets/cam_full.jpg", "assets/cam_uni_full.jpg", "assets/campobre_full.jpg", "assets/capilla.jpg", "assets/casa.jpg", "assets/cazador_full.jpg", "assets/corwin_full.jpg", "assets/cripta.jpg", "assets/crisis.jpg", "assets/despacho.jpg", "assets/dormitorio.jpg", "assets/encapuchado1_full.jpg", "assets/encapuchado2_full.jpg", "assets/examinador_full.jpg", "assets/felix_full.jpg", "assets/gradas_full.jpg", "assets/grey_full.jpg", "assets/guardia_full.jpg", "assets/iria_full.jpg", "assets/kiss_mary.jpg", "assets/kiss_vanessa.jpg", "assets/lia_full.jpg", "assets/mama_full.jpg", "assets/mary_full.jpg", "assets/mary_uni_full.jpg", "assets/melanie_full.jpg", "assets/melanie_uni_full.jpg", "assets/noble2_full.jpg", "assets/noble_full.jpg", "assets/pasillo.jpg", "assets/patio.jpg", "assets/porton.jpg", "assets/ruinas.jpg", "assets/salon.jpg", "assets/stephanie_full.jpg", "assets/stephanie_uni_full.jpg", "assets/vale_full.jpg", "assets/vanessa_full.jpg", "assets/vanessa_uni_full.jpg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))))});
+// la app pide activar la versión nueva solo cuando está en el título (nunca en plena partida)
+self.addEventListener('message',e=>{if(e.data==='activar')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url);

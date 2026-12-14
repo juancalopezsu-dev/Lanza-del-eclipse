@@ -545,7 +545,8 @@ async function battle(cfg){
   if(e.act2){const d=S.lv-10;e.hp=Math.round(e.hp*Math.max(.5,1+.1*d));e.atk=Math.max(Math.round(e.atk*.55),Math.round(e.atk+d*1.6));e.def=Math.max(Math.round(e.def*.45),Math.round(e.def+d*.8))}
   const b={e,hp:e.hp,turn:0,where:cfg.where||'hall',fx:[],t:0,shake:0,hurt:0,ehit:0,lunge:0,elunge:0,who:'',frozen:false,allies:cfg.allies===true,ally:0,half:false,dark:0,
     ps:{stun:0,bleed:0,atkDown:0,defDown:0,accDown:0},es:{stun:0,bleed:0,atkDown:0,defDown:0,accDown:0,atkUp:0}};
-  if(!cfg.keepMusic)music(cfg.music||'combate');
+  const prevMus=window.AUDIO&&AUDIO.current&&AUDIO.current();
+  if(!cfg.keepMusic)music(cfg.music||(e.act2?'combate2':'combate'));
   G.mode='battle';hideText();cv.hidden=false;hud.hidden=false;$('#log').textContent='';
   if(b.where==='forest'){bgEl.style.backgroundImage='none'}
   let running=true;const loop=()=>{if(!running)return;bDraw(b);(G.fast?setTimeout:requestAnimationFrame)(loop,0)};loop();
@@ -634,7 +635,7 @@ async function battle(cfg){
     if(!cfg.noExp){S.exp+=e.exp;let up=false;while(S.exp>=needExp()){S.exp-=needExp();S.lv++;up=true}
       if(up){const st=stats();S.hp=Math.min(st.hp,S.hp+Math.round(st.hp*.5));S.mp=st.mp;blog(`¡Nivel ${S.lv}! Cam se siente más fuerte.`);sfx('lvl');bUpd(b);await wait(1100);for(const o of newMoves()){blog(learnText(o));await wait(1500)}}
       else{blog(`+${e.exp} de experiencia.`);await wait(700)}}}
-  if(outcome==='win')sfx('win');if(cfg.after)music(cfg.after);
+  if(outcome==='win')sfx('win');if(cfg.after)music(cfg.after);else if(prevMus&&!cfg.keepMusic)music(prevMus);
   running=false;hud.hidden=true;cv.hidden=true;acts.replaceChildren();const op=$('#ord');op&&op.remove();X.clearRect(0,0,320,180);save();
   return outcome==='win';
 }
@@ -696,7 +697,7 @@ async function fightUntilWin(cfg,retryText='Cam cae de rodillas. Respira. Se lev
 
 // ================= HISTORIA =================
 async function c0(){
-  music('oscuro');
+  music('triste');
   await black(['Hace diez años, el cielo de Solmira se partió en dos.','Lo llamaron la Noche de Ceniza. Una grieta negra sobre la capital, criaturas hechas de hollín y relámpagos de un color que nadie había visto nunca.','Relámpagos negros.','Trescientas doce personas murieron antes del amanecer.']);
   await black(['El tribunal necesitaba un nombre. Eligió el de Aldric Drake, la Lanza Tormenta, héroe de tres guerras.','Lo ejecutaron en la plaza de la catedral. No dijo una sola palabra en su defensa.','A su familia le quitaron el título, las tierras y el derecho a levantar la cabeza.','A su hijo le dejaron una lanza rota.']);
   await black(['LANZA DEL ECLIPSE','Prólogo · La herencia de los Drake'],'big');
@@ -795,7 +796,7 @@ async function c3(){
 }
 function numero(n){const u=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'],d={3:'treinta',4:'cuarenta',5:'cincuenta',6:'sesenta',7:'setenta'};const t=Math.floor(n/10),r=n%10;return d[t]+(r?' y '+u[r]:'')}
 async function c4(){
-  music('casa');
+  music('cuarto');
   await bg('pasillo');
   await N('Galería de las Velas. Fuera del salón, los aspirantes heridos esperan turno con los sanadores.');
   await N('A Cam le sangran las palmas. El alambre de cobre se le clavó en la piel cuando reventó.');
@@ -830,7 +831,7 @@ async function c5(){
   await N('Lo dice como si fuera una acusación.');
 }
 async function vanessaScene(){
-  music('oscuro');
+  music('tension');
   shake();sfx('big');
   await N('El borde del barranco cede bajo sus botas. Cam cae entre la niebla, rebota contra una raíz y aterriza de espaldas en el fondo.');
   await N('Abajo, entre la niebla, alguien respira mal.');
@@ -873,7 +874,7 @@ async function c6(){
   await say('melanie','Bien. Por fin dices algo que me gusta.');
   heal();
   toast('Mira lo que va a hacer: cuando prepare un golpe fuerte, usa Guardia.',4200);
-  await fightUntilWin({foe:'melanie',where:'hall',intro:'¡Melanie Ashcroft desenvaina!',after:'academia'},'Melanie baja la espada y espera. «Levántate. No hemos terminado.»');
+  await fightUntilWin({foe:'melanie',where:'hall',music:'duelo',intro:'¡Melanie Ashcroft desenvaina!',after:'academia'},'Melanie baja la espada y espera. «Levántate. No hemos terminado.»');
   await N('La espada de Melanie sale volando y se clava en la madera de las gradas. Ella cae sobre una rodilla. Silencio.');
   await say('melanie','...Usaste el asta rota para cubrir el lado ciego. Eso lo hacía tu padre. Lo leí en los informes del arresto.');
   await say('melanie','¿Sabías que se dejó arrestar? Pudo haber matado a cinco Ashcroft esa noche. No mató a ninguno.');
@@ -952,7 +953,7 @@ async function c8(){
   await say('lia',m==='cura'?'«Hoy tosí menos. Mamá dice que es por la noticia. Yo digo que es porque me prometiste algo. Cumple.»':m==='nombre'?'«Hoy una vecina nos saludó por el apellido. Mamá lloró. Yo no, porque soy fuerte. Bueno, un poquito.»':'«Dicen que el hijo de los Drake hizo temblar la academia. Mamá dice que no te metas en problemas. Yo digo que no pares.»');
 }
 async function c9(){
-  music('oscuro');
+  music('misterio');
   await black(['Esa misma noche. Una torre de la academia que no aparece en ningún mapa.']);
   hideText();$('#blk').hidden=false;
   await say('x1','Entró.');
@@ -1007,7 +1008,7 @@ function gainExp(n,why){S.exp+=n;let up=false;while(S.exp>=needExp()){S.exp-=nee
 
 // ---------- 0. El mundo
 async function a1c0(){
-  music('oscuro');S.f.act=1;a1defaults();
+  music('triste');S.f.act=1;a1defaults();
   await black(['En el reino de Solmira hay tres clases de personas.','Los humanos.','Los monstruos.','Y los que están en medio.']);
   await black(['Los llaman semihumanos. Hijos de un humano y de algo que no lo era: vampiros, bestias del bosque, espíritus del agua, gente de las colinas con orejas largas.','Durante siglos vivieron en los barrios de abajo, trabajando en lo que nadie quería hacer. No los querían. Pero los necesitaban.']);
   await black(['Después de la Noche de Ceniza, el Consejo buscó culpables. Aldric Drake fue uno. Los semihumanos fueron los demás.','El Edicto de Ceniza los obliga a llevar un brazal de hierro con un número. No pueden salir de noche. No pueden tener tierras. No pueden casarse con humanos.','Si un semihumano levanta la mano contra un humano, se la cortan. Si la levanta un humano contra un semihumano, nadie anota nada.']);
@@ -1017,7 +1018,7 @@ async function a1c0(){
 
 // ---------- 1. Dormitorio
 async function a1c1(){
-  music('casa');
+  music('cuarto');
   await bg('dormitorio');
   await N('Torre Este de la academia, tercer piso, habitación catorce. La primera noche de Cam como alumno de la Clase Superior.');
   await N('Dos camas, dos baúles, una ventana que da a la ciudad. Una de las camas ya está ocupada por montañas de libros, mapas y lo que parece un gato disecado.');
@@ -1118,7 +1119,7 @@ async function a1c2(){
 
 // ---------- 3. El Barrio de los Brazales
 async function a1c3(){
-  music('casa');
+  music('ciudad');
   await bg('barrio');
   await N('Esa tarde, Cam baja a la ciudad. La academia le da a cada alumno de la Clase Superior una beca de treinta coronas al mes. Cam piensa mandarle veinticinco a su madre.');
   await N('El correo queda al otro lado del río, cruzando el Barrio de los Brazales. Calles estrechas, ropa colgada de ventana a ventana, faroles con vidrio rojo: la marca de que aquí vive gente con número.');
@@ -1165,7 +1166,7 @@ async function a1c3(){
 // ---------- tardes libres
 const FT={
   vanessa:{l:'Vanessa · Azotea de la Torre Este',bg:'azotea',cls:'',async run(v){
-    if(v===1){music('oscuro');await N('La azotea de la Torre Este es el único lugar de la academia donde no llega el olor del incienso de la capilla. Vanessa está sentada en el borde, con las piernas colgando sobre ochenta metros de nada.');
+    if(v===1){music('triste');await N('La azotea de la Torre Este es el único lugar de la academia donde no llega el olor del incienso de la capilla. Vanessa está sentada en el borde, con las piernas colgando sobre ochenta metros de nada.');
       await say('vanessa','Si vienes a decirme que me baje del borde, te tiro yo.');
       const i=await choose(['Sentarse a su lado, en el borde','«Vengo a ver si tienes hambre. Traje pan.»','«¿Qué le dijo Grey sobre tu madre?»']);
       if(i===0){aff('vanessa',8);await say('vanessa','...Tienes vértigo. Se te nota. Y te sentaste igual.');await say('vanessa','Eres raro, Drake.')}
@@ -1173,7 +1174,7 @@ const FT={
       if(i===2){aff('vanessa',3);await say('vanessa','Que mi madre fue su compañera de clase. Que era la mejor alumna de su año. Que tenía un pie en cada mundo, como yo.');await say('vanessa','Mi padre dice que mi madre llegó a Solmira cuando ya tenía veinte años y nunca aprendió a leer. Alguien me está mintiendo, Drake.')}
       await say('vanessa','Desde aquí se ve todo el barrio. Cuando era niña, pensaba que si subía lo bastante alto iba a dejar de ser de allá abajo.');
       await say('vanessa','Pero no. Solo se ve más claro de dónde eres.');}
-    else{music('oscuro');await N('Otra vez la azotea. Esta vez Vanessa trajo dos tazas de té de la botica. Una de ellas tiene un olor raro, metálico.');
+    else{music('triste');await N('Otra vez la azotea. Esta vez Vanessa trajo dos tazas de té de la botica. Una de ellas tiene un olor raro, metálico.');
       await say('vanessa','La tuya es la normal. No preguntes por la otra.');
       await say('vanessa','Drake... ¿te puedo contar algo que no le he contado a nadie?');
       await say('vanessa','Me da miedo lo que soy. No porque los demás me odien. Eso ya lo sé manejar. Me da miedo porque cuando huelo sangre, por un segundo, no pienso. Y ese segundo es lo que todo el mundo dice que soy.');
@@ -1230,7 +1231,7 @@ const FT={
       if(i===2){aff('melanie',8);await say('melanie','...Sí. Eso pensé yo también. Y por eso no le voy a hacer caso.')}}
   }},
   felix:{l:'Felix · Dormitorio',bg:'dormitorio',cls:'',async run(v){
-    music('casa');
+    music('cuarto');
     if(v===1){await N('Habitación catorce. Felix tiene el piso cubierto de cartas de juego y un mapa de la academia lleno de anotaciones.');
       await say('felix','¿Sabías que hay tres escaleras en esta academia que no llevan a ningún lado? Yo las cuento. Me relaja.');
       const i=await choose(['Jugar a las cartas con él','«¿Por qué tienes un mapa de la academia?»','«¿Cómo quebró la casa Harrow?»']);
@@ -1290,7 +1291,7 @@ async function a1c4(){
   await say('corwin','¿Me desafías, Drake? Perfecto. Mi familia lleva cuatrocientos años enseñando esgrima. La tuya lleva diez enseñando a morir.');
   await say('ex','...Lo voy a permitir. Así uno de los dos aprende algo. A primera sangre. Nada de matar, que el papeleo es horrible.');
   heal();
-  await fightUntilWin({foe:'corwin',where:'hall',intro:'¡Corwin Hale desenvaina su sable con filo de plata!',after:'academia'},'Corwin se ríe. «¿Ya? Levántate. Quiero que todos lo vean.»');
+  await fightUntilWin({foe:'corwin',where:'hall',music:'duelo',intro:'¡Corwin Hale desenvaina su sable con filo de plata!',after:'academia'},'Corwin se ríe. «¿Ya? Levántate. Quiero que todos lo vean.»');
   await N('El sable de Corwin rueda por la arena. Él cae de espaldas, y por un segundo, con la cara manchada de tierra, parece mucho más joven y mucho más asustado.');
   await N('En la caída se le abre el cuello de la camisa. Cam alcanza a ver algo en su clavícula: un tatuaje de tinta blanca, como el que usan en el norte para tapar marcas de nacimiento. Corwin se lo cubre en el acto.');
   await say('corwin','Esto no termina aquí, Drake.');
@@ -1303,7 +1304,7 @@ async function a1c4(){
 
 // ---------- 5. Noche: la desaparición
 async function a1c5(){
-  music('oscuro');
+  music('tension');
   await bg('dormitorio','night');
   await N('Noche. Cam no puede dormir. Felix tampoco: está sentado en la cama con las rodillas abrazadas.');
   await say('felix','Fui a la lavandería. Pregunté por Brin. Me dijeron que se escapó. Que los semihumanos se escapan todo el tiempo, que es lo que hacen.');
@@ -1313,7 +1314,7 @@ async function a1c5(){
   await say('vanessa','Necesito que vengas. Ahora. Solo tú.');
   await say('felix','¡Hay una chica en la ventana! ¡Una chica! ¡En el tercer piso!');
   await say('vanessa','Hola, Harrow. Duérmete.');
-  await bg('azotea','night');music('oscuro');
+  await bg('azotea','night');music('misterio');
   await N('La azotea de la Torre Este. La luna está casi llena. Vanessa tiene algo en la mano: un mechón de pelo rojizo, áspero, atado con un cordel.');
   await say('vanessa','Pelo de Brin. Lo encontré en la reja de ventilación de la biblioteca. La reja que da para abajo. Hay olor a ella en toda la escalera de servicio, y luego se corta. Como si se la hubiera tragado la piedra.');
   await say('vanessa','Debajo de la biblioteca hay algo, Drake. Huele a plata y a sangre vieja. Mucha sangre vieja.');
@@ -1377,7 +1378,7 @@ async function a1c6(){
     S.f.vOut=1;
     await say('vanessa','No me mires así, Drake. No era tu trabajo protegerme. ...Pero un poco me hubiera gustado que lo intentaras.')}
   // Felix y la libreta
-  await bg('dormitorio','night');music('oscuro');
+  await bg('dormitorio','night');music('tension');
   await N('Esa noche, Cam vuelve al cuarto antes que Felix. La capa de su compañero está colgada en la silla. Del forro sobresale una esquina de papel.');
   const j=await choose(['Leer el papel','Respetar sus cosas y no leerlo']);
   if(j===1){await N('Cam no lo lee. Pero cuando Felix entra, ve la esquina del papel y se pone blanco. Se sienta en su cama sin quitarse las botas.');
@@ -1405,7 +1406,7 @@ async function a1c6(){
 
 // ---------- 7. La cripta
 async function a1c7(){
-  music('oscuro');
+  music('misterio');
   await bg('biblioteca','night');
   await N('Tres noches después. Luna llena. La Biblioteca Mayor a oscuras, con olor a polvo y a cera.');
   if(S.f.felixIn)await say('felix','Sección prohibida, tercer estante, el libro rojo sin título. Lo empujas y... sí. Ahí. Les dije que se movía.');
@@ -1433,7 +1434,7 @@ async function cryptClue(n){
   sfx('seal');await C[Math.min(n,3)-1]();hideText();
 }
 async function cryptCorwin(){
-  music('oscuro');shake();sfx('big');
+  music('tension');shake();sfx('big');
   await N('En una celda lateral, detrás de barrotes de plata, alguien golpea el hierro con los puños. Tiene la camisa rota y la cara llena de golpes.');
   await N('Es Corwin Hale.');
   await say('corwin','¡Drake! ¡Drake, sácame de aquí, por lo que más quieras!');
@@ -1525,7 +1526,7 @@ async function hungerHalf(b){
 
 // ---------- 9. Consecuencias
 async function a1c9(){
-  music('academia');
+  music('tension');
   await bg('salon','dark');
   await N('A la mañana siguiente, la directora convoca a toda la academia al Salón del Examen. Cuatrocientas personas. Inquisidores de capa blanca en la puerta.');
   await N('En el centro, los siete semihumanos rescatados, todavía con los brazales puestos. Y Cam, y Vanessa, con el costado vendado.');
@@ -1557,7 +1558,7 @@ async function a1c9(){
 
 // ---------- 10. Azotea
 async function a1c10(){
-  music('oscuro');
+  music('triste');
   await bg('azotea','night');
   await N('Antes de ir al despacho de la directora, la azotea. Vanessa está otra vez sentada en el borde. Esta vez no tiene guantes.');
   await say('vanessa','No me quedan guantes. Los quemé todos sacando a esa gente. Mi padre dice que es una señal. Mi padre nunca dice nada, así que debe ser una señal grande.');
@@ -1592,7 +1593,7 @@ async function a1c10(){
 
 // ---------- 11. Epílogo
 async function a1c11(){
-  music('oscuro');
+  music('misterio');
   await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
   hideText();$('#blk').hidden=false;
   await say('x1','Grey falló.');
@@ -1659,7 +1660,7 @@ function a2defaults(){ // si alguien entra al Acto 2 sin haber jugado el Acto 1
 
 // ---------- 0. El reino
 async function a2c0(){
-  music('oscuro');a2defaults();
+  music('misterio');a2defaults();
   await black(['El reino de Solmira lo gobierna la casa Kingless desde hace trescientos años.','Dicen que el nombre es una broma vieja. El primer Kingless juró que nunca sería rey de nadie, solo guardián de todos. Sus hijos se pusieron la corona igual.']);
   await black(['La Noche de Ceniza, el palacio cerró sus puertas antes que nadie.','La familia real sobrevivió entera. Trescientas doce personas, no.','A la mañana siguiente, el rey firmó dos papeles. Uno lo conoce todo el mundo: la sentencia de Aldric Drake.','El otro no lo ha leído nadie.']);
   await black(['En el Barrio Alto hay una plaza que no se ha descongelado en diez años.','La corona la cerró con una cerca y un cartel: «Prohibido el paso por orden real».','Los niños del barrio dicen que de noche, en la plaza, alguien canta una canción de cuna.'],'red');
@@ -1668,7 +1669,7 @@ async function a2c0(){
 
 // ---------- 1. El despacho de la directora
 async function a2c1(){
-  music('oscuro');
+  music('tension');
   await bg('despacho','night');
   await N('El despacho de la directora queda en lo alto de la Torre Norte. Libros hasta el techo, un mapa de Solmira clavado con agujas negras y una chimenea apagada.');
   await N('Morwen Vale está de pie junto a la ventana. Tiene en la mano la llave pequeña con la que abrió los brazales. No la ha soltado en todo el día.');
@@ -1734,7 +1735,7 @@ async function a2c2(){
   if(j===1){aff('mary',4);await say('mary','Estoy perfectamente. Y si me lo vuelves a preguntar delante de una princesa, te congelo los zapatos al suelo.')}
   if(j===2){await N('Mary vuelve a su puesto. La princesa la sigue con los ojos, curiosa, y anota algo en el cuaderno.')}
   await N('La directora da su discurso. Dura cuarenta minutos. La princesa no escucha ni uno: se pasa los cuarenta minutos mirando a Cam y escribiendo.');
-  await bg('pasillo');music('academia');
+  await bg('pasillo');music('cuarto');
   await N('Esa tarde, el rumor llega antes que nadie a la Torre Este: la princesa rechazó las habitaciones reales del ala sur. Pidió un cuarto en la Torre Este. Junto al del número doce.');
   await say('felix','Vale le dijo que no. Que ni loca. Así que la princesa pidió el cuarto de arriba. El que está justo encima del nuestro. Y Vale no tenía ninguna regla en contra de eso.');
   await say('felix','Cam. Hay una princesa encima de nuestro techo. Literalmente. Se oyen sus zapatos.');
@@ -1834,7 +1835,7 @@ const FT2={
       if(i===2){aff('stephanie',8);await say('stephanie','¡No! ¡No hagas eso! ¡Tú no! Tú eres el que dice la verdad. Si tú también me dices que estoy preciosa, ya no sé a quién creerle.');await N('Se tapa la cara con el cuaderno. Pero se le ven las orejas, rojas como fresas.')}}
   }},
   vanessa:{l:'Vanessa · Botica Baltimore',bg:'barrio',async run(v){
-    music('casa');
+    music('ciudad');
     if(v===1){await N('El Barrio de los Brazales sin toque de queda. La gente sale de noche por primera vez en diez años. Hay música en la plaza del pozo. La Botica Baltimore tiene la puerta abierta.');
       await N('Detrás del mostrador, el retrato ya no tiene la tela negra. Es una mujer de pelo oscuro y ojos rojos, sonriendo con los colmillos al aire.');
       await say('vanessa','Mi padre lo destapó anoche. No dijo nada. Lo destapó y se sentó a mirarlo dos horas. Después se fue a dormir.');
@@ -1885,7 +1886,7 @@ const FT2={
       if(i===2){aff('melanie',6);S.f.melPlaza=1;await N('Melanie baja la suya también. Se sientan en la arena, uno al lado del otro, sin pelear.');await say('melanie','Lo arrestó en la Plaza de la Fuente. Contigo en brazos. Perdón. No sé por qué te pido perdón yo.')}}
   }},
   felix:{l:'Felix · Habitación catorce',bg:'dormitorio',async run(v){
-    music('casa');
+    music('cuarto');
     if(v===1){await N('Felix tiene un plato de pasteles de crema en la cama. Pasteles caros. Del palacio.');
       await say('felix','Antes de que digas nada: sí, la princesa me sobornó. Seis pasteles a cambio de tu horario. Ya me comí cuatro. No hay devoluciones.');
       const i=await choose(['Comerse uno de los dos que quedan','«Felix. Otra vez vendiéndome.»','«¿Al menos le diste un horario falso?»']);
@@ -1948,13 +1949,13 @@ async function a2c4(){
   await N('La princesa se quita los guantes de encaje. Entre sus palmas se enciende una llama rosada, brillante, que no quema el aire sino que lo hace cantar.');
   await say('stephanie','Llama Real. La tienen todos los Kingless. Mi padre la usa para prender la chimenea. Yo la uso para esto.');
   heal();
-  await fightUntilWin({foe:'stephanie',where:'hall',intro:'¡Stephanie Kingless enciende la Llama Real!',after:'princesa'},'La princesa baja las manos. «¿Ya? ¿Eso era todo? Levántate, Drake. No vine desde el palacio para esto.»');
+  await fightUntilWin({foe:'stephanie',where:'hall',music:'duelo',intro:'¡Stephanie Kingless enciende la Llama Real!',after:'princesa'},'La princesa baja las manos. «¿Ya? ¿Eso era todo? Levántate, Drake. No vine desde el palacio para esto.»');
   await N('Al último golpe, el rayo negro de Cam y la llama rosada chocan en el aire. Por un instante, el patio entero se llena de chispas de los dos colores.');
   await N('La princesa cae sentada en la arena. Tiene el pelo despeinado, una mancha de hollín en la nariz y la sonrisa más grande que nadie le ha visto nunca.');
   await say('stephanie','Es el mismo. Es el mismo rayo.');
   await say('cam','¿El mismo que qué?');
   await N('Ella mira a los lados. Hay demasiada gente. Lo toma de la manga y se lo lleva detrás de la armería, donde no hay nadie.');
-  music('oscuro');
+  music('triste');
   await say('stephanie','La Noche de Ceniza yo tenía diez años. Mi padre cerró las puertas del palacio y nos encerró a mi madre y a mí en la torre más alta. Desde la ventana se veía toda la ciudad ardiendo.');
   await say('stephanie','Y vi un rayo. Negro. Subió desde el Barrio Alto, desde una plaza con una fuente. Pegó en la Grieta. Y la Grieta se cerró.');
   await say('stephanie','Al día siguiente, mi padre dijo que Aldric Drake había abierto la Grieta con un rayo negro. Y yo pensé: no. Yo lo vi. El rayo la cerró.');
@@ -2031,7 +2032,7 @@ async function ruinaClue(n){
   sfx('seal');await C[Math.min(n,3)-1]();hideText();
 }
 async function ruinaEstatuas(){
-  music('oscuro');
+  music('misterio');
   await N('En una esquina de la plaza, doce personas congeladas forman un círculo. No huían. Estaban tomadas de las manos, mirando hacia la fuente.');
   await N('En las capas llevan bordada una estrella de seis puntas. La princesa la reconoce antes que nadie.');
   await say('stephanie','Es el escudo de los magos de la corona. Los que, según la versión oficial, cerraron la Grieta al amanecer.');
@@ -2055,7 +2056,7 @@ async function a2c6(){
   await say('stephanie','Bueno. Tengo un dibujo de la llave. Y una horquilla. Es casi lo mismo.');
   await N('Mary los espera abajo, en el patio, sin abrigo. Ya no siente el frío. Desde la plaza, nada le da frío.');
   await say('mary','La de rosado me lo dijo. Si hay un papel con el nombre de mi madre, quiero leerlo con mis ojos.');
-  await bg('archivo','night');music('oscuro');
+  await bg('archivo','night');music('tension');
   await N('Los túneles del palacio son de mármol blanco y huelen a cera de abeja. Cada veinte pasos, una antorcha y un guardia de capa roja.');
   toast('Llega a la cámara de los sellos sin que te vean',3000);
   let seen=0;
@@ -2070,7 +2071,7 @@ async function a2c6(){
     await say('stephanie','¡Nadie! ¡Es decir, yo! ¡La princesa! ¡Volviendo de una cena! ¡Muy tarde!');
     await say('guardia','Alteza. Con todo respeto, la cámara de los sellos está prohibida incluso para usted. Órdenes de Su Majestad. Le pido que se aleje.');
     await say('stephanie','Y yo le pido que se haga a un lado. Con todo respeto también.');
-    heal();await fightUntilWin({foe:'guardia',where:'hall',allies:['mary','stephanie'],intro:'¡La capitana de la guardia desenvaina!',after:'oscuro'},'La capitana te desarma. La princesa grita: «¡Otra vez! ¡Exijo otra vez!» Y, extrañamente, la capitana obedece.');
+    heal();await fightUntilWin({foe:'guardia',where:'hall',allies:['mary','stephanie'],music:'duelo',intro:'¡La capitana de la guardia desenvaina!',after:'oscuro'},'La capitana te desarma. La princesa grita: «¡Otra vez! ¡Exijo otra vez!» Y, extrañamente, la capitana obedece.');
     await N('La capitana cae de rodillas, sin aliento. Mira a la princesa con algo que no es enojo. Es cansancio.');
     await say('guardia','Su madre también se escapaba a esta cámara, Alteza. A su edad. Yo nunca la vi. Hoy tampoco la vi a usted.');S.f.capitana=1}
   else gainExp(20,'Sigilo');
@@ -2091,7 +2092,7 @@ async function a2c6(){
   if(i===0){aff('stephanie',10);S.f.stName=1;await say('stephanie','...Me dijiste Stephanie. No Alteza. Stephanie.');await say('stephanie','No es mi culpa. Pero es mi apellido. Y voy a hacer algo con él. Todavía no sé qué. Algo que no quepa en un papel con sello.')}
   if(i===1){aff('stephanie',8);await say('stephanie','Lo que hago siempre: averiguar. Pero esta vez no para mi cuaderno. Para ustedes.');await N('Arranca la página de «Investigación Real n.º 1» donde dice «Objeto de estudio: Cam Drake». Debajo escribe: «Aliados». Dos nombres.')}
   if(i===2){aff('mary',12);S.f.maryHug=1;await N('Mary no se mueve. Durante diez años no se movió. Pero cuando Cam la abraza, ella levanta las manos, despacio, y le agarra la capa por la espalda con los puños cerrados.');await say('mary','No me sueltes. Esta vez no me sueltes.')}
-  music('oscuro');
+  music('misterio');
   await N('Antes de irse, la princesa se detiene frente a un armario de cristal al fondo de la cámara. Adentro, sobre terciopelo rojo, hay una lanza. Una de verdad.');
   await N('El asta es de acero azul, con anillos de oro. La punta tiene forma de rayo. Una etiqueta de papel amarillo cuelga del mango: «Prueba del crimen de Aldric Drake. Que nadie la toque».');
   await say('stephanie','La Lanza Tormenta. La que usaba tu padre en las tres guerras. Mi padre la guardó aquí como si fuera un trofeo.');
@@ -2108,7 +2109,7 @@ async function a2c6(){
 
 // ---------- 7. Luna llena
 async function a2c7(){
-  music('oscuro');
+  music('tension');
   await bg('despacho','night');
   await N('La noche de luna llena. La directora Vale los manda llamar a todos: Cam, Vanessa, Mary, Alice, Melanie, Felix. Y la princesa, que no fue llamada pero ya estaba sentada.');
   await say('vale','Leyeron el acta. No pregunten cómo lo sé. Esta academia tiene más paredes que oídos, pero tiene muchos oídos.');
@@ -2142,7 +2143,7 @@ async function a2c7(){
   const allies=['stephanie',k];
   await say('stephanie','¡Drake! ¡Órdenes! ¡Dame órdenes! ¡Por una vez en la vida quiero que alguien me diga qué hacer!');
   heal();S.pot=Math.max(S.pot,3);
-  await fightUntilWin({foe:'dama',where:'ice',allies,music:'jefe',after:'hielo',intro:'¡La Dama del Invierno abre los brazos!',onHalf:damaHalf},'Cam cae en la nieve. La voz de la princesa lo atraviesa: «¡NO! ¡Levántate! ¡Te lo ordeno! ¡Por favor!»');
+  await fightUntilWin({foe:'dama',where:'ice',allies,music:'jefe2',after:'hielo',intro:'¡La Dama del Invierno abre los brazos!',onHalf:damaHalf},'Cam cae en la nieve. La voz de la princesa lo atraviesa: «¡NO! ¡Levántate! ¡Te lo ordeno! ¡Por favor!»');
   bgEl.className='';
 }
 async function damaHalf(b){
@@ -2151,7 +2152,7 @@ async function damaHalf(b){
     await N('La Dama vuelve a tender la mano hacia Mary. Esta vez Mary no se queda quieta: le tira un carámbano a la cara.');
     await say('mary','No me vuelvas a llamar copito. Ese nombre no es tuyo.');
     if(!b.team.includes('mary')){b.team.push('mary');if(b.team.length>3)b.team.shift()}ordPanel(b);return}
-  music('hielo');
+  music('triste');
   await N('La Dama deja de pelear. Se ríe, con la voz de Iria. Extiende la mano hacia Mary, y el hielo de Mary le sube hasta el cuello.');
   await say('dama','¿Quieres ver lo que pasó aquella noche, niño? Te lo regalo. Es lo último que vas a ver.');
   flash();
@@ -2175,7 +2176,7 @@ async function damaHalf(b){
   if(!b.team.includes('mary')){b.team.push('mary');if(b.team.length>3)b.team.shift()}
   ordPanel(b);
   // la lanza del padre despierta
-  flash();sfx('eclipse');shake();
+  music('epico');flash();sfx('eclipse');shake();
   await N('Entonces la Lanza Tormenta, dormida en la mano de Cam, se calienta. El rayo negro de él y la escarcha de ella le suben por el asta al mismo tiempo, igual que aquella noche.');
   await N('El acero azul se vuelve negro como el cielo sin luna. La punta se abre en una hoja de cristal violeta, con escarcha viva en los bordes. Ya no es la lanza de Aldric Drake.');
   S.f.lanza='eclipse';
@@ -2184,7 +2185,7 @@ async function damaHalf(b){
   for(const o of newMoves()){sfx('lvl');await N(learnText(o))}
   if(r.hits>=4){b.hp-=Math.round(b.e.hp*.08);await N('El golpe de los dos juntos le arranca a la Dama un pedazo de su vestido de hielo.')}
   S.hp=Math.max(S.hp,Math.round(stats().hp*.6));
-  music('jefe');
+  music('jefe2');
 }
 
 // ---------- 8. Copito
@@ -2227,7 +2228,7 @@ async function a2c8(){
 
 // ---------- 9. La corona viene a buscar a la princesa
 async function a2c9(){
-  music('academia');
+  music('palacio');
   await bg('porton','gold');
   await N('Tres días después. El carruaje blanco vuelve a entrar por el portón. Esta vez con veinte guardias, no seis.');
   await N('La capitana de capa roja baja primero. Trae un papel con sello de cera negra.');
@@ -2247,7 +2248,7 @@ async function a2c9(){
   await N('Antes de subir al carruaje, la capitana le deja a la princesa un sobre pequeño. Lacrado con cera rosada, no negra.');
   await say('stephanie','Es... es el sello de mi madre. Mi madre murió hace cinco años.');
   await N('La princesa no lo abre. Lo guarda dentro del cuaderno rosado, en la última página.');
-  await bg('despacho');music('oscuro');
+  await bg('despacho');music('triste');
   await N('Esa noche, Cam sube solo al despacho de la directora. La puerta está abierta.');
   await say('vale','Sí. Yo sellé la memoria de Mary. Me lo pidió su madre, la última vez que la vi entera. También intenté sellar la tuya. No pude. Tu rayo se comió mi sello en dos días.');
   await say('vale','Por eso te dejé en el Barrio de las Goteras. Lejos. Pobre. Invisible. Pensé que así nadie te buscaría.');
@@ -2303,7 +2304,7 @@ async function a2c10(){
 
 // ---------- 11. Epílogo
 async function a2c11(){
-  music('oscuro');
+  music('misterio');
   await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
   hideText();$('#blk').hidden=false;
   await say('x1','La Dama del Invierno cayó. El ancla del hielo despertó. El sello de la fuente ya no tiene a nadie adentro.');
@@ -2445,7 +2446,7 @@ async function a2n3(){
 
 // ---------- 6b. Patrulla en los tejados
 async function a2n4(){
-  music('oscuro');
+  music('tension');
   await bg('azotea','night');
   await N('Después del archivo, la directora pone patrullas nocturnas. De a dos, por los tejados. Esta noche le toca a Cam con Vanessa.');
   const rv=S.f.rtVanessa;
@@ -2482,7 +2483,7 @@ async function a2n4(){
 
 // ---------- 9b. El Baile de Invierno
 async function a2n5(){
-  music('princesa');
+  music('baile');
   await bg('salon','gold');
   await N('El Baile de Invierno. Lo organizó la princesa en tres días, con un presupuesto que nadie se atreve a preguntar. Hay velas flotando y nieve falsa que no moja.');
   await N('Lía y la madre de Cam llegaron en la carreta del correo. Lía no deja de mirar todo con la boca abierta. La madre se acomoda el único vestido bueno que tiene.');
@@ -2504,6 +2505,7 @@ async function a2n5(){
   for(const [w,t] of D[k]){if(w==='*')await N(t);else await say(w,t)}
   await N('Más tarde, Felix baila con Brin, la sirvienta de la Torre Este, que hoy tiene la noche libre y trajo pasteles. Melanie arrastra a Alice a la pista. Vanessa le roba el postre a un duque.');
   await say('felix','Drake. Mira. Bailo. Con una chica. Que me trajo pasteles. Esto es mejor que ganar una apuesta.');
+  music('hielo');
   await N('Cerca de la medianoche, Cam se da cuenta de que Mary ya no está en el salón. En la silla queda su abrigo. Y una huella de escarcha que va hacia la escalera de la biblioteca.');
   await N('Esta vez no es sonambulismo. Esta vez camina despierta. Cam sabe dónde encontrarla.');
   hideText();save();
@@ -2538,9 +2540,14 @@ const ACT2=[a2c0,a2c1,a2c2,a2n1,a2c3,a2ft1,a2c4,a2n2,a2ft2,a2c5,a2n3,a2c6,a2n4,a
 const A2START=A1START+ACT1.length;
 const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2];
 
+function noteErr(err){try{const m=String(err&&(err.stack||err.message)||err).slice(0,400);localStorage.setItem('lde-err',new Date().toISOString()+' '+VERSION+' ch'+(S&&S.ch)+' '+m);console.error(err)}catch(e){}}
+addEventListener('error',ev=>noteErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>noteErr(ev.reason));
 async function run(from){
   $('#title').hidden=true;$('#brec').hidden=true;
-  for(let i=from;i<CHAPTERS.length;i++){S.ch=i;save();await CHAPTERS[i]();hideText()}
+  for(let i=from;i<CHAPTERS.length;i++){S.ch=i;save();
+    try{await CHAPTERS[i]()}catch(err){noteErr(err);try{$('#kiss').hidden=true;G.mode='story';cv.hidden=true;hud.hidden=true}catch(e){}
+      await N('(Algo falló en esta escena. Tu partida está guardada. Toca para seguir con la siguiente.)')}
+    hideText()}
   S.ch=CHAPTERS.length;S.done=1;save();G.mode='end';G.done=true;
   showTitle();
 }
@@ -2555,6 +2562,7 @@ function showTitle(){
   $('#bact2').hidden=!!(sv&&sv.ch>0&&sv.ch<A2START&&!sv.done);
   $('#bact2').textContent=sv&&(sv.done||sv.ch>=A2START)?`Jugar el Acto 2 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 2';
   $('#brec').hidden=!kissUnlocked(sv).length;
+  try{G.swReady&&G.swReady()}catch(e){}
   $('#bnew').classList.remove('warn');$('#bnew').textContent='Nueva partida (desde el prólogo)';G.newArmed=false;
 }
 $('#bnew').onclick=e=>{e.stopPropagation();const sv=loadSave();
@@ -2578,17 +2586,16 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='v7';
+const VERSION='0.2.8';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
-  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
     // al volver a la app desde segundo plano, buscar versión nueva
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
     setInterval(check,5*60*1000);
-    if(reg.waiting)reg.waiting.postMessage('skip');
-    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage('skip')})});
+    // la versión nueva se activa solo en el título, nunca en plena partida, y sin recargar
+    G.swReady=()=>{if(reg.waiting&&G.mode==='title')reg.waiting.postMessage('activar')};G.swReady();
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')G.swReady()})});
   }).catch(()=>{})});
 }
 
