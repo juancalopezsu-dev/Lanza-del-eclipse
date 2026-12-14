@@ -78,12 +78,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lb{font-size:14px;color:#cdbfe6;display:flex;justify-content:space-between}
 .it{margin-top:6px;font-size:15px;font-weight:800;color:#ffd76a}
 .it.warn{color:#ff7b6b;animation:bob .5s infinite alternate}
-#acts{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;pointer-events:auto}
-#acts button{min-height:70px;padding:8px 8px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 5px 0 #0b0616;font-weight:800;font-size:18px;line-height:1.15}
-#acts button small{display:block;font-size:13px;font-weight:700;color:#cdbfe6}
-#acts button.ec{background:linear-gradient(180deg,#1a1a1a,#000);box-shadow:0 0 0 2px #c8a0ff inset,0 0 18px #8a4dff,0 5px 0 #0b0616}
+#acts{position:absolute;left:12px;right:12px;bottom:8px;display:grid;grid-template-columns:1fr 1fr .78fr;grid-auto-rows:58px;gap:6px;pointer-events:auto}
+#acts button{padding:3px 10px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 4px 0 #0b0616;font-weight:900;font-size:18px;line-height:1.05;text-align:left}
+#acts button small{display:block;font-size:13px;font-weight:800;color:#ffe9a8}
+#acts button em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#cdbfe6}
+#acts button.mag{background:linear-gradient(180deg,#2a3a8a,#1a2258)}
+#acts button.it{grid-column:3;grid-row:1;background:linear-gradient(180deg,#1f6a44,#123d28)}
+#acts button.ec{grid-column:3;grid-row:2;background:linear-gradient(180deg,#1a1a1a,#000);box-shadow:0 0 0 2px #c8a0ff inset,0 0 18px #8a4dff,0 4px 0 #0b0616}
 #acts button:disabled{opacity:.4}
-#log{position:absolute;left:0;right:0;bottom:100px;text-align:center;font:800 21px Nunito;text-shadow:0 2px 0 #000,0 0 8px #000}
+.sts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-height:4px}
+.sts i{font-style:normal;font-size:12px;font-weight:800;padding:1px 7px;border-radius:8px;background:#3a2a5a;color:#fff}
+.sts .s-stun{background:#b08a10}.sts .s-bleed{background:#a3192c}.sts .s-atkUp{background:#b4471c}.sts .s-accDown,.sts .s-defDown,.sts .s-atkDown{background:#3b5fa8}
+#log{position:absolute;left:0;right:0;bottom:138px;text-align:center;font:800 21px Nunito;text-shadow:0 2px 0 #000,0 0 8px #000}
 .pop{position:absolute;font:900 30px Nunito;text-shadow:2px 2px 0 #000;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-46px);opacity:0}}
 
@@ -127,8 +133,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="bg"></div>
   <canvas id="cv" width="320" height="180" hidden></canvas>
   <div id="hud" hidden>
-    <div class="pn me"><b>Cam Drake</b> <span id="hlv"></span><div class="lb"><span>PV</span><span id="hhp"></span></div><div class="bar"><i id="bhp"></i></div><div class="lb"><span>PM</span><span id="hmp"></span></div><div class="bar mp"><i id="bmp"></i></div><div class="bar xp"><i id="bxp"></i></div></div>
-    <div class="pn fo"><b id="fn"></b><div class="lb"><span>PV</span><span id="fhp"></span></div><div class="bar foe"><i id="bfh"></i></div><div class="it" id="fint"></div></div>
+    <div class="pn me"><b>Cam Drake</b> <span id="hlv"></span><div class="lb"><span>PV</span><span id="hhp"></span></div><div class="bar"><i id="bhp"></i></div><div class="lb"><span>PM</span><span id="hmp"></span></div><div class="bar mp"><i id="bmp"></i></div><div class="bar xp"><i id="bxp"></i></div><div class="sts" id="mst"></div></div>
+    <div class="pn fo"><b id="fn"></b><div class="lb"><span>PV</span><span id="fhp"></span></div><div class="bar foe"><i id="bfh"></i></div><div class="sts" id="fint"></div></div>
     <div id="log"></div>
     <div id="acts"></div>
   </div>
@@ -140,7 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="blk" hidden></div>
   <div id="title" hidden>
     <img src="assets/campobre_full.jpg" alt="Cam Drake con su lanza rota">
-    <div class="t"><h1>Lanza del Eclipse<span>Prólogo · La herencia de los Drake</span></h1><small id="ver">versión 4</small>
+    <div class="t"><h1>Lanza del Eclipse<span>Prólogo · La herencia de los Drake</span></h1><small id="ver">versión 5</small>
       <div class="b"><button id="bnew">Nueva partida</button><button id="bcont" hidden>Continuar</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
     <div class="r">Para mayores de 16 · Violencia y temas fuertes · Toca la pantalla para avanzar el texto</div>
   </div>
