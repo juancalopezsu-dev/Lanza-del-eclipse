@@ -659,7 +659,7 @@ const MOVES={
   rayo:{n:'Lanza Trueno',kind:'mag',pow:1.7,acc:85,pm:6,fx:{st:'stun',ch:30},d:'30% de aturdir'},
   barrido:{n:'Barrido del Asta',kind:'fis',pow:.8,acc:100,pm:0,fx:{st:'atkDown',ch:100},d:'Baja su ataque'},
   carga:{n:'Carga Temeraria',kind:'fis',pow:2.2,acc:75,pm:0,recoil:.25,d:'Te hace daño a ti'},
-  eclipse:{n:'Eclipse',kind:'mag',pow:3.3,acc:90,pm:0,hpCost:.18,ec:1,d:'Cuesta vida'},
+  eclipse:{n:'Eclipse',kind:'mag',pow:4.2,acc:90,pm:0,hpCost:.1,ec:1,d:'Cuesta vida'},
   // evoluciones (Cam las aprende solo al subir de nivel; las últimas piden la Lanza del Eclipse)
   estocada2:{n:'Estocada Doble',kind:'fis',pow:.8,hits:2,acc:95,pm:0,d:'Dos golpes seguidos'},
   barrido2:{n:'Remolino del Asta',kind:'fis',pow:1,acc:100,pm:0,fx:{st:'atkDown',ch:100},fx2:{st:'accDown',ch:40},d:'Baja su ataque y quizá su precisión'},
@@ -669,7 +669,7 @@ const MOVES={
   barrido3:{n:'Muro de Escarcha y Rayo',kind:'fis',pow:1.2,acc:100,pm:0,fx:{st:'atkDown',ch:100},guardSelf:1,d:'Baja su ataque · te protege'},
   rayo3:{n:'Relámpago Negro',kind:'mag',pow:2.7,acc:90,pm:9,fx:{st:'stun',ch:40},d:'40% de aturdir'},
   carga3:{n:'Caída del Eclipse',kind:'fis',pow:3.2,acc:82,pm:0,recoil:.15,fx:{st:'defDown',ch:100},d:'Rompe su defensa · retroceso'},
-  eclipse2:{n:'Eclipse Verdadero',kind:'mag',pow:3.9,acc:92,pm:0,hpCost:.12,ec:1,d:'Cuesta menos vida'}
+  eclipse2:{n:'Eclipse Verdadero',kind:'mag',pow:5,acc:92,pm:0,hpCost:.07,ec:1,d:'Cuesta menos vida'}
 };
 // cuándo evoluciona cada ataque: [nivel, ¿pide la Lanza del Eclipse?]
 const LEARN={estocada:[['estocada2',4],['estocada3',12,1]],barrido:[['barrido2',6],['barrido3',14,1]],rayo:[['rayo2',8],['rayo3',16,1]],carga:[['carga2',10],['carga3',18,1]]};
@@ -763,7 +763,7 @@ function foeMove(b,e){
 const TIER={golem:'boss',hambre:'boss',dama:'boss',angel:'boss',alpha:'elite',centinela:'elite',guardian:'elite',
   melanie:'duel',corwin:'duel',stephanie:'duel',guardia:'duel',natalie:'duel',vitral:'duel',cazador:'duel',diablillo:'elite',gargola:'elite'};
 // rondas que debería durar el combate, golpe típico (fracción de la vida de Cam), defensa (fracción de su ataque), cada cuántos turnos carga un golpe enorme
-const TIERS={common:{r:3.4,f:.11,d:.32,ch:0},elite:{r:4.8,f:.13,d:.4,ch:0},duel:{r:8,f:.15,d:.45,ch:5},boss:{r:14,f:.16,d:.6,ch:4}};
+const TIERS={common:{r:3.4,f:.11,d:.32,ch:0},elite:{r:4.8,f:.13,d:.4,ch:0},duel:{r:8,f:.15,d:.45,ch:5},boss:{r:14,f:.22,d:.6,ch:4}};
 function allyBase(k,lv){return{vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1,natalie:12+lv*2.1}[k]||10+lv*2}
 function balanceFoe(e,cfg){const tier=e.tier||TIER[e.key]||'common',T=TIERS[tier],st=stats(),lv=S.lv;e.tierK=tier;e.chEvery=T.ch;
   const shape=Math.min(1.5,Math.max(.7,(FOES[e.key].def/Math.max(1,FOES[e.key].atk))/.42)); // los acorazados siguen siendo acorazados
@@ -773,9 +773,9 @@ function balanceFoe(e,cfg){const tier=e.tier||TIER[e.key]||'common',T=TIERS[tier
   cam*=.92;
   let team=0;const al=Array.isArray(cfg.allies)?cfg.allies:cfg.allies===true?['melanie','vanessa']:[];
   for(const k of al){const aw=(k==='vanessa'&&S.f.vAwake)||(k==='mary'&&S.f.mAwake)||(k==='alice'&&S.f.aAwake);team+=Math.max(1,allyBase(k,lv)*((S.aff[k]||0)>=15?1.25:1)*(aw?1.6:1)-e.def*.3)*(cfg.allies===true?.5:1)}
-  e.hp=Math.round(T.r*(cam+team)*(cfg.hpMul||1));
+  e.hp=Math.round(T.r*(cam+team)*(cfg.hpMul||1)*({golem:.6}[e.key]||1)); // el primer jefe enseña
   e.atk=Math.round(T.f*st.hp*(cfg.atkMul||1)+st.def);
-  if(lv<=4){e.atk=Math.round(e.atk*.9)} // los primeros combates enseñan, no castigan
+  if(lv<=4){e.atk=Math.round(e.atk*.85)} // los primeros combates enseñan, no castigan
 }
 async function battle(cfg){
   const e=Object.assign({key:cfg.foe},FOES[cfg.foe]);
@@ -899,6 +899,7 @@ function ordPanel(b){let el=$('#ord');if(el)el.remove();el=document.createElemen
   if(G.auto&&!G.ordFixed)G.ordT=setInterval(()=>{if(!el.isConnected){clearInterval(G.ordT);return}const ks=Object.keys(ORD);const want=G.smartOrd?(b.chg?'guard':S.hp<stats().hp*.45?'heal':'atk'):null;const i=want?ks.indexOf(want):Math.random()*ks.length|0;if(b.order!==ks[i])row.children[i].click()},40)}
 async function allyAct(b,k){const A=ALLY[k],st=stats(),e=b.e,lv=S.lv;if(!A)return;
   const bonus=(S.aff[k]||0)>=15?1.25:1,EX=696,EY=270,PX=240,PY=300,nm=CH[k].n.split(' ')[0];
+  if(G.auto&&G.smartOrd)b.order=b.chg?'guard':S.hp<st.hp*.45?'heal':'atk'; // solo en pruebas automáticas
   let o=b.order;
   if(o==='libre'){o=S.hp<st.hp*.4&&b.lh!==b.turn?(b.lh=b.turn,'heal'):(k==='vanessa'||k==='felix')&&!b.es.accDown&&Math.random()<.25?'guard':'atk'}
   if(o==='heal'&&S.hp>=st.hp&&!b.ps.bleed&&!b.ps.accDown&&!b.ps.atkDown)o='atk';
@@ -933,7 +934,7 @@ function pickAction(b){
   return new Promise(res=>{
     acts.replaceChildren(...list.map(o=>{const bt=document.createElement('button');bt.className=o.cls||'';bt.disabled=!!o.dis;bt.innerHTML=`${o.t}<small>${o.d}</small><em>${o.e}</em>`;bt.onclick=ev=>{ev.stopPropagation();acts.replaceChildren();res(o.k)};return bt}));
     if(G.auto)setTimeout(()=>{let k=slot.estocada;
-      if((S.hp<st.hp*.35||(b.chg&&S.hp<st.hp*.5))&&S.pot>0)k='pot';else if(S.eclipse&&S.hp>st.hp*.3&&(b.chg||(S.hp>st.hp*.6&&(b.e.tierK==='boss'||b.e.tierK==='duel'))))k=ek;else if(!b.es.atkDown&&b.turn===0)k=slot.barrido;else if(S.mp>=MOVES[slot.rayo].pm)k=slot.rayo;else if(S.hp>st.hp*.6)k=slot.carga;
+      if((S.hp<st.hp*.35||(b.chg&&S.hp<st.hp*.5))&&S.pot>0)k='pot';else if(S.eclipse&&S.hp>st.hp*.3&&(b.chg||(S.hp>st.hp*.55&&b.lastEc!==b.turn-1&&(b.e.tierK==='boss'||b.e.tierK==='duel')))){k=ek;b.lastEc=b.turn}else if(!b.es.atkDown&&b.turn===0)k=slot.barrido;else if(S.mp>=MOVES[slot.rayo].pm)k=slot.rayo;else if(S.hp>st.hp*.6)k=slot.carga;
       const bt=[...acts.children][list.findIndex(o=>o.k===k)];bt&&!bt.disabled?bt.click():acts.children[0].click()},0);
   });
 }
