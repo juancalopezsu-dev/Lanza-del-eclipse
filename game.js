@@ -752,11 +752,37 @@ function ringFx(b,x,y,col){b.fx.push({t:16,draw:f=>{X.strokeStyle=col;X.lineWidt
 function missFx(b,x,y){b.fx.push({t:18,draw:f=>{X.fillStyle='#cfd6e0';X.font='900 12px Nunito,sans-serif';X.textAlign='center';X.fillText('¡FALLÓ!',x,y-(18-f.t))}})}
 function dmgCalc(atk,pow,def){return Math.max(1,Math.round((atk*pow-def*.6)*rnd(.9,1.1)))}
 const stage$=s=>1+.25*s; // 1 etapa = ±25%
+// el enemigo elige: si estaba cargando, suelta el golpe; cada pocos turnos carga; si Cam está débil, busca rematar
+function foeMove(b,e){
+  if(b.chg)return{n:e.bigN||'Golpe devastador',pow:2.6,acc:96,big:1};
+  if(e.chEvery&&b.eN%e.chEvery===0)return{chargeUp:1};
+  const low=S.hp<stats().hp*.35,wt=m=>m.w*(low&&m.pow>=1.6?2:1)*(m.fx&&m.fx.st==='bleed'&&b.ps.bleed>0&&!m.pow?0:1);
+  const tot=e.moves.reduce((s,m)=>s+wt(m),0);let r=Math.random()*tot,em=e.moves[0];for(const m of e.moves){r-=wt(m);if(r<0){em=m;break}}return em}
+// ---- Dificultad (0.4.2): cada enemigo se mide contra el Cam de ese momento y su equipo.
+// tier: común, élite, duelo o jefe. Así ningún combate queda regalado ni imposible, sea cual sea el nivel.
+const TIER={golem:'boss',hambre:'boss',dama:'boss',angel:'boss',alpha:'elite',centinela:'elite',guardian:'elite',
+  melanie:'duel',corwin:'duel',stephanie:'duel',guardia:'duel',natalie:'duel',vitral:'duel',cazador:'duel',diablillo:'elite',gargola:'elite'};
+// rondas que debería durar el combate, golpe típico (fracción de la vida de Cam), defensa (fracción de su ataque), cada cuántos turnos carga un golpe enorme
+const TIERS={common:{r:3.4,f:.11,d:.32,ch:0},elite:{r:4.8,f:.13,d:.4,ch:0},duel:{r:8,f:.15,d:.45,ch:5},boss:{r:14,f:.16,d:.6,ch:4}};
+function allyBase(k,lv){return{vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1,natalie:12+lv*2.1}[k]||10+lv*2}
+function balanceFoe(e,cfg){const tier=e.tier||TIER[e.key]||'common',T=TIERS[tier],st=stats(),lv=S.lv;e.tierK=tier;e.chEvery=T.ch;
+  const shape=Math.min(1.5,Math.max(.7,(FOES[e.key].def/Math.max(1,FOES[e.key].atk))/.42)); // los acorazados siguen siendo acorazados
+  e.def=Math.round(st.atk*T.d*shape);
+  // daño esperado de Cam por turno (sin Eclipse) contra esa defensa
+  const ms=camMoves().map(k=>MOVES[k]);let cam=0;for(const m of ms){const a=m.kind==='mag'?st.mag:st.atk,dd=m.kind==='mag'?e.def*.5:e.def;let v=(m.hits||1)*Math.max(1,a*m.pow-dd*.6)*m.acc/100;if(m.recoil)v*=.85;if(m.pm)v*=.8;if(e.weak&&e.weak===m.kind)v*=1.25;cam=Math.max(cam,v)}
+  cam*=.92;
+  let team=0;const al=Array.isArray(cfg.allies)?cfg.allies:cfg.allies===true?['melanie','vanessa']:[];
+  for(const k of al){const aw=(k==='vanessa'&&S.f.vAwake)||(k==='mary'&&S.f.mAwake)||(k==='alice'&&S.f.aAwake);team+=Math.max(1,allyBase(k,lv)*((S.aff[k]||0)>=15?1.25:1)*(aw?1.6:1)-e.def*.3)*(cfg.allies===true?.5:1)}
+  e.hp=Math.round(T.r*(cam+team)*(cfg.hpMul||1));
+  e.atk=Math.round(T.f*st.hp*(cfg.atkMul||1)+st.def);
+  if(lv<=4){e.atk=Math.round(e.atk*.9)} // los primeros combates enseñan, no castigan
+}
 async function battle(cfg){
   const e=Object.assign({key:cfg.foe},FOES[cfg.foe]);
   if(e.act1){const d=S.lv-6;e.hp=Math.round(e.hp*Math.max(.55,1+.12*d));e.atk=Math.max(Math.round(e.atk*.6),Math.round(e.atk+d*1.2));e.def=Math.max(Math.round(e.def*.5),Math.round(e.def+d*.6))}
   if(e.act2){const d=S.lv-10;e.hp=Math.round(e.hp*Math.max(.5,1+.1*d));e.atk=Math.max(Math.round(e.atk*.55),Math.round(e.atk+d*1.6));e.def=Math.max(Math.round(e.def*.45),Math.round(e.def+d*.8))}
   if(e.act3){const d=S.lv-14;e.hp=Math.round(e.hp*Math.max(.5,1+.09*d));e.atk=Math.max(Math.round(e.atk*.55),Math.round(e.atk+d*1.7));e.def=Math.max(Math.round(e.def*.45),Math.round(e.def+d*.8))}
+  balanceFoe(e,cfg);
   const b={e,hp:e.hp,turn:0,where:cfg.where||'hall',fx:[],t:0,shake:0,hurt:0,ehit:0,lunge:0,elunge:0,who:'',frozen:false,allies:cfg.allies===true,ally:0,half:false,dark:0,
     ps:{stun:0,bleed:0,atkDown:0,defDown:0,accDown:0},es:{stun:0,bleed:0,atkDown:0,defDown:0,accDown:0,atkUp:0}};
   const prevMus=window.AUDIO&&AUDIO.current&&AUDIO.current();
@@ -773,14 +799,15 @@ async function battle(cfg){
   if(!S.f.tutLearn&&S.lv>=3){S.f.tutLearn=1;await say2('Cada pocos niveles, los ataques de Cam evolucionan solos.',1500)}
   // aplica un efecto secundario sobre quien lo recibe
   const applyFx=async(fx,tgt,isFoe)=>{if(!fx||Math.random()*100>=fx.ch)return;const who=isFoe?e.n:'Cam',o=isFoe&&e.fem?'a':'o';
-    if(fx.st==='stun'){if(tgt.stun>0)return;tgt.stun=2;sfx('zap');await say2(`¡${who} queda aturdid${o}!`,800)}
+    const tough=isFoe&&(e.tierK==='boss'||e.tierK==='duel');
+    if(fx.st==='stun'){if(tgt.stun>0)return;if(tough&&Math.random()<.5){await say2(`${who} aguanta sin aturdirse.`,700);return}tgt.stun=tough?1:2;sfx('zap');await say2(`¡${who} queda aturdid${o}!`,800)}
     else if(fx.st==='bleed'){if(tgt.bleed>0)return;tgt.bleed=3;sfx('hit');await say2(`¡${who} empieza a sangrar!`,800)}
     else{if(tgt[fx.st]>=2){await say2(`${STN[fx.st]} de ${who} no puede bajar más.`,700);return}tgt[fx.st]=Math.min(2,(tgt[fx.st]||0)+1);sfx('bad');await say2(`¡${STN[fx.st].replace(' ↓','')} de ${who} baja!`,800)}
     bUpd(b)};
   // ¿puede actuar? (aturdido = 50% de perder el turno)
   const canAct=async(s,who,o='o')=>{if(s.stun>0){s.stun--;if(Math.random()<.5){await say2(`${who} está aturdid${o} y no puede moverse.`,850);return false}}return true};
   // daño por sangrado al final del turno
-  const bleedTick=async(s,isFoe)=>{if(s.bleed<=0)return;s.bleed--;const max=isFoe?e.hp:stats().hp;const d=Math.max(2,Math.round(max*.06));
+  const bleedTick=async(s,isFoe)=>{if(s.bleed<=0)return;s.bleed--;const max=isFoe?e.hp:stats().hp;const d=Math.max(2,Math.round(max*(isFoe?{boss:.03,duel:.04,elite:.05}[e.tierK]||.06:.06)));
     if(isFoe){b.hp-=d;b.ehit=6;pop(d,EX,EY,'#ff6f7d')}else{S.hp=Math.max(0,S.hp-d);b.hurt=6;pop('-'+d,PX,PY,'#ff6f7d')}
     bUpd(b);await say2(`${isFoe?e.n:'Cam'} pierde ${d} PV por el sangrado.`,700)};
   let outcome=null;
@@ -799,11 +826,12 @@ async function battle(cfg){
         if(m.ec){sfx('eclipse');b.dark=.6;flash();shake();boltFx(b,'#000',4);boltFx(b,'#8a4dff',2);setTimeout(()=>b.dark=0,600)}
         else if(m.kind==='mag'){sfx('zap');boltFx(b,'#c48cff')}else{b.lunge=m.recoil?40:26;sfx('slash');slashFx(b,232,100)}
         const pAtk=(m.kind==='mag'?st.mag:st.atk)*Math.max(.5,stage$(-b.ps.atkDown));
-        const eDef=e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
+        const eDef=m.ec?0:e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
         let d=0,crit=false;const weak=e.weak&&e.weak===m.kind,nh=m.hits||1;
         for(let h=0;h<nh;h++){let dd=dmgCalc(pAtk,m.pow,eDef);if(weak)dd=Math.round(dd*1.4);const c=Math.random()<.08;if(c){dd=Math.round(dd*1.5);crit=true}
           d+=dd;b.hp-=dd;b.ehit=12;pop(dd,EX,EY-h*16,m.kind==='mag'?'#e0c4ff':'#fff');if(h)slashFx(b,232,100-h*8,'#bfe8ff');bUpd(b);if(nh>1)await wait(220)}
         await say2(`${nh>1?nh+' golpes: ':''}${d} de daño.${crit?' ¡Golpe crítico!':''}${weak?' ¡Le afecta mucho!':''}`,800);
+        if(m.ec&&b.chg&&b.hp>0){b.chg=0;await say2(`¡El Eclipse le rompe la concentración! ${e.n} pierde la fuerza que juntaba.`,1000)}
         if(m.guardSelf){b.guard=1;ringFx(b,80,100,'#9fe8ff');await say2('Escarcha y rayo rodean a Cam. El próximo golpe le hará la mitad.',800)}
         if(m.recoil){const r=Math.max(1,Math.round(d*m.recoil));S.hp=Math.max(1,S.hp-r);b.hurt=8;pop('-'+r,PX,PY,'#ff6f7d');bUpd(b);await say2(`El retroceso le cuesta ${r} PV a Cam.`,800)}
         if(b.hp>0&&m.fx){if(m.fx.st==='atkDown'&&b.es.atkUp){b.es.atkUp=0;await say2(`El ataque de ${e.n} vuelve a la normalidad.`,700)}else await applyFx(m.fx,b.es,true)}
@@ -813,7 +841,7 @@ async function battle(cfg){
     b.who='';
     if(b.hp<=0){outcome='win';break}
     // ---- evento de mitad (jefe)
-    if(cfg.onHalf&&!b.half&&b.hp<=e.hp/2){b.half=true;hud.hidden=true;running=false;await cfg.onHalf(b);hud.hidden=false;cv.hidden=false;e.spr=e.spr2||e.spr;e.atk+=3;running=true;loop();bUpd(b);hideText()}
+    if(cfg.onHalf&&!b.half&&b.hp<=e.hp/2){b.half=true;hud.hidden=true;running=false;await cfg.onHalf(b);hud.hidden=false;cv.hidden=false;e.spr=e.spr2||e.spr;e.atk=Math.round(e.atk*1.1)+2;running=true;loop();bUpd(b);hideText()}
     // ---- aliados
     if(b.team){for(const k of b.team){await allyAct(b,k);if(b.hp<=0)break}if(b.hp<=0){outcome='win';break}}
     if(b.allies){const k=['mary','melanie','alice','vanessa'][b.ally++%4];const bonus=S.aff[k]>=15?1.3:1;
@@ -824,11 +852,15 @@ async function battle(cfg){
       if(b.hp<=0){outcome='win';break}}
     // ---- turno enemigo
     b.who='e';
-    if(b.frozen){b.frozen=false;await say2(`${e.n} está congelado y no se mueve.`,750)}
+    if(b.frozen&&b.frzCd>0){b.frozen=false;await say2(`${e.n} rompe el hielo al instante.`,750)}
+    if(b.frozen){b.frozen=false;b.frzCd=e.tierK==='boss'?2:e.tierK==='duel'?1:0;if(b.chg){b.chg=0;await say2(`${e.n} está congelado. ¡Pierde la fuerza que estaba juntando!`,950)}else await say2(`${e.n} está congelado y no se mueve.`,750)}
     else if(await canAct(b.es,e.n,e.fem?'a':'o')){
-      const tot=e.moves.reduce((s,m)=>s+m.w,0);let r=Math.random()*tot,em=e.moves[0];for(const m of e.moves){r-=m.w;if(r<0){em=m;break}}
-      await say2(`${e.n} usa ${em.n}.`,550);
-      if(em.buff){b.es.atkUp=Math.min(2,b.es.atkUp+1);b.es.atkDown=0;ringFx(b,232,100,'#ff6f7d');sfx('bad');await say2(`¡El ataque de ${e.n} sube!`,800)}
+      b.eN=(b.eN||0)+1;const em=foeMove(b,e);
+      if(em.chargeUp){b.chg=1;ringFx(b,232,100,'#ffd76a');sfx('whoosh');await say2(`¡${e.n} junta fuerzas! Su próximo golpe será enorme.`,1100);
+        if(!S.f.tutChg){S.f.tutChg=1;await say2(b.team?'Ordena «Proteger» y el golpe te hará la mitad. Congelarlo también lo corta.':'Protégete con una poción a mano, o golpea fuerte antes de que llegue.',1900)}}
+      else{await say2(`${e.n} usa ${em.n}.`,550);if(em.big)b.chg=0}
+      if(em.chargeUp){}
+      else if(em.buff){b.es.atkUp=Math.min(2,b.es.atkUp+1);b.es.atkDown=0;ringFx(b,232,100,'#ff6f7d');sfx('bad');await say2(`¡El ataque de ${e.n} sube!`,800)}
       else if(!em.pow){await applyFx(em.fx,b.ps,false)}
       else{const n=em.hits||1;let landed=0;
         for(let h=0;h<n;h++){const acc=em.acc*(b.es.accDown?1-.15*b.es.accDown:1);
@@ -842,7 +874,7 @@ async function battle(cfg){
     // ---- fin de turno
     await bleedTick(b.ps,false);if(S.hp<=0){outcome='lose';break}
     await bleedTick(b.es,true);if(b.hp<=0){outcome='win';break}
-    S.mp=Math.min(stats().mp,S.mp+2);b.turn++;bUpd(b);
+    S.mp=Math.min(stats().mp,S.mp+2);b.turn++;if(b.frzCd>0)b.frzCd--;bUpd(b);
   }
   bUpd(b);
   if(outcome==='win'){await say2(`¡${e.n} cae!`,900);sfx('ok');
@@ -855,7 +887,7 @@ async function battle(cfg){
 }
 function dmgRange(b,m){const st=stats(),e=b.e,nh=m.hits||1;
   const pAtk=(m.kind==='mag'?st.mag:st.atk)*Math.max(.5,stage$(-b.ps.atkDown));
-  const eDef=e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
+  const eDef=m.ec?0:e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
   const w=e.weak&&e.weak===m.kind?1.4:1,base=atk=>Math.max(1,Math.round(Math.max(1,Math.round(atk))*w));
   return [base((pAtk*m.pow-eDef*.6)*.9)*nh,base((pAtk*m.pow-eDef*.6)*1.1)*nh]}
 function ordPanel(b){let el=$('#ord');if(el)el.remove();el=document.createElement('div');el.id='ord';
@@ -864,11 +896,11 @@ function ordPanel(b){let el=$('#ord');if(el)el.remove();el=document.createElemen
   for(const k in ORD){const bt=document.createElement('button');bt.textContent=ORD[k];bt.dataset.k=k;if(b.order===k)bt.className='on';
     bt.onclick=ev=>{ev.stopPropagation();b.order=k;for(const x of row.children)x.className=x.dataset.k===k?'on':'';sfx('tap');blog(`Orden: ${ORD[k]}.`)};row.append(bt)}
   el.append(row);el.addEventListener('pointerdown',ev=>ev.stopPropagation());hud.append(el);
-  if(G.auto)G.ordT=setInterval(()=>{if(!el.isConnected){clearInterval(G.ordT);return}const ks=Object.keys(ORD);row.children[Math.random()*ks.length|0].click()},40)}
+  if(G.auto&&!G.ordFixed)G.ordT=setInterval(()=>{if(!el.isConnected){clearInterval(G.ordT);return}const ks=Object.keys(ORD);const want=G.smartOrd?(b.chg?'guard':S.hp<stats().hp*.45?'heal':'atk'):null;const i=want?ks.indexOf(want):Math.random()*ks.length|0;if(b.order!==ks[i])row.children[i].click()},40)}
 async function allyAct(b,k){const A=ALLY[k],st=stats(),e=b.e,lv=S.lv;if(!A)return;
   const bonus=(S.aff[k]||0)>=15?1.25:1,EX=696,EY=270,PX=240,PY=300,nm=CH[k].n.split(' ')[0];
   let o=b.order;
-  if(o==='libre'){o=S.hp<st.hp*.4?'heal':(k==='vanessa'||k==='felix')&&!b.es.accDown&&Math.random()<.25?'guard':'atk'}
+  if(o==='libre'){o=S.hp<st.hp*.4&&b.lh!==b.turn?(b.lh=b.turn,'heal'):(k==='vanessa'||k==='felix')&&!b.es.accDown&&Math.random()<.25?'guard':'atk'}
   if(o==='heal'&&S.hp>=st.hp&&!b.ps.bleed&&!b.ps.accDown&&!b.ps.atkDown)o='atk';
   if(o==='atk'){
     const awake=(k==='vanessa'&&S.f.vAwake)||(k==='mary'&&S.f.mAwake)||(k==='alice'&&S.f.aAwake);
@@ -901,7 +933,7 @@ function pickAction(b){
   return new Promise(res=>{
     acts.replaceChildren(...list.map(o=>{const bt=document.createElement('button');bt.className=o.cls||'';bt.disabled=!!o.dis;bt.innerHTML=`${o.t}<small>${o.d}</small><em>${o.e}</em>`;bt.onclick=ev=>{ev.stopPropagation();acts.replaceChildren();res(o.k)};return bt}));
     if(G.auto)setTimeout(()=>{let k=slot.estocada;
-      if(S.hp<st.hp*.35&&S.pot>0)k='pot';else if(S.eclipse&&S.hp>st.hp*.4)k=ek;else if(!b.es.atkDown&&b.turn===0)k=slot.barrido;else if(S.mp>=MOVES[slot.rayo].pm)k=slot.rayo;else if(S.hp>st.hp*.6)k=slot.carga;
+      if((S.hp<st.hp*.35||(b.chg&&S.hp<st.hp*.5))&&S.pot>0)k='pot';else if(S.eclipse&&S.hp>st.hp*.3&&(b.chg||(S.hp>st.hp*.6&&(b.e.tierK==='boss'||b.e.tierK==='duel'))))k=ek;else if(!b.es.atkDown&&b.turn===0)k=slot.barrido;else if(S.mp>=MOVES[slot.rayo].pm)k=slot.rayo;else if(S.hp>st.hp*.6)k=slot.carga;
       const bt=[...acts.children][list.findIndex(o=>o.k===k)];bt&&!bt.disabled?bt.click():acts.children[0].click()},0);
   });
 }
