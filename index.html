@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Lanza Eclipse">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>Lanza del Eclipse · Prólogo</title>
+<title>Lanza del Eclipse</title>
 <meta name="claude:search" content="Videojuego 2D jugable de fantasía para mayores de 16: el prólogo de una historia en una academia de magia. Se lee como novela visual con decisiones y se juega con pruebas de ritmo, exploración de un bosque en pixel art y combates por turnos. Pensado para jugar en el celular en horizontal y a pantalla completa. Parecido a un RPG de citas y combate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -113,6 +113,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title h1 span{display:block;font-size:24px;color:#c4a8ff;margin-top:12px;letter-spacing:1px}
 #title .b{margin-top:34px;display:flex;flex-direction:column;gap:12px;width:330px}
 #title .b button{padding:14px 20px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 6px 0 #0b0616;font-weight:800;font-size:21px;text-align:left}
+#title .b button#bnew{font-size:17px;background:linear-gradient(180deg,#2a1f48,#1a1230)}
+#title .b button#bnew.warn{background:linear-gradient(180deg,#8a2030,#5a1020)}
+#ord{position:absolute;top:12px;left:350px;width:260px;padding:6px 8px 8px;border-radius:12px;background:#0d0720e6;border:3px solid #1a0e30;box-shadow:0 0 0 2px #ffd76a55 inset;pointer-events:auto;text-align:center}
+#ord p{margin:0 0 5px;font:800 13px Nunito;color:#ffe9a8}
+#ord div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#ord button{padding:6px 4px;border-radius:9px;border:2px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);font:900 15px Nunito;color:#fff}
+#ord button.on{background:linear-gradient(180deg,#c89a2a,#8a6010);box-shadow:0 0 10px #ffd76a}
 #title .b button.sec{background:#0008;font-size:17px}
 #title .r{position:absolute;left:60px;bottom:24px;font-size:14px;color:#b9a9d6}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#05030a;font-weight:800}
@@ -145,15 +152,15 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="ch" hidden></div>
   <div id="blk" hidden></div>
   <div id="title" hidden>
-    <img src="assets/campobre_full.jpg" alt="Cam Drake con su lanza rota">
-    <div class="t"><h1>Lanza del Eclipse<span>Prólogo · La herencia de los Drake</span></h1><small id="ver">versión 5</small>
-      <div class="b"><button id="bnew">Nueva partida</button><button id="bcont" hidden>Continuar</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
+    <img src="assets/cam_uni_full.jpg" alt="Cam Drake con el uniforme de la academia">
+    <div class="t"><h1>Lanza del Eclipse<span>Acto 1 · Sangre a medias</span></h1><small id="ver">versión 6</small>
+      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
     <div class="r">Para mayores de 16 · Violencia y temas fuertes · Toca la pantalla para avanzar el texto</div>
   </div>
   <div id="veil"></div><div id="flash"></div>
   <div id="toast"></div>
   <div id="top"><button id="bfs2" aria-label="Pantalla completa">⛶</button><button id="bmenu" aria-label="Menú">☰</button></div>
-  <div id="load"><div>Cargando el prólogo…</div><div class="bar"><i id="lb" style="width:0"></i></div></div>
+  <div id="load"><div>Cargando el juego…</div><div class="bar"><i id="lb" style="width:0"></i></div></div>
 </div>
 <div id="rot" hidden><div class="ph"></div><h2>Gira el teléfono</h2><p>El prólogo se juega en horizontal. Pon el celular de lado y activa la pantalla completa.</p><button id="bfs3">⛶ Pantalla completa</button></div>
 <script src="audio.js"></script>
