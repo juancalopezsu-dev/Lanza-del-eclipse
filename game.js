@@ -968,7 +968,7 @@ async function c1(){
   const i=await choose(['«Voy a volver con tu cura.»','«Voy a volver con nuestro apellido limpio.»','«Voy a volver. Y nadie nos va a volver a mirar por debajo.»']);
   S.f.motive=['cura','nombre','orgullo'][i];
   if(i===0)await say('yvel','Las curas de la academia cuestan más que esta casa. Pero tú siempre fuiste malo para las cuentas.');
-  if(i===1)await say('yvel','Papá decía que un apellido es solo una palabra. Luego lo mataron por una palabra. Así que ten cuidado.');
+  if(i===1)await say('yvel','Mamá dice que papá decía que un apellido es solo una palabra. Luego lo mataron por una palabra. Así que ten cuidado.');
   if(i===2)await say('yvel','Mamá va a decir que eso es justo lo que no tienes que hacer. Yo digo que lo hagas.');
   await say('yvel','Entonces gana. Aunque sea feo.');
   await N('Cam sale a la calle con la lanza al hombro. A sus espaldas, Yvel vuelve a toser. Él no se da la vuelta. Si se da la vuelta, no se va.');
@@ -1053,7 +1053,7 @@ async function c4(){
   await N('La luz dorada le entra en la piel, tibia. Y por un segundo, de la herida brota una chispa negra que muerde la luz como un animal.');
   await say('alice','...Eso no lo había visto nunca. Y he curado cosas muy feas.');
   await say('alice','Tú eres Cam Drake. Lo dijeron en voz alta en el salón.');
-  await say('alice','La Orden de la Luz firmó la sentencia de tu padre. Yo tenía nueve años. Vi la ejecución desde el balcón de la catedral.');
+  await say('alice','La Orden de la Luz puso su sello al lado del sello del rey en la sentencia de tu padre. Yo tenía nueve años. Vi la ejecución desde el balcón de la catedral.');
   const i=await choose(['«¿Y qué viste?»','«No necesito que me pidas perdón.»','«Entonces tu Orden me debe algo.»']);
   if(i===0){aff('alice',10);S.f.askAlice=1;await say('alice','Que no se defendió. Que miró al cielo todo el tiempo, como si esperara que algo bajara a buscarlo.');await say('alice','Nunca se lo he dicho a nadie. No sé por qué te lo digo a ti.')}
   if(i===1){aff('alice',4);await say('alice','No te lo estoy pidiendo. Te estoy curando. Son cosas distintas.')}
@@ -1124,7 +1124,7 @@ async function c6(){
   await fightUntilWin({foe:'melanie',where:'hall',music:'duelo',intro:'¡Melanie Ashcroft desenvaina!',after:'academia'},'Melanie baja la espada y espera. «Levántate. No hemos terminado.»');
   await N('La espada de Melanie sale volando y se clava en la madera de las gradas. Ella cae sobre una rodilla. Silencio.');
   await say('melanie','...Usaste el asta rota para cubrir el lado ciego. Eso lo hacía tu padre. Lo leí en los informes del arresto.');
-  await say('melanie','¿Sabías que se dejó arrestar? Pudo haber matado a cinco Ashcroft esa noche. No mató a ninguno.');
+  await say('melanie','¿Sabías que se dejó arrestar? Pudo haber matado a cinco Ashcroft esa mañana. No mató a ninguno.');
   if(S.f.melFire)await say('melanie','Dijiste que mi padre arrestó a un inocente. Todavía no te creo. Pero ahora tengo una duda, y te odio por eso.');
   aff('melanie',8);
   await say('melanie','Me debes una cinta, Drake. No lo olvides.');
@@ -1304,7 +1304,7 @@ async function a1c2(){
   await N('Aula Norte. Primera clase del curso. Los doce de la Clase Superior y treinta alumnos de la clase general, apretados en las bancas de atrás.');
   await N('Cam ve a Vanessa sentada sola en la última fila, junto a la ventana, con guantes negros aunque no hace frío. Nadie se sienta cerca de ella. Ella hace como si lo hubiera elegido.');
   const s=await choose(['Sentarse al lado de Vanessa','Sentarse con Felix, adelante','Sentarse junto a Mary']);
-  if(s===0){aff('vanessa',6);S.f.seatV=1;await say('vanessa','Hay cuarenta puestos libres, Drake.');await say('cam','Treinta y nueve. Este ya está ocupado.');await say('vanessa','...Haz lo que quieras. Pero no me hables durante la clase.')}
+  if(s===0){aff('vanessa',6);S.f.seatV=1;await say('vanessa','Hay puestos libres en todo el salón, Drake.');await say('cam','Uno menos. Este ya está ocupado.');await say('vanessa','...Haz lo que quieras. Pero no me hables durante la clase.')}
   if(s===1){aff('felix',4);await say('felix','Buena elección. Desde aquí se ve todo y el profesor no ve lo que copio.')}
   if(s===2){aff('mary',5);await say('mary','No te sientes ahí. ...Bueno, ya te sentaste. Quédate quieto y no hagas chispas.')}
   sfx('tap');
@@ -2205,7 +2205,7 @@ async function a2c4(){
   await say('cam','¿El mismo que qué?');
   await N('Ella mira a los lados. Hay demasiada gente. Lo toma de la manga y se lo lleva detrás de la armería, donde no hay nadie.');
   music('triste');
-  await say('stephanie','La Noche de Ceniza yo tenía diez años. Mi padre cerró las puertas del palacio y nos encerró a mi madre y a mí en la torre más alta. Desde la ventana se veía toda la ciudad ardiendo.');
+  await say('stephanie','La Noche de Ceniza yo tenía diez años. Mi padre cerró las puertas del palacio y nos encerró a mi madre, a mi hermanita y a mí en la torre más alta. Desde la ventana se veía toda la ciudad ardiendo.');
   await say('stephanie','Y vi un rayo. Negro. Subió desde el Barrio Alto, desde una plaza con una fuente. Pegó en la Grieta. Y la Grieta se cerró.');
   await say('stephanie','Al día siguiente, mi padre dijo que Aldric Drake había abierto la Grieta con un rayo negro. Y yo pensé: no. Yo lo vi. El rayo la cerró.');
   await say('stephanie','Tenía diez años. Nadie le cree a una niña de diez años. Ni siquiera la niña. Diez años pensando que me lo había inventado.');
@@ -2801,6 +2801,9 @@ async function a2n5(){
   await N('Yvel y la madre de Cam llegaron en la carreta del correo. Yvel no deja de mirar todo con la boca abierta. La madre se acomoda el único vestido bueno que tiene.');
   await say('yvel','¡Hermano! ¡Esa es la princesa! ¡Es rosada! ¡Toda! ¡Hasta los zapatos!');
   await say('stephanie','¡Tú debes de ser Yvel! ¿Me trajiste cuellos de encaje? Mentira, no hace falta. Ven, te presento a todo el mundo. Te sientas conmigo.');
+  await N('Yvel tose. Se tapa la boca con el pañuelo y lo dobla rápido, antes de que nadie vea el polvo gris. Cam lo ve igual.');
+  await say('stephanie','Y para que lo sepas, Yvel: este baile solo abre el Festival de Invierno. Lo cierra el Torneo de la Luna de Hielo, con la primera luna llena del invierno hondo. Ahí pelean los mejores de la academia.');
+  await say('yvel','¿Y mi hermano va a pelear? ¡Entonces vuelvo! Aunque tenga que ahorrar otros seis meses.');
   await say('mama','(a Cam, en voz baja) Hijo. Esa niña de pelo blanco que no deja de mirarte. ¿Es la hija de Iria?');
   await say('cam','Sí, mamá.');
   await say('mama','Tiene sus ojos. Y su forma de quedarse quieta cuando está asustada. Ve a sacarla a bailar. O a alguien. Pero no te quedes aquí parado como tu padre.');
@@ -3702,7 +3705,7 @@ async function a3c13(){
   await say('natalie','Te respeto, Cam Drake. Me costó tres semanas, un ángel y que mi madre se tirara a la Grieta. Pero te respeto.');
   S.f.natRespeto=1;aff('natalie',6);
   await bg('patio','gold');music('ciudad');
-  await N('Abajo, en el Patio de Armas, está todo el mundo. Felix vende los últimos pájaros de papel. Melanie le hace la cuarta muesca a su espada. Mary lee una novela de piratas en voz alta, con voces. Vanessa firma un brazal.');
+  await N('Abajo, en el Patio de Armas, está todo el mundo. Felix vende los últimos pájaros de papel. Melanie le hace la cuarta muesca a su espada, debajo del cartel recién clavado del Torneo de la Luna de Hielo. Mary lee una novela de piratas en voz alta, con voces. Vanessa firma un brazal.');
   await N('La princesa Stephanie está sentada en la fuente del patio, con el cuaderno blanco abierto. Ya no escribe preguntas. Escribe cartas. Todas empiezan igual: «Mamá:».');
   const j=await choose(['Sentarse con Stephanie','Ir con Mary y los piratas','Ayudar a Felix con los pájaros']);
   if(j===0){aff('stephanie',8);await say('stephanie','Le escribo aunque no le llegue. Natalie dice que es tonto. Natalie también le escribe. Lo sé porque le robé una.')}
