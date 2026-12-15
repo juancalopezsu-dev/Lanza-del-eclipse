@@ -4863,7 +4863,7 @@ const NOM={odile:'Odile',mary:'Mary',vanessa:'Vanessa',alice:'Alice',stephanie:'
 for(const [k,a,b5] of [['seraphine','seraphine','seraphine_gris'],['yvel','yvel','yvel_primavera']])Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.act>=5?b5:a},configurable:true});
 for(const k of ['stephanie','natalie']){const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.baile5?k+'_baile':g()},configurable:true})}
 CH.rosalind={n:'Rosalind',c:'#e05a9a',img:'rosalind_limbo'};
-ASSETS.push('solar1','solar2','solar3','solar4','cam_solar_full','capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
+ASSETS.push('establo','cuartel','solar1','solar2','solar3','solar4','cam_solar_full','capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
   'cam_apolo_full','rey_full','crane_full','rhys_full','nerea_full','saga_full','lys_full','aldric_full','rosalind_limbo_full','seraphine_gris_full','yvel_primavera_full','stephanie_baile_full','natalie_baile_full',
   'recuerdo_cadalso','cam_apolo','limbo','kiss_natalie','kiss_stephanie');
 
@@ -4909,7 +4909,7 @@ const FT5={
       if(i===0){aff('natalie',8);await say('natalie','...Suena a verdad. Mi voz lo hace sonar a reclamo. La tuya, a verdad.')}
       if(i===1){aff('natalie',7);await say('natalie','Así no. Con rabia pierdes. Con rabia te dan la razón y te votan en contra. Otra vez, más bajo.')}
       if(i===2){aff('natalie',9);await N('Cam cambia «súbditos» por «vecinos». Natalie lo tacha en su copia. Lo deja.');await say('natalie','Vecinos. Sí. Eso es lo que son.')}}}},
-  melanie:{l:'Melanie · El cuartel de la Guardia Real',bg:'pasillo',async run(v){
+  melanie:{l:'Melanie · El cuartel de la Guardia Real',bg:'cuartel',async run(v){
     music('melanie');
     if(v===1){await N('Un pasillo largo del cuartel de la Guardia Real, lleno de retratos. Doce Ashcroft en fila, todos con la misma mandíbula. El último es una niña de diez años con espada de madera.');
       await say('melanie','Esa soy yo. Me lo pintaron el día que entré a la escuela de cadetes. Mi padre eligió la pose. Yo quería sonreír.');
@@ -4966,7 +4966,7 @@ const FT5={
       if(i===0){aff('alice',6);await say('alice','Lo dices porque me quieres. Eso no es una razón teológica. Pero me sirve.')}
       if(i===1){aff('alice',9);await say('alice','...Está bien. Trato. Yo la sostengo a ella. Tú me sostienes a mí. Y alguien te sostiene a ti. Así funciona una iglesia de verdad.')}
       if(i===2){aff('alice',8);await N('Cam junta las manos. No sabe ninguna oración. Dice «por favor» tres veces. Alice dice que es la mejor oración que escuchó en años.')}}}},
-  odile:{l:'Odile · Los establos de la Guardia',bg:'pasillo',need:()=>S.f.odileDeleg,async run(v){
+  odile:{l:'Odile · Los establos de la Guardia',bg:'establo',need:()=>S.f.odileDeleg,async run(v){
     music('cuarto');
     if(v===1){await N('Odile cepilla a un caballo blanco con la paciencia de quien hace cálculos. Lleva el uniforme de cadete de la Guardia Real.');
       await say('odile','Mi familia me lo prestó. «Para que te vayas acostumbrando.» Me queda perfecto. Eso es lo que más me molesta.');
@@ -5180,7 +5180,7 @@ async function a5c4(){
 // ---------- 4b. Odile y la orden de arresto
 async function a5n3(){
   const od=!!S.f.odileDeleg,who=od?'odile':'melanie';
-  await bg('pasillo','noche');music('tension');
+  await bg(od?'establo':'cuartel','');music('tension');
   if(od){await N('Los establos de la Guardia Real. Odile, con el uniforme de cadete que le prestó su familia, espera a Cam entre dos caballos.');
     await say('odile','La Guardia tiene una orden firmada. Si el capitán de Solmira gana la final y pide el Favor, se le arresta al bajar del podio. «Por perturbar la paz del reino.»');
     await say('odile','Me tocaría a mí, Drake. Soy la reserva. Los cadetes de último año cubren la arena.')}
