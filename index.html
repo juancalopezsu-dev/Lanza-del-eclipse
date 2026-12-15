@@ -87,6 +87,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 #acts button.it{grid-column:3;grid-row:1;background:linear-gradient(180deg,#1f6a44,#123d28)}
 #acts button.ec{grid-column:3;grid-row:2;background:linear-gradient(180deg,#1a1a1a,#000);box-shadow:0 0 0 2px #c8a0ff inset,0 0 18px #8a4dff,0 4px 0 #0b0616}
 #acts button:disabled{opacity:.4}
+#acts.hastrf{grid-template-columns:1fr 1fr .5fr .5fr}
+#acts.hastrf button.ec{grid-column:3/5}
+#acts button.trf{grid-column:4;grid-row:1;font-size:16px;background:linear-gradient(180deg,#d08a10,#7a4a00);box-shadow:0 0 0 2px #ffe9a8 inset,0 0 18px #ffb020,0 4px 0 #0b0616}
+#acts button.trf:not(:disabled){animation:trfp .8s infinite alternate}
+@keyframes trfp{to{box-shadow:0 0 0 2px #fff inset,0 0 34px #ffd24a,0 4px 0 #0b0616}}
+.trfcut{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none;background:#000;animation:tcin .25s ease-out}
+.trfcut .tci{position:absolute;inset:-6%;background:center/cover;animation:tczoom 1.9s ease-out forwards;filter:saturate(1.3) brightness(1.08)}
+.trfcut .tcs{position:absolute;inset:-50%;background:repeating-linear-gradient(115deg,transparent 0 38px,rgba(255,230,150,.25) 38px 46px,transparent 46px 90px);animation:tcstreak .5s linear infinite;mix-blend-mode:screen}
+.trfcut .tcr{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,240,180,.18) 0,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
+.trfcut .tct{position:absolute;left:0;right:0;bottom:40px;text-align:center;animation:tctxt .55s .15s cubic-bezier(.2,1.6,.4,1) both}
+.trfcut .tct b{display:block;font:900 78px/1 Cinzel,serif;color:#fff6c0;-webkit-text-stroke:3px #000;text-shadow:0 0 18px var(--c),0 0 44px var(--c),6px 6px 0 #000;letter-spacing:4px}
+.trfcut .tct small{display:block;margin-top:8px;font:900 21px Nunito,sans-serif;color:#ffe9a8;text-shadow:2px 2px 0 #000}
+.trfcut .tcf{position:absolute;inset:0;background:#fff;opacity:0;animation:tcflash .55s .55s}
+.trfcut.out{animation:tcout .35s forwards}
+@keyframes tczoom{from{transform:scale(1.28) translateX(-3%)}to{transform:scale(1.03)}}
+@keyframes tcstreak{from{transform:translateX(0)}to{transform:translateX(90px)}}
+@keyframes tctxt{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes tcflash{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}
+@keyframes tcin{from{clip-path:polygon(0 42%,100% 58%,100% 58%,0 42%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes tcout{to{opacity:0;transform:scale(1.08)}}
 .sts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-height:4px}
 .sts i{font-style:normal;font-size:12px;font-weight:800;padding:1px 7px;border-radius:8px;background:#3a2a5a;color:#fff}
 .sts .s-stun{background:#b08a10}.sts .s-ward{background:#6a2ab0}.sts .s-bleed{background:#a3192c}.sts .s-atkUp{background:#b4471c}.sts .s-accDown,.sts .s-defDown,.sts .s-atkDown{background:#3b5fa8}
@@ -112,8 +132,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title .t{position:absolute;left:60px;top:46px;width:470px}
 #title h1{margin:0;font:900 62px/1 Cinzel,serif;text-shadow:4px 4px 0 #000,0 0 30px #8a4dff}
 #title h1 span{display:block;font-size:24px;color:#c4a8ff;margin-top:12px;letter-spacing:1px}
-#title .b{margin-top:18px;display:flex;flex-direction:column;gap:7px;width:340px}
-#title .b button{padding:7px 16px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 5px 0 #0b0616;font-weight:800;font-size:17px;text-align:left}
+#title .b{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:7px;width:480px}
+#title .b #bcont,#title .b #bnew,#title .b #bfs{grid-column:1/3}
+#title .b button{padding:7px 16px;border-radius:12px;border:3px solid #150b28;background:linear-gradient(180deg,#3a2470,#24164a);box-shadow:0 0 0 2px #b79cff66 inset,0 5px 0 #0b0616;font-weight:800;font-size:16px;text-align:left}
 #title .b button#bnew{font-size:17px;background:linear-gradient(180deg,#2a1f48,#1a1230)}
 #title .b button#bnew.warn{background:linear-gradient(180deg,#8a2030,#5a1020)}
 #ord{position:absolute;top:12px;left:350px;width:260px;padding:6px 8px 8px;border-radius:12px;background:#0d0720e6;border:3px solid #1a0e30;box-shadow:0 0 0 2px #ffd76a55 inset;pointer-events:auto;text-align:center}
@@ -168,8 +189,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="blk" hidden></div>
   <div id="title" hidden>
     <img src="assets/cam_uni_full.jpg" alt="Cam Drake con el uniforme de la academia">
-    <div class="t"><h1>Lanza del Eclipse<span>Acto 7 · El examen final</span></h1><small id="ver">versión 0.7.1</small>
-      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bact2">Jugar el Acto 2</button><button id="bact3">Jugar el Acto 3</button><button id="bact4">Jugar el Acto 4</button><button id="bact5">Jugar el Acto 5</button><button id="bact6">Jugar el Acto 6</button><button id="bact7">Jugar el Acto 7</button><button id="bact8">Jugar el Acto 8</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
+    <div class="t"><h1>Lanza del Eclipse<span>Acto 9 · Escarcha bajo la ceniza</span></h1><small id="ver">versión 0.9.1</small>
+      <div class="b"><button id="bcont" hidden>Continuar</button><button id="bact">Jugar el Acto 1</button><button id="bact2">Jugar el Acto 2</button><button id="bact3">Jugar el Acto 3</button><button id="bact4">Jugar el Acto 4</button><button id="bact5">Jugar el Acto 5</button><button id="bact6">Jugar el Acto 6</button><button id="bact7">Jugar el Acto 7</button><button id="bact8">Jugar el Acto 8</button><button id="bact9">Jugar el Acto 9</button><button id="bnew">Nueva partida (desde el prólogo)</button><button id="bfs" class="sec">⛶ Pantalla completa</button></div></div>
     <div class="r">Para mayores de 16 · Violencia y temas fuertes · Toca la pantalla para avanzar el texto</div>
   </div>
   <div id="veil"></div><div id="flash"></div>
