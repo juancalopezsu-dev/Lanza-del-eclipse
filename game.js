@@ -7036,7 +7036,7 @@ Object.assign(CH,{
 const A8P=new Set(/*A8P*/["valentine", "orsin"]);
 if(!A8P.has('valentine'))CH.valentine.img='odile';
 if(!A8P.has('orsin'))CH.orsin.img='rey';
-ASSETS.push(.../*A8ASSETS*/["propuesta", "valentine_full", "orsin_full"]);
+ASSETS.push(.../*A8ASSETS*/["propuesta", "pelea_chicas", "recuerdo_promesa", "final_todas", "botica", "kiss_valentine", "valentine_full", "orsin_full"]);
 function a8bg(name,fb){return ASSETS.includes(name)?name:fb}
 
 Object.assign(LOOK,{
@@ -7095,7 +7095,7 @@ function a8defaults(){
 
 // ---------- la fuga del palacio con Stephanie (sigilo): la armería al revés, de noche
 const SNEAK8=(()=>{const H=SNEAK4.map.length;return{id:'palacio8',hud:'Jardines del Palacio',
-  map:SNEAK4.map.slice().reverse().map(r=>r.replace('E','x').replace('P','E').replace('x','P')),
+  map:SNEAK4.map.slice().reverse(),
   guards:SNEAK4.guards.map(g=>({path:g.path.map(([x,y])=>[x,H-1-y]),v:g.v})),goalHud:'Llega al establo del palacio',firstTxt:'Primero el establo, al centro.'}})();
 
 // ---------- los tejados de la ciudad (plataformas): perseguir al ratero del anillo
@@ -7217,7 +7217,7 @@ async function a8c2(){
   await say('valentine','Tenías que haber leído tu correspondencia, prometido.');
   await N('La puerta se abre de golpe. Las seis entran al mismo tiempo, cayéndose unas encima de otras.');
   music('combate');
-  const mem=escenaFondo(a8bg('pelea_chicas','patio'),{parts:'petal',nParts:60,look:[[640,360,1.05],[420,330,1.4],[860,330,1.4],[640,300,1.35],[640,360,1.12]],shake:[1,3],flash:[3],tint:()=> 'rgba(255,200,220,.04)'});
+  const mem=escenaFondo(a8bg('pelea_chicas','patio'),{parts:'petal',nParts:60,look:[[1010,320,1.5],[1150,330,1.45],[650,320,1.4],[640,360,1.05]],shake:[0,3],flash:[3],tint:()=> 'rgba(255,200,220,.04)'});
   await black(['«¡Una promesa de hace dieciocho años no vale nada!», grita Stephanie, roja como un tomate. «¡Yo lo conozco desde hace dos!»','«En Solmira, el reino no pone límite a las esposas», dice Natalie, cruzada de brazos. «Así que, técnicamente, nadie se queda con él. Se quedan todas o ninguna.»','Valentine sonríe de oreja a oreja. «Perfecto. Entonces yo primero.»','Melanie desenvaina. Vanessa enseña los colmillos. Mary congela el tintero de la directora sin querer. Alice reza, pero muy rápido y muy enojada.']);
   await mem.stop();
   await bg('despacho','');
@@ -7271,7 +7271,7 @@ async function a8c4(){
   await N('Mamá pone la mano sobre el sello de plata. Esta vez, con Cam al lado, el sello se derrite solo, como nieve en la mano. La caja se abre.');
   await N('Adentro hay un pergamino largo, escrito con la letra de Aldric. Y un dibujo de carbón: un paso de montaña nevado, una ciudad de torres blancas, un hombre con lanza en la puerta.');
   music('limbo');
-  const mem=escenaFondo(a8bg('recuerdo_promesa','recuerdo'),{parts:'gold',nParts:70,look:[[640,360,1.06],[420,320,1.4],[860,320,1.45],[640,300,1.5],[640,360,1.12]],flash:[2],glow:[{p:[640,260],r:220,col:'210,235,255',a:.35,from:1}],tint:ph=>ph<1?'rgba(30,50,90,.18)':'rgba(200,230,255,.05)'});
+  const mem=escenaFondo(a8bg('recuerdo_promesa','recuerdo'),{parts:'gold',nParts:70,look:[[1040,420,1.5],[540,250,1.45],[920,260,1.35],[640,360,1.06]],flash:[1],glow:[{p:[540,240],r:220,col:'210,235,255',a:.35,from:1}],tint:ph=>ph<1?'rgba(30,50,90,.18)':'rgba(200,230,255,.05)'});
   await black(['Dieciocho años atrás. La Guerra del Paso Helado. La capital de '+REINO_V+' rodeada por un ejército que no era de este mundo: sombras de hielo con los ojos negros.','Un caballero de Solmira, solo, con una lanza que crujía de rayos, sostuvo la puerta de la ciudad toda una noche.','Al amanecer, el rey Carman le ofreció oro, tierras, un título. Aldric Drake no quiso nada. Dijo que tenía que volver a casa: su mujer estaba por dar a luz.','Entonces el rey firmó una Promesa de Plata. «Tu hijo y mi primera hija. Para que nuestras casas no se olviden.» Aldric se rió. Firmó. Y escribió algo más, en la última página.']);
   await mem.stop();
   await bg(a8bg('casa_familia','casa_nueva'),'noche');music('hogar');
@@ -7482,7 +7482,7 @@ async function a8c13(){
   await say('mama','Cam. La última página. Esta mañana empezó a brillar sola.');
   await N('Cam toma la página doblada. El sello de plata se derrite en sus dedos. Adentro, la letra de su padre, apurada, como escrita a último momento, la noche de la firma.');
   music('limbo');
-  const mem=escenaFondo(a8bg('recuerdo_promesa','recuerdo'),{parts:'gold',nParts:90,look:[[640,300,1.5],[640,360,1.2],[640,360,1.05]],rays:{p:[640,200],from:1},glow:[{p:[640,260],r:260,col:'255,236,180',a:.45,from:1}],flash:[2],tint:()=> 'rgba(255,230,180,.05)'});
+  const mem=escenaFondo(a8bg('recuerdo_promesa','recuerdo'),{parts:'gold',nParts:90,look:[[540,250,1.5],[640,330,1.2],[900,280,1.3],[640,360,1.05]],rays:{p:[540,200],from:1},glow:[{p:[540,240],r:260,col:'255,236,180',a:.45,from:1}],flash:[2],tint:()=> 'rgba(255,230,180,.05)'});
   await black(['«Cláusula de Aldric Drake, aceptada por el rey Carman de '+REINO_V+' y por el rey de Solmira, ante testigos.»','«Mi hijo elige. A quien quiera, a cuantas quiera. Que nadie elija por él.»','«Y si alguna vez una hija de '+REINO_V+' pide amparo a la casa Drake, lo tendrá. Se case o no se case con él. Que ningún regente, ningún rey y ningún papel la obligue a nada.»','«Firmado: Aldric Drake. Que se rió mucho firmando esto.»'],'big');
   await mem.stop();
   await bg('patio','gold');music('hogar');
