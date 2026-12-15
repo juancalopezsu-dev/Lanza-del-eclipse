@@ -2875,7 +2875,7 @@ const KISS={
 };
 async function kissScene(key,route,replay){
   const K=KISS[key],L=K.lines[route];if(!L)return;
-  const el=$('#kiss');el.querySelector('.ki').style.backgroundImage=`url(assets/kiss_${key}.jpg)`;
+  const el=$('#kiss');el.querySelector('.ki').style.backgroundImage=`url(assets/${K.img?K.img(route):'kiss_'+key}.jpg)`;
   const ks=el.querySelector('.ks');ks.replaceChildren();
   for(let i=0;i<16;i++){const p=document.createElement('i');p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(5+Math.random()*6)+'s';p.style.animationDelay=(-Math.random()*8)+'s';p.style.transform=`scale(${.5+Math.random()})`;ks.append(p)}
   hideText();music('romance');sfx('ok');
@@ -7020,6 +7020,554 @@ async function a7c17(){
 
 const ACT7=[a7c0,a7c1,a7c2,a7c3,a7c4,a7c5,a7c6,a7c7,a7c8,a7c9,a7c10,a7c11,a7c12,a7c13,a7c14,a7c15,a7c16,a7c17];
 
+// =====================================================================
+// ================= ACTO 8 · La prometida de plata ====================
+// =====================================================================
+const A8TITULO='La prometida de plata'; // título provisional (Camilo puede cambiarlo)
+const REINO_V='Astravel'; // provisional: el reino lejano de Valentine
+function a8(){return !!(S.f&&S.f.a8)}
+Object.assign(CH,{
+  valentine:{n:'Valentine Carman',c:'#a8f0d0',img:'valentine'},
+  orsin:{n:'Lord Orsin Carman',c:'#cfe0f0',img:'orsin'},
+  nino:{n:'Niño del orfanato',c:'#ffe0a0'},
+  boticario:{n:'Señor Baltimore',c:'#ff9aa4'}
+});
+// retratos del Acto 8: los del uniforme original (Acto 7) y Valentine con su ilustración propia
+const A8P=new Set(/*A8P*/["valentine", "orsin"]);
+if(!A8P.has('valentine'))CH.valentine.img='odile';
+if(!A8P.has('orsin'))CH.orsin.img='rey';
+ASSETS.push(.../*A8ASSETS*/["propuesta", "valentine_full", "orsin_full"]);
+function a8bg(name,fb){return ASSETS.includes(name)?name:fb}
+
+Object.assign(LOOK,{
+  valentine:{skin:'#f8e4d8',hair:'#e8eef6',hair2:'#ffffff',style:'pony',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',chest:'#eef0f6',badge:'#5fe0a8',dress:'#1c2550',dress2:'#141b3d',trim:'#5fe0a8',boot:'#121018',wpn:'orb',orb:'#c8fff0',eye:'#2fbf7a'},
+  orsin:{skin:'#e8d0c0',hair:'#c8d4e0',style:'short',top:'#2a3a5a',top2:'#1a2440',chest:'#d8e4f0',sleeve:'#2a3a5a',legs:'#1a2440',belt:'#c8d4e0',cape:'#0e1830',boot:'#0e1018',wpn:'lance',eye:'#5a8ab0'},
+  caballero:{skin:'#e0c8b8',hair:'#8aa4c0',style:'short',top:'#9ab4d0',top2:'#6a84a0',chest:'#dfeaf6',sleeve:'#9ab4d0',legs:'#4a6480',belt:'#dfeaf6',cape:'#2a4060',boot:'#1a2438',wpn:'sword',eye:'#3a5a80'}
+});
+Object.assign(FOES,{
+  valentine8:{n:'Valentine Carman',hp:420,atk:40,def:16,exp:300,spr:'valentine',sc:2.6,human:1,fem:1,tier:'duel',bigN:'Ventisca de Plata',moves:[
+    {n:'Abanico cortante',pow:1.1,acc:95,w:5},{n:'Danza de plata',pow:.5,acc:92,hits:3,w:2},{n:'Viento del norte',fx:{st:'accDown',ch:70},w:2},{n:'Guiño',fx:{st:'atkDown',ch:60},w:1},{n:'Beso de escarcha',pow:1.7,acc:78,fx:{st:'stun',ch:25},w:2}]},
+  melanie8:{n:'Melanie Ashcroft',hp:420,atk:40,def:18,exp:260,spr:'melanie',sc:2.6,human:1,fem:1,tier:'duel',bigN:'Halcón Ashcroft',moves:[
+    {n:'Tajo alto',pow:1.1,acc:94,w:5},{n:'Finta',fx:{st:'defDown',ch:70},w:2},{n:'Tres cortes',pow:.55,acc:92,hits:3,w:2},{n:'Estocada de cita',pow:1.7,acc:78,w:2}]},
+  ladron8:{n:'Ratero de los tejados',hp:120,atk:30,def:10,exp:50,spr:'maton',sc:2.6,human:1,tier:'common',moves:[
+    {n:'Navaja',pow:1.1,acc:92,w:5},{n:'Teja voladora',pow:1.3,acc:84,w:2},{n:'Arena en los ojos',fx:{st:'accDown',ch:70},w:2}]},
+  caballero8:{n:'Caballero de Escarcha',hp:220,atk:40,def:18,exp:120,spr:'caballero',sc:2.6,human:1,tier:'elite',moves:[
+    {n:'Espada helada',pow:1.1,acc:93,w:5},{n:'Escudo de hielo',buff:'atk',w:1},{n:'Golpe de escudo',pow:1,acc:90,fx:{st:'stun',ch:25},w:2},{n:'Escarcha',fx:{st:'defDown',ch:60},w:2}]},
+  orsin8:{n:'Lord Orsin Carman',hp:1600,atk:44,def:19,exp:1000,spr:'orsin',sc:2.8,human:1,tier:'boss',bigN:'Invierno del Regente',moves:[
+    {n:'Lanza de escarcha',pow:1.15,acc:93,w:5},{n:'Ventisca',pow:.5,acc:90,hits:3,fx:{st:'bleed',ch:20},w:2},{n:'Orden del regente',fx:{st:'atkDown',ch:70},w:2},{n:'Corona de hielo',pow:.9,acc:90,drainPm:8,w:2},{n:'Sentencia blanca',pow:1.8,acc:76,w:2}]}
+});
+Object.assign(TIER,{valentine8:'duel',melanie8:'duel',ladron8:'common',caballero8:'elite',orsin8:'boss'});
+ALLY.valentine={atk:'Abanicos de plata',heal:'Brisa del norte',guard:'Muro de nieve',col:'#a8f0d0'};
+
+// ---------- besos: Valentine, y la elección final (usa la ilustración de cada una)
+KISS.valentine={t:'Valentine · La propuesta',bg:'salon',cls:'gold',flag:'rtValentine',lines:{beso:[
+  ['*','Valentine no espera respuesta. Le toma la cara con las dos manos y lo besa. En los labios. Delante de doscientos alumnos, la directora y un examinador que deja caer la pluma.'],
+  ['*','Huele a nieve y a menta. Dura tres segundos. Dura un año.'],
+  ['valentine','Listo. Eso era un «sí». En mi reino, cuando el novio no contesta, cuenta como «sí».'],
+  ['cam','...¿Qué?']]}};
+KISS_ORDER.push('valentine');
+const FIN8={
+  mary:[['*','Mary no dice nada. Le toma la mano y la aprieta tan fuerte que la escarcha le sube por los dedos a los dos. Después lo besa, despacio, como quien guarda algo para siempre.'],['mary','Solo yo. Lo voy a anotar. Con dibujitos.']],
+  vanessa:[['*','Vanessa se ríe, una risa corta y rarísima en ella. Después lo agarra del cuello de la chaqueta y lo besa como si se lo estuviera cobrando.'],['vanessa','Te elegí yo primero, Drake. Hace dos años. Llegaste tarde a tu propia decisión.']],
+  alice:[['*','A Alice se le llenan los ojos de lágrimas antes de que él termine la frase. Lo besa entre lágrimas, riéndose, con todas las velas del jardín encendiéndose solas.'],['alice','Esto sí lo puedo prometer delante de la Luz. Y delante de todas.']],
+  melanie:[['*','Melanie se pone roja hasta las orejas. Clava la espada en el pasto, como en un duelo. Después lo besa, rápido, torpe, de frente.'],['melanie','Un Ashcroft no pierde. ...Y hoy gané.']],
+  stephanie:[['*','Stephanie grita. Un grito de verdad, de princesa. Se le tira encima, lo tumba en el pasto y lo besa muchas veces seguidas.'],['stephanie','¡Esto va al cuaderno! ¡En la tapa! ¡Con corona!']],
+  natalie:[['*','Natalie cierra el libro de leyes. Lo mira un rato largo. Después lo besa, sin prisa, como quien firma un decreto.'],['natalie','Una sola. Qué poco liberal de tu parte, Drake. Me encanta.']],
+  valentine:[['*','Valentine abre mucho los ojos. Por primera vez desde que llegó, no sabe qué decir. Así que hace lo único que sabe hacer: lo besa. Otra vez. Más despacio.'],['valentine','Esta vez contestaste tú. Cuenta doble.']],
+  todas:[['*','Cam abre los brazos. Siete chicas se le tiran encima al mismo tiempo. Caen todos al pasto en un montón de vestidos, risas, un estoque y un libro de leyes.'],['stephanie','¡Primero yo! ¡Soy la princesa!'],['natalie','Hermana. Somos dos princesas.'],['valentine','Yo pedí primero.'],['vanessa','Yo mordí primero.'],['*','Cam no gana ninguna discusión. Las pierde todas a la vez. Es la mejor noche de su vida.']]
+};
+KISS.a8fin={t:'Segundo año · La elección',bg:'jardines_baile',cls:'night',flag:'a8eleccion',img:r=>r==='todas'?(ASSETS.includes('final_todas')?'final_todas':'kiss_stephanie'):r==='valentine'?(ASSETS.includes('kiss_valentine')?'kiss_valentine':'kiss_stephanie'):'kiss_'+r,lines:FIN8};
+KISS_ORDER.push('a8fin');
+if(!ASSETS.includes('kiss_valentine'))delete KISS.valentine;
+
+function a8defaults(){
+  S.f.act=8;S.eclipse=true;S.f.uni=true;S.f.stUni=1;S.f.verano=0;S.f.nat=1;S.f.felixIn=true;S.f.a7=1;S.f.a8=1;
+  if(S.f.lanza!=='apolo'||!S.f.apoloForm||!S.f.eclTotalVisto){if(S.lv<=1){S.lv=35;S.exp=0}S.f.lanza='apolo';S.f.apoloForm=1;S.f.mAwake=1;S.f.vAwake=1;S.f.aAwake=S.f.aAwake||1;S.f.melAwake=S.f.melAwake||1;
+    S.f.rtVanessa=S.f.rtVanessa||'amiga';S.f.rtMary=S.f.rtMary||'amiga';S.f.rtSteph=S.f.rtSteph||'libre';S.f.rtAlice=S.f.rtAlice||'amiga';S.f.rtMelanie=S.f.rtMelanie||'amiga';
+    for(const k of['mary','alice','vanessa','melanie','stephanie'])S.aff[k]=Math.max(S.aff[k]||0,26);S.aff.natalie=Math.max(S.aff.natalie||0,24);S.aff.felix=Math.max(S.aff.felix||0,20)}
+  S.f.yvelCurada=1;S.f.casaNueva=1;S.f.eclTotalVisto=1;S.aff.valentine=S.aff.valentine||0;
+  for(const k in S.f)if(/^(playa|eclTotal|solarOn|a8\w+|tj_.*|tjN|tjV)$/.test(k)&&k!=='a8')delete S.f[k];
+  S.pot=Math.max(S.pot,3);heal();save();
+}
+// La forma Eclipse Total ya es de Cam desde el Acto 7: en el Acto 8 se puede usar desde el principio
+{const _cm=camMoves;camMoves=function(){if(a8()&&S.f.eclTotalVisto)return['estocada4','ojoEclipse','rayoCorona','carroNoche'];return _cm()}}
+{const _st=stats;stats=function(L){const s=_st(L);if(S&&a8()&&S.f.eclTotalVisto&&!S.f.eclTotal){s.hp+=14;s.mp+=6;s.atk+=3;s.mag+=3;s.def+=1}return s}}
+
+// ---------- la fuga del palacio con Stephanie (sigilo): la armería al revés, de noche
+const SNEAK8=(()=>{const H=SNEAK4.map.length;return{id:'palacio8',hud:'Jardines del Palacio',
+  map:SNEAK4.map.slice().reverse().map(r=>r.replace('E','x').replace('P','E').replace('x','P')),
+  guards:SNEAK4.guards.map(g=>({path:g.path.map(([x,y])=>[x,H-1-y]),v:g.v})),goalHud:'Llega al establo del palacio',firstTxt:'Primero el establo, al centro.'}})();
+
+// ---------- los tejados de la ciudad (plataformas): perseguir al ratero del anillo
+const TJ_MAP={map:[
+'#......................................................................................................#',
+'#......................................................................................................#',
+'#......................................................................................................#',
+'#......................................................................................................#',
+'#..............................................................................................E.......#',
+'#...........................................V...................s.....................3...A....E.......#',
+'#..........................................===......2..............................#################...#',
+'#..........................w.....===............##########........................######################',
+'#.....................#########.................##########......................########################',
+'#..P....1...w.........#########.................##########..^^^.......M.......w.########################',
+'################....###################....#######################.........#############################',
+'################....###################....#######################.........#############################']};
+const PLAT_TEJADO={id:'ptejado',pre:'tj_',theme:'tower',bg:'tejados',cls:'night',hud:'Pistas',vflag:'tjV',set:n=>{S.f.tjN=n},foes:{w:'ladron8',s:'ladron8',A:'ladron8'},mr:40,map:TJ_MAP.map};
+
+// ---------- hornear con Alice: recordar el orden de la receta
+async function receta(){
+  const ING=['Harina','Miel','Leche','Huevo','Canela','Mantequilla'];let ok=0;
+  for(const n of [3,4,5]){
+    const seq=[];while(seq.length<n){const k=ING[Math.floor(Math.random()*ING.length)];if(seq[seq.length-1]!==k)seq.push(k)}
+    await say('alice',`Receta de ${n} pasos. Escucha bien: ${seq.join(', ')}.`);
+    await N('Los niños gritan los ingredientes en desorden. Cam tiene que acordarse solo.');
+    let good=true;
+    for(let i=0;i<n;i++){const opts=[...new Set([seq[i],...ING.filter(x=>x!==seq[i]).sort(()=>Math.random()-.5).slice(0,2)])].sort(()=>Math.random()-.5);
+      const j=await choose(opts.map(x=>`Paso ${i+1}: ${x}`));
+      if(opts[j]!==seq[i]){good=false;sfx('bad');break}sfx('tap')}
+    if(good){ok++;sfx('ok');await N(['La masa sale perfecta. Un niño la aplaude.','El horno huele a canela. Tres niños se pelean por la primera tanda.','Alice le pone un poco de harina en la nariz. «Maestro panadero.»'][ok-1])}
+    else await N(['La masa queda como una piedra. Un niño la usa de pelota.','Algo explota en el horno. Sin daños. Muchas risas.','Sale un pan con forma de nada. Alice dice que tiene forma de sol. Miente con mucho cariño.'][n-3])}
+  return ok}
+
+// ---------- debate con Natalie: la réplica correcta
+async function debate(){
+  const R=[
+    {t:'«Los alumnos pobres no deberían votar en el Consejo: no pagan matrícula completa.»',o:['«Pagan con trabajo. Mi hermana cosía los uniformes que ustedes usan.»','«Tiene razón, mejor que no voten.»','«Yo tampoco pago. ¿Me echan?»'],good:'Natalie anota algo con una sonrisa torcida. Tres alumnos de las Goteras aplauden desde el fondo.'},
+    {t:'«Un semihumano en el Consejo es un peligro. Muerden.»',o:['«Vanessa me salvó la vida cuatro veces. Ninguna mordiendo.»','«Algunos muerden, es verdad.»','«Yo muerdo más fuerte.»'],good:'Desde la puerta, Vanessa levanta una ceja y finge que no oyó. Oyó.'},
+    {t:'«Las princesas no deberían meterse en política estudiantil.»',o:['«Una princesa que escucha a los alumnos es mejor que un rey que no escucha a nadie.»','«Tienen razón, que se vayan al palacio.»','«Natalie da miedo, eso sí.»'],good:'Natalie no dice nada. Pero le pisa el pie a Cam por debajo de la mesa, despacito. Es un gracias.'},
+    {t:'«¿Y qué sabe un alumno de segundo año de cambiar un reino?»',o:['«Que se empieza por un reglamento. El artículo doce ya salvó a uno.»','«Nada. Por eso pregunto.»','«Sé pelear. ¿Sirve?»'],good:'El presidente del Consejo se queda sin respuesta. Natalie cierra el libro de leyes con un golpe seco. Ganaron.'}];
+  let ok=0;
+  for(const r of R){await N('Un consejero de cuarto año se pone de pie: '+r.t);
+    const ord=[0,1,2].sort(()=>Math.random()-.5);
+    const i=await choose(ord.map(j=>r.o[j]));
+    if(ord[i]===0){ok++;sfx('ok');await N(r.good)}else{sfx('bad');await N('Risas en la sala. Natalie se tapa la cara con el libro. Por dentro, se está riendo también.')}}
+  return ok}
+
+// =====================================================================
+// ============================ ACTO 8 · historia =======================
+// =====================================================================
+const A8CHICAS=['mary','vanessa','alice','melanie','stephanie','natalie','valentine'];
+function a8team(n=3){const t=['valentine'];const r=A8CHICAS.filter(k=>k!=='valentine').sort((a,b)=>(S.aff[b]||0)-(S.aff[a]||0));for(const k of r)if(t.length<n)t.push(k);return t}
+function a8hechas(){return (S.f.a8hechas||'').split(',').filter(Boolean)}
+
+// ---------- 0. Primavera en casa
+async function a8c0(){
+  a8defaults();music('hogar');
+  await black(['ACTO 8',A8TITULO],'big',1);
+  await black(['Primavera.','El invierno se llevó los exámenes, el tribunal y el nombre de Isa Vael grabado en la piedra del memorial.','Ahora florecen los cerezos de Solmira. Empieza el segundo año.'],'',1);
+  await bg(a8bg('casa_familia','casa_nueva'),'gold');
+  await N('La Casa de los Faroles, temprano. Yvel corre por la escalera con un pan en la boca. Ya no tose. Hace tres meses que no tose. Mamá todavía se queda mirándola cuando corre, como si fuera un milagro que se repite cada mañana.');
+  await say('yvel','¡Hermano! ¡Segundo año! ¿Te van a dar un cuarto más grande? ¿Te van a dar una espada? ¿Te van a dar novia?');
+  await say('cam','Me van a dar más tareas, Yvel.');
+  await say('yvel','Qué aburrido. Yo quería novia.');
+  await say('mama','Cam, antes de que te vayas. Estaba limpiando el desván y encontré esto entre las cosas de tu padre.');
+  await N('Una caja de madera oscura, del tamaño de un libro grande. En la tapa, un sello de cera PLATEADA, no roja como los sellos de Solmira. Tiene grabado un copo de nieve.');
+  await say('mama','No es de aquí. Aldric nunca me habló de ella. Y el sello no se rompe. Lo intenté con un cuchillo.');
+  await say('yvel','Yo lo intenté con los dientes.');
+  const i=await choose(['«Ábrela tú, mamá. Era tuyo también.»','Tocar el sello con la mano encendida','«Esta noche la miramos juntos.»']);
+  if(i===1){sfx('zap');await N('Cam deja salir un poco de luz por los dedos. El sello se entibia, brilla... y no se abre. Solo se oye, muy bajito, algo parecido a una campanita de hielo.');S.f.a8sello=1}
+  if(i===0)await say('mama','Era nuestro. Pero tengo la sensación de que esto lo guardó para ti.');
+  if(i===2)await say('mama','Esta noche. Y llegas temprano, que la primera semana siempre te dan los peores horarios.');
+  hideText();save();
+}
+
+// ---------- 1. La ceremonia de segundo año
+async function a8c1(){
+  await bg('salon','gold');music('academia');
+  await N('El Gran Salón de la Academia de Solmira, lleno. Doscientos alumnos de uniforme azul marino. Los de primero tiemblan. Los de segundo se sientan como si fueran dueños del lugar.');
+  await say('stephanie','Drake. Te guardé el asiento. No es porque me importe. Es que el pasillo da corriente.');
+  await say('natalie','Hermana. Llegaste dos horas antes para guardarle el asiento.');
+  await say('melanie','Silencio, que habla la directora.');
+  await N('En la fila de la Clase de Honor hay un asiento vacío. El de Odile Fenwick. Encima, una tarjeta: «Ausente por asuntos de familia».');
+  await say('mary','Odile no vino. Qué raro. Ella nunca falta.');
+  await say('vanessa','Se habrá cansado de perder contra Drake.');
+  await say('vale','Alumnos de segundo año. Bienvenidos de vuelta. Antes de empezar, la Academia recibe este año a una alumna de transferencia. Viene de muy lejos. Del Reino de '+REINO_V+', más allá del Paso Helado.');
+  await N('La puerta del fondo se abre. Entra una chica caminando como si el salón fuera suyo desde hace años.');
+  music('valentine');await splash('valentine','La prometida de plata');
+  await N('Pelo plateado, larguísimo, recogido en una coleta alta con un lazo verde esmeralda. Ojos verdes, intensos. Un broche con forma de copo de nieve. En una mano, dos abanicos de acero plateado cerrados.');
+  await say('vale','Valentine Carman. Bienvenida. Puede tomar asiento en...');
+  await say('valentine','Gracias, directora. Antes de sentarme, tengo un asunto.');
+  await N('Valentine no busca asiento. Recorre el salón con la mirada, fila por fila, hasta que encuentra lo que busca. Sonríe. Baja los tres escalones y camina directo hacia Cam.');
+  music('romance');
+  const mem=escenaFondo(a8bg('propuesta','salon'),{parts:'petal',nParts:70,look:[[640,360,1.05],[820,430,1.3],[900,280,1.65],[420,200,1.5],[640,360,1.1]],glow:[{p:[560,260],r:160,col:'200,255,230',a:.3,from:1}],flash:[2],tint:()=> 'rgba(255,230,240,.04)'});
+  await black(['Se detiene delante de él. Lo mira de arriba abajo, como quien revisa una espada antes de comprarla.','Se arrodilla. Una rodilla en el piso del Gran Salón. Saca del bolsillo un anillo de plata con una piedra verde.','«Cam Drake. Hijo de Aldric Drake. Soy Valentine Carman, de '+REINO_V+'.»','«¿Te casas conmigo?»']);
+  await mem.stop();
+  await bg('salon','gold');
+  await N('Silencio. Doscientos alumnos. Ni uno respira. A Stephanie se le cae el pañuelo. A Natalie se le cae la mandíbula. Melanie tiene la mano en la espada sin darse cuenta.');
+  await say('cam','...Eh.');
+  await say('cam','...Yo...');
+  await N('Cam abre la boca. No sale nada. Lo intenta otra vez. Tampoco.');
+  S.f.rtValentine='beso';aff('valentine',10);save();
+  if(KISS.valentine)await kissScene('valentine','beso');
+  else{await N('Valentine no espera respuesta. Le toma la cara con las dos manos y lo besa. Delante de todo el salón.');await say('valentine','Listo. Eso era un «sí». En mi reino, cuando el novio no contesta, cuenta como «sí».')}
+  await bg('salon','gold');music('tension');
+  await N('El Gran Salón explota. Gritos, aplausos, alguien se desmaya en la tercera fila. Un examinador recoge la pluma del piso con las manos temblando.');
+  await say('vale','¡SILENCIO!');
+  await say('vale','Señorita Carman. A mi despacho. Señor Drake. También. Y ustedes seis, quietas. Sí, ustedes. No me miren así.');
+  hideText();save();
+}
+
+// ---------- 2. Pelea de chicas
+async function a8c2(){
+  await bg('despacho','');music('tension');
+  await N('El despacho de la directora Vale. Cam y Valentine adentro. Afuera, pegadas a la puerta, seis chicas que juran que no están escuchando.');
+  await say('vale','Explíquese, señorita Carman. Y rápido.');
+  await say('valentine','Fácil. El día que nació Cam Drake, su padre y mi padre firmaron una Promesa de Plata. Su hijo y la primera hija de '+REINO_V+' se casarán. Esa hija soy yo. Vine a cobrar.');
+  await say('cam','¿Mi padre hizo QUÉ?');
+  await say('valentine','Tenías que haber leído tu correspondencia, prometido.');
+  await N('La puerta se abre de golpe. Las seis entran al mismo tiempo, cayéndose unas encima de otras.');
+  music('combate');
+  const mem=escenaFondo(a8bg('pelea_chicas','patio'),{parts:'petal',nParts:60,look:[[640,360,1.05],[420,330,1.4],[860,330,1.4],[640,300,1.35],[640,360,1.12]],shake:[1,3],flash:[3],tint:()=> 'rgba(255,200,220,.04)'});
+  await black(['«¡Una promesa de hace dieciocho años no vale nada!», grita Stephanie, roja como un tomate. «¡Yo lo conozco desde hace dos!»','«En Solmira, el reino no pone límite a las esposas», dice Natalie, cruzada de brazos. «Así que, técnicamente, nadie se queda con él. Se quedan todas o ninguna.»','Valentine sonríe de oreja a oreja. «Perfecto. Entonces yo primero.»','Melanie desenvaina. Vanessa enseña los colmillos. Mary congela el tintero de la directora sin querer. Alice reza, pero muy rápido y muy enojada.']);
+  await mem.stop();
+  await bg('despacho','');
+  await say('vale','¡BASTA! Siete alumnas peleándose por un muchacho en mi despacho. En veinte años de directora no había visto esto. Bueno. Una vez. Pero fue culpa de otro Drake.');
+  await say('cam','¿De mi padre?');
+  await say('vale','No pregunte. Las siete van a ordenar la biblioteca juntas hasta la noche. Y usted, señor Drake, decida algo antes de que me incendien la Academia.');
+  const i=await choose(['«No voy a decidir nada por un papel que no firmé yo.»','«Dame tiempo. Primero quiero conocer a Valentine.»','«...¿Puedo ir yo a la biblioteca también? Ahí es más seguro.»']);
+  if(i===0){S.f.a8papel=1;await say('valentine','Me gusta. Testarudo. Igual que tu padre, según el mío.')}
+  if(i===1){aff('valentine',4);await say('valentine','Conóceme todo lo que quieras, prometido. No me voy a ninguna parte.')}
+  if(i===2){await say('vale','Usted se va a su casa. Ahora.')}
+  await bg('biblioteca','');music('aula');
+  await N('Más tarde. En la biblioteca, siete chicas ordenan libros en un silencio tan tenso que se podría cortar con una espada.');
+  await say('stephanie','(pasándole a Valentine un libro de tres kilos) Ten. De Historia. Pesa como tu promesa.');
+  await say('valentine','(atrapándolo con una mano) Gracias, princesa. Pesa menos que tu corona.');
+  await say('mary','Yo... creo que deberíamos hacer las paces. Las siete.');
+  await say('vanessa','Mary. Ella lo besó delante de todo el colegio.');
+  await say('mary','Ah. Cierto. ...Retiro lo de las paces.');
+  hideText();save();
+}
+
+// ---------- 3. El duelo del prometido · la Semana de las Citas
+async function a8c3(){
+  await bg('arena','gold');music('valentine');
+  await N('Al día siguiente, en la arena de práctica. Media Academia en las gradas. Valentine abre sus dos abanicos de acero, que suenan como campanas.');
+  await say('valentine','En '+REINO_V+', una prometida prueba la lanza de su prometido antes de la boda. Si gano, me llevas a cenar. Si ganas, te llevo yo.');
+  await say('cam','Eso no tiene sentido. En los dos casos hay cena.');
+  await say('valentine','Exacto. Por eso es un buen trato.');
+  heal();save();
+  await fightUntilWin({foe:'valentine8',music:'duelo',yieldAt:.3,hpMul:1.4,atkMul:1.2,intro:'¡Valentine Carman abre los abanicos de plata!',rule:'Duelo de prometidos: la que se rinde primero, pierde.',endText:'Valentine cierra los abanicos de golpe y se ríe.'},'Valentine se agacha a su lado y le da un golpecito con el abanico en la nariz. «Arriba, prometido. Tengo hambre.»');
+  gainExp(160,'Duelo de prometidos');
+  await say('valentine','Ganaste. Bien. Odio a los hombres que pierden a propósito para quedar bien.');
+  await N('Desde las gradas, Stephanie se levanta. Se sube a la baranda. Tiene un cuaderno en la mano y fuego en los ojos.');
+  music('princesa');
+  await say('stephanie','¡ATENCIÓN! Como princesa de Solmira, declaro inaugurada la Semana de las Citas.');
+  await say('stephanie','Siete días. Siete citas. Una con cada una. Nadie hace trampa, nadie besa a nadie sin permiso ESTA VEZ, y al final, en el Baile de Primavera, Drake decide.');
+  await say('natalie','Decide qué, hermana.');
+  await say('stephanie','¡Lo que tenga que decidir! ¡Una, dos, siete! ¡Que lo decida él y que no nos lo decida un papel!');
+  await say('valentine','Acepto. Me gustan las competencias que ya gané.');
+  await say('melanie','Nadie ganó nada. Todavía.');
+  await say('cam','¿Y a mí nadie me pregunta?');
+  await say('stephanie','No. Tú elige el orden. Empiezas mañana.');
+  hideText();save();
+}
+
+// ---------- 4. La caja de Aldric
+async function a8c4(){
+  await bg(a8bg('casa_familia','casa_nueva'),'noche');music('triste');
+  await N('Esa noche, en la cocina de la Casa de los Faroles. La caja de madera sobre la mesa. Mamá, Yvel y Cam alrededor, con una vela.');
+  await say('cam','Mamá. Una chica dice que papá me comprometió con ella el día que nací.');
+  await say('mama','...Ay, Aldric.');
+  await N('Mamá pone la mano sobre el sello de plata. Esta vez, con Cam al lado, el sello se derrite solo, como nieve en la mano. La caja se abre.');
+  await N('Adentro hay un pergamino largo, escrito con la letra de Aldric. Y un dibujo de carbón: un paso de montaña nevado, una ciudad de torres blancas, un hombre con lanza en la puerta.');
+  music('limbo');
+  const mem=escenaFondo(a8bg('recuerdo_promesa','recuerdo'),{parts:'gold',nParts:70,look:[[640,360,1.06],[420,320,1.4],[860,320,1.45],[640,300,1.5],[640,360,1.12]],flash:[2],glow:[{p:[640,260],r:220,col:'210,235,255',a:.35,from:1}],tint:ph=>ph<1?'rgba(30,50,90,.18)':'rgba(200,230,255,.05)'});
+  await black(['Dieciocho años atrás. La Guerra del Paso Helado. La capital de '+REINO_V+' rodeada por un ejército que no era de este mundo: sombras de hielo con los ojos negros.','Un caballero de Solmira, solo, con una lanza que crujía de rayos, sostuvo la puerta de la ciudad toda una noche.','Al amanecer, el rey Carman le ofreció oro, tierras, un título. Aldric Drake no quiso nada. Dijo que tenía que volver a casa: su mujer estaba por dar a luz.','Entonces el rey firmó una Promesa de Plata. «Tu hijo y mi primera hija. Para que nuestras casas no se olviden.» Aldric se rió. Firmó. Y escribió algo más, en la última página.']);
+  await mem.stop();
+  await bg(a8bg('casa_familia','casa_nueva'),'noche');music('hogar');
+  await N('La última página del pergamino está doblada y sellada aparte, con otro sello de plata. Este no se derrite. Encima, con la letra de Aldric: «Se abre cuando mi hijo tenga que elegir de verdad.»');
+  await say('yvel','¿Y todavía no tiene que elegir de verdad? ¡Hay siete chicas!');
+  await say('mama','Tu padre salvó una ciudad entera y volvió a casa a tiempo para verte nacer. Lo único que me dijo esa noche fue «el rey de allá me regaló una tontería».');
+  await say('mama','Cam. Esa chica cruzó un reino para venir a buscarte. No sé por qué. Pero nadie cruza un reino por una tontería.');
+  const i=await choose(['«Voy a averiguar por qué vino.»','«Papá me dejó un problema de siete chicas.»','Guardar la última página en la chaqueta, junto al pecho']);
+  if(i===0){aff('valentine',4);S.f.a8porque=1}
+  if(i===1)await say('mama','Seis de esas siete te las conseguiste tú solo. No le eches la culpa a tu padre.');
+  if(i===2){S.f.a8pagina=1;await N('La página está tibia. Como si alguien la sostuviera del otro lado.')}
+  hideText();save();
+}
+
+// ---------- 5 a 11. La Semana de las Citas (el jugador elige el orden)
+const CITA_N=['Primer día','Segundo día','Tercer día','Cuarto día','Quinto día','Sexto día','Séptimo día'];
+async function citaSlot(n){
+  const hechas=a8hechas();const quedan=A8CHICAS.filter(k=>!hechas.includes(k));
+  await bg('patio','gold');music('feria');
+  await black([`La Semana de las Citas · ${CITA_N[n]}`],'big',1);
+  let k=quedan[0];
+  if(quedan.length>1){
+    if(n===0)await N('Stephanie le pasa a Cam su cuaderno: siete nombres, y al lado de cada uno, un corazón dibujado con distinta fuerza. El de Valentine está tachado y vuelto a dibujar.');
+    else await N(['Quedan seis.','Quedan cinco.','Quedan cuatro.','Quedan tres.','Quedan dos.'][n-1]+' En el pasillo, las que ya tuvieron su cita fingen que no les importa. Les importa muchísimo.');
+    await N('¿Con quién sale Cam hoy?');
+    const i=await choose(quedan.map(q=>CH[q].n));k=quedan[i]}
+  else await N('Queda una sola. La que lleva toda la semana esperando, que es la que menos sabe esperar.');
+  await CITAS[k]();
+  S.f.a8hechas=[...hechas,k].join(',');S.f['a8cita_'+k]=1;
+  gainExp(80,'Cita con '+CH[k].n.split(' ')[0]);
+  hideText();save();
+}
+const a8c5=()=>citaSlot(0),a8c6=()=>citaSlot(1),a8c7=()=>citaSlot(2),a8c8=()=>citaSlot(3),a8c9=()=>citaSlot(4),a8c10=()=>citaSlot(5),a8c11=()=>citaSlot(6);
+
+async function momento(k,opts,res){
+  const i=await choose(opts);const [a,line]=res[i];aff(k,a);if(line)await say(k,line);return i}
+
+const CITAS={
+  // Mary: patinar en el lago que ella congela
+  async mary(){
+    await bg('lago','gold');music('hielo');
+    await N('El lago de los jardines, en primavera. Patos, cerezos, agua tibia. Mary llega con dos pares de patines de hierro colgados del hombro y cara de haber planeado esto durante una semana. La planeó durante una semana.');
+    await say('mary','Siempre quise patinar en primavera. Nadie patina en primavera. Porque no hay hielo. ...Salvo que una lo haga.');
+    flash();sfx('seal');
+    await N('Mary pone la mano en el agua. Un círculo perfecto de hielo azul se abre desde sus dedos hasta el centro del lago. Los patos, sorprendidos, se quedan patinando también.');
+    await say('mary','Tú sígueme. Si te caes, te levanto. Si me caigo yo... hazte el que no viste.');
+    const r=await pulseGame({tip:'Toca al compás para no caerte del hielo',rounds:5,speed:1400,step:110,label:n=>['El primer deslizón','La vuelta del pato','Tomados de la mano','El giro de Mary','El final en el centro'][n]});
+    if(r.hits>=4){aff('mary',6);await N('Cam y Mary dan la vuelta al lago tomados de la mano. En el centro, Mary gira sola, despacio, y el hielo le dibuja copos alrededor de los pies.')}
+    else await N('Cam se cae once veces. Mary se ríe tanto que se cae ella también, y se quedan un rato sentados en el hielo, mojados, riéndose como tontos.');
+    await say('mary','Cam. Cuando éramos chicos, en la aldea, me dijiste que el hielo era triste. Desde entonces lo hago bonito. Para que no pienses eso.');
+    await momento('mary',['«Ya no lo pienso. Desde hace mucho.»','Patinar con ella una vuelta más, sin decir nada','«¿Me lo hiciste bonito... por mí?»'],[[8,'...Bien. Entonces valió la pena.'],[6,null],[6,'Por ti y por los patos. Pero sobre todo por ti.']]);
+  },
+  // Vanessa: la botica familiar, adivinar pociones
+  async vanessa(){
+    await bg(a8bg('botica','barrio'),'');music('ciudad');
+    await N('La Botica Baltimore. Huele a anís, a hierro y a algo que Cam no sabe nombrar. Vanessa lo espera detrás del mostrador con un delantal de cuero y una sonrisa peligrosa.');
+    await say('vanessa','Bienvenido a nuestra cita, Drake. Hoy trabajas. Mi padre tiene la espalda mal y yo tengo veinte pedidos. Romántico, ¿no?');
+    await say('boticario','Hola.');
+    await say('vanessa','Eso es «encantado de conocerte, cuida a mi hija». Mi padre ahorra palabras.');
+    await say('vanessa','Si adivinas tres de cuatro, te invito a cenar. Si no, lavas frascos hasta la noche.');
+    const ok=await quiz([
+      {q:'Frasco uno. Rojo oscuro, espeso, huele a hierro. ¿Para qué es?',o:['Para recuperar sangre después de una herida','Para dormir','Para el dolor de muelas'],a:0,good:'Bien. Y no, no es para mí. Bueno. A veces.',bad:'Si te tomas eso para dormir, te despiertas en tres días.'},
+      {q:'Frasco dos. Verde, con burbujas, huele a menta. Para el estómago o para los ojos.',o:['Para los ojos','Para el estómago','Para el pelo'],a:1,good:'Sí. Mi padre lo inventó. No se lo digas, que se pone colorado.',bad:'Échatelo en los ojos y vas a ver de colores una semana.'},
+      {q:'Frasco tres. Transparente, frío, no huele a nada. El más caro de la tienda.',o:['Agua bendita de la Iglesia','Lágrima de escarcha, para bajar la fiebre','Agua normal, para estafar'],a:1,good:'Exacto. Con eso bajamos la fiebre de tu hermana el invierno pasado. Mi padre no te cobró. Tampoco te lo iba a decir.',bad:'¿Agua normal? Drake. En esta tienda no se estafa a nadie.'},
+      {q:'Frasco cuatro. Rosado. Huele a cerezas. Esto no lo vendemos.',o:['Un filtro de amor','Un jarabe para la tos','Un perfume que hice yo'],a:2,good:'...Sí. Lo hice yo. Para esta cita. No lo huelas tanto.',bad:'¿Un filtro de amor? Por favor. Yo no necesito filtros, Drake.'}],'vanessa');
+    if(ok>=3){aff('vanessa',6);await N('Esa noche, Vanessa lo lleva a cenar a un puesto de la calle de las Goteras. Paga ella. No deja que él toque la cuenta. «Mi cita, mis reglas.»')}
+    else await N('Cam lava frascos hasta la noche. Vanessa se sienta en el mostrador a mirarlo, columpiando las piernas, y no se va ni un minuto.');
+    await say('boticario','Ella sonríe. Desde que vienes.');
+    await N('El señor Baltimore lo dice sin levantar la cabeza del mortero. Es la frase más larga que Cam le escuchó nunca.');
+    await momento('vanessa',['«Yo también, desde que ella viene.»','Pedirle a Vanessa el perfume de cerezas','«¿Puedo volver mañana a lavar más frascos?»'],[[8,'...Cállate. Me vas a hacer llorar delante de mi padre.'],[6,'No. Es mío. Pero te dejo olerlo otra vez. Cuando quieras.'],[6,'Eres el peor romántico del reino. Sí. Vuelve.']]);
+  },
+  // Alice: hornear con los niños del orfanato
+  async alice(){
+    await bg('capilla','gold');music('catedral');
+    await N('El orfanato de la capilla de Solmira. Treinta niños, una cocina chica y Alice con delantal blanco, harina hasta las cejas y una sonrisa de oreja a oreja.');
+    await say('alice','¡Cam! Hoy horneamos pan dulce para la fiesta de primavera. Es mi cita. Ya sé que una cita normal es un paseo. Pero yo quería que conocieras esto.');
+    await say('nino','¿Ese es el novio de la hermana Alice?');
+    await say('alice','¡No es mi novio! ¡Es mi... es un... amigo de la Luz!');
+    await say('nino','La hermana Alice se puso roja. Es el novio.');
+    const ok=await receta();
+    if(ok>=2)aff('alice',6);
+    await N('Al final de la tarde, los niños se duermen en el piso de la cocina, llenos de pan. Alice y Cam limpian en silencio.');
+    await say('alice','Yo crecí aquí, ¿sabes? Antes de que mi familia me encontrara. Nadie lo sabe. Ni Seraphine.');
+    await say('alice','A veces pienso que me buscan por santa. Tú eres el único que me trata como a alguien que hace pan feo.');
+    await momento('alice',['«Tu pan no es feo. Es tuyo.»','Sacarle la harina de la cara con el pulgar','«La próxima vez horneamos con Yvel.»'],[[6,'...Ese es el piropo más bonito que me dijeron nunca.'],[8,'...No te muevas. Quédate así un segundo. Así.'],[6,'¡Sí! ¡Y que traiga ese sol que parece un huevo frito!']]);
+  },
+  // Melanie: una cita que empieza en duelo
+  async melanie(){
+    await bg('arena','gold');music('melanie');
+    await N('La arena de práctica, a las seis de la mañana. Melanie lo espera con la espada desenvainada y una canasta de picnic a los pies.');
+    await say('melanie','Mi cita tiene dos partes. Primero un duelo. Después... la otra parte. No preguntes por la otra parte.');
+    await say('cam','¿Qué hay en la canasta?');
+    await say('melanie','Te dije que no preguntes.');
+    heal();save();
+    await fightUntilWin({foe:'melanie8',music:'duelo',yieldAt:.3,hpMul:1.4,atkMul:1.2,intro:'¡Melanie Ashcroft levanta la espada con las dos manos!',rule:'Primera parte de la cita: el que se rinde, pierde.',endText:'Melanie baja la espada, sonriendo.'},'Melanie le pone la punta del estoque en la nariz. «Otra vez. Esta cita no termina hasta que me ganes.»');
+    await N('La segunda parte de la cita: la canasta. Adentro hay sándwiches. Algunos tienen forma de sándwich. Otros parecen piedras quemadas.');
+    await say('melanie','Los hice yo. Mi madre me enseñó a cocinar el año pasado. Antes solo sabía pelear. ...Todavía solo sé pelear.');
+    await say('melanie','Mi padre dice que un Ashcroft no pierde nunca. Pero en esta competencia, la de las chicas, tengo miedo de perder. Y no sé contra quién desenvainar.');
+    await momento('melanie',['Comerse un sándwich quemado entero, sin hacer caras','«No tienes que desenvainar contra nadie. Ya me ganaste un duelo hoy.»','«Enséñame la receta. Los quemamos juntos.»'],[[8,'...Drake. Eso fue lo más valiente que hiciste nunca.'],[6,'Me dejaste ganar el segundo asalto. No creas que no me di cuenta.'],[6,'Mañana. A las seis. Trae agua, que se queman rápido.']]);
+  },
+  // Stephanie: escapar del palacio
+  async stephanie(){
+    await bg('azotea_palacio','noche');music('sigilo');
+    await N('El Palacio Real, de noche. Stephanie está castigada: su madre se enteró de la Semana de las Citas. Cam tiene que entrar por los jardines, llegar al establo y sacar a una princesa por la puerta de atrás.');
+    await say('stephanie','(asomada a la ventana, susurrando a gritos) ¡Drake! ¡Por el establo! ¡Los guardias cambian de turno cada doce vueltas! ¡Y no pises las rosas de mamá!');
+    toast('Llega al establo del palacio sin que te vean. ◀ ▲ ▼ ▶ para moverte',4000);
+    let caught=0;
+    try{caught=await sneak(SNEAK8,{
+      goal:async()=>{sfx('seal');await N('El establo. Stephanie ya está ahí, con capa de criada, peluca marrón y la corona en el bolsillo, por las dudas.')},
+      caughtLine:n=>n===1?'«¿Quién anda en los jardines?» Cam se esconde detrás de un rosal. Las espinas no ayudan.':'«¡Otra vez ese ruido!» Cam vuelve a la reja del principio.',
+      selfHelp:[[3,1,async()=>{await N('Cam deja de correr y mira las rondas. Doce vueltas. Siempre doce.');toast('Cam aprendió las rondas: los guardias ven menos',2400)}]]})}catch(e){noteErr(e)}
+    if(caught===0)aff('stephanie',4);
+    await bg('feria','noche');music('feria');
+    await N('La feria de primavera de la ciudad baja. Stephanie no había estado nunca en una feria de verdad. Prueba todo. Gana un pez de colores en un juego de aros. Pierde la peluca.');
+    await say('stephanie','¡Drake! ¡Venden comida en palitos! ¡Todo en palitos! ¡¿Por qué en el palacio no comemos en palitos?!');
+    await say('stephanie','...Gracias. Nadie me había sacado nunca del palacio sin pedirle permiso a mi madre. Eres un criminal. Mi criminal.');
+    await momento('stephanie',['«Tu criminal. Me gusta.»','Ganarle un segundo pez para que el primero no esté solo','«Tu madre me va a matar mañana.»'],[[8,'¡Ay! No lo repitas. ...No, repítelo.'],[8,'¡Se llaman Drake y Drake Segundo! ¡No se discute!'],[4,'Seguro. Pero mañana. Esta noche es mía.']]);
+  },
+  // Natalie: el debate del Consejo Estudiantil
+  async natalie(){
+    await bg('consejo','');music('natalie');
+    await N('La sala del Consejo Estudiantil. Una mesa larga, doce consejeros de cuarto año con caras de aburrimiento. Natalie entra con un libro de leyes bajo el brazo y Cam detrás, sin entender nada.');
+    await say('natalie','Mi cita. Vamos a cambiar el reglamento del Consejo para que los alumnos de las Goteras y los semihumanos puedan votar. Tú hablas. Yo te paso las respuestas.');
+    await say('cam','¿Esto es una cita?');
+    await say('natalie','Es la mejor cita que vas a tener en tu vida, Drake. Después vamos a tomar algo. Si ganamos.');
+    const ok=await debate();
+    if(ok>=3){aff('natalie',6);await N('El Consejo vota. Siete a cinco. El artículo nuevo se aprueba. Natalie sale de la sala sin decir nada, dobla la esquina y da un saltito que nadie la vio dar. Cam la vio.')}
+    else await N('El Consejo vota. Seis a seis. Se posterga para el mes que viene. Natalie se encoge de hombros. «Perder por uno es ganar la próxima.»');
+    await bg('capital','noche');
+    await N('Un café de la ciudad alta, después. Natalie pide té negro sin azúcar. Cam pide lo mismo para no parecer menos. Está horrible.');
+    await say('natalie','Todos creen que la princesa gótica no siente nada. Siento mucho. Solo que lo uso para pelear por otros.');
+    await momento('natalie',['«Pelea por ti también alguna vez.»','Tomarse el té horrible entero, por solidaridad','«La próxima reunión del Consejo, voy contigo.»'],[[8,'...Lo estoy haciendo ahora, Drake. ¿No te diste cuenta?'],[4,'Le pusiste cara de muerto. Pero te lo tomaste. Te ganaste un punto.'],[6,'Ya eres de mi bando. Bienvenido. No hay salida.']]);
+  },
+  // Valentine: el ladrón de los tejados
+  async valentine(){
+    await bg('plaza_catedral','gold');music('valentine');
+    await N('La plaza de la catedral, mediodía. Valentine lo lleva del brazo como si lo hubiera ganado en una apuesta. Que, técnicamente, lo ganó.');
+    await say('valentine','Mi cita es simple. Me muestras tu ciudad. Yo te muestro que soy la mejor opción. Y comemos tres postres.');
+    await N('Un chico encapuchado pasa corriendo, le arranca a Valentine el anillo de plata de la mano y se sube por una canaleta al tejado de enfrente.');
+    await say('valentine','¡Mi anillo! ¡Era de mi madre!');
+    await say('cam','Quédate aquí.');
+    await say('valentine','Jamás. Tú por arriba, yo por abajo. Al que lo atrape primero, el otro le debe un postre.');
+    toast('Persigue al ladrón por los tejados. ◀ ▶ para moverte, ⤒ para saltar',4200);
+    heal();save();
+    await platformer({
+      fight:async k=>{bgEl.style.backgroundImage='url(assets/tejados.jpg)';bgEl.className='night';const ok=await battle({foe:k,music:'combate4',allies:['valentine']});if(!ok){heal();await N('Cam se resbala en una teja. Valentine aparece por la ventana de abajo y lo agarra del cuello. «Arriba. Se escapa.»');hideText()}return ok},
+      pick:async n=>{await bg('tejados','gold');
+        if(n===1)await N('Una pluma de cuervo, y huellas de barro sobre las tejas. El ladrón va hacia el campanario.');
+        if(n===2){await N('Una capucha enganchada en una veleta. Debajo, una insignia de hierro: un copo de nieve. Cam la conoce. La vio en el sello de su padre.');S.f.a8insignia=1}
+        if(n===3)await N('El ladrón está acorralado en el último tejado, contra el campanario. Ya no tiene por dónde correr.');
+        hideText()},
+      v:async()=>{await N('En una azotea hay una señora colgando ropa. Ve pasar a Cam corriendo y saltando. «¡Cuidado con las sábanas!» Cam esquiva las sábanas. Casi.');hideText()}
+    },PLAT_TEJADO);
+    await bg('tejados','noche');music('tension');
+    await N('El ladrón se quita la capucha. Es un chico de unos catorce años, flaco, con un uniforme de paje lleno de copos de nieve bordados.');
+    await say('valentine','(llegando sin aliento por la escalera del campanario) ...Eres de la casa de mi tío.');
+    await N('El chico tira el anillo al piso y salta al tejado de al lado. Esta vez lo dejan ir. Valentine recoge el anillo y se queda mirándolo.');
+    music('romance');
+    await N('Más tarde. Sentados en el tejado más alto de la ciudad, con los tres postres sin tocar entre los dos. Valentine habla sin mirarlo.');
+    await say('valentine','Mi padre murió hace dos años. Gobierna mi tío, Orsin. Regente. Hace seis meses me prometió en matrimonio a un duque de sesenta años que tiene minas de plata y cuatro esposas muertas.');
+    await say('valentine','La única ley que le gana a un regente es una promesa firmada por un rey. La Promesa de Plata. Por eso vine. Por eso te pedí matrimonio delante de doscientas personas. Para que no se pudiera deshacer.');
+    await say('valentine','Ese chico era un aviso. Mi tío ya sabe dónde estoy.');
+    await say('cam','...Entonces lo del beso era parte del plan.');
+    await say('valentine','El beso no estaba en el plan.');
+    await N('Valentine lo mira, por fin. No sonríe. Por primera vez desde que llegó, no tiene cara de ganar.');
+    await say('valentine','El plan era casarme con un desconocido para escapar. Y llegué, y el desconocido se puso rojo, y se quedó mudo, y tenía los ojos de un hombre que pelea por su familia. Ahí se me rompió el plan.');
+    S.f.a8confesion=1;
+    await momento('valentine',['«No voy a dejar que te lleve.»','«Gracias por decirme la verdad.»','Partir el primer postre y darle la mitad'],[[8,'...No me lo digas así. Me lo voy a creer.'],[6,'Es lo único que traje de '+REINO_V+' que vale algo. La verdad. Y el anillo.'],[8,'Me debías uno. Lo atrapaste tú. ...Nos debemos postres para toda la vida.']]);
+  }
+};
+
+// ---------- 12. El regente
+async function a8c12(){
+  await bg('patio','gold');music('tension');
+  await N('La mañana del Baile de Primavera. El patio de la Academia está lleno de farolitos y guirnaldas. Y de golpe, en pleno día, empieza a nevar.');
+  flash();sfx('big');shake();
+  await N('El suelo se congela en una línea recta desde el portón hasta el centro del patio. Por esa línea entran doce caballeros con armadura azul hielo. Y detrás, un hombre con corona de cristal.');
+  await splash('orsin','El regente de '+REINO_V);
+  await say('orsin','Valentine. Sobrina. Tu carruaje espera. Tu prometido verdadero también. Tiene sesenta y dos años y muchísima paciencia.');
+  await say('valentine','No voy a ir, tío.');
+  await say('orsin','La Promesa de Plata no te sirve, niña. Dice «hijo de Aldric Drake y primera hija de '+REINO_V+'». Un plebeyo de las Goteras no puede casarse con una hija de rey sin permiso del regente. Y el regente soy yo.');
+  await say('cam','La que decide con quién se casa es ella. No usted. Y tampoco yo.');
+  await say('orsin','Qué conmovedor. Caballeros. Traigan a mi sobrina.');
+  await N('Los caballeros avanzan. Y las otras seis chicas, que una semana atrás se tiraban de los pelos en el despacho de Vale, se paran al lado de Valentine. Sin hablarlo. Sin mirarse.');
+  await say('stephanie','Esta es MI Semana de las Citas. Nadie se lleva a ninguna concursante.');
+  await say('vanessa','No me cae bien. Pero me cae peor usted.');
+  await say('melanie','Doce caballeros. Somos ocho. Me parece justo.');
+  await say('natalie','Además, tío regente, está en Solmira. Aquí sus leyes valen lo que valen sus copos de nieve.');
+  heal();save();
+  await fightUntilWin({foe:'caballero8',allies:a8team(2),hpMul:1.8,atkMul:1.25,music:'combate4',intro:'¡Los Caballeros de Escarcha desenvainan!',endText:'Los caballeros retroceden, cubiertos de escarcha y de vergüenza.'},'Un caballero tira a Cam sobre el hielo. Seis manos distintas lo levantan del cuello del uniforme. «¡Arriba, Drake!»');
+  gainExp(120,'Los Caballeros de Escarcha');
+  await say('orsin','Inútiles. Siempre tengo que hacer todo yo.');
+  await N('Orsin clava la lanza de hielo en el patio. Los cerezos se congelan uno por uno. Los pétalos caen como vidrio.');
+  heal();save();
+  const team=a8team(3);
+  await fightUntilWin({foe:'orsin8',allies:team,music:'jefe4',hpMul:2.2,atkMul:1.35,intro:'¡Lord Orsin Carman levanta la lanza de escarcha!',rule:'Pelean juntas: '+team.map(k=>CH[k].n.split(' ')[0]).join(', ')+' y Cam.',endText:'La lanza de hielo de Orsin se parte en dos.'},'Orsin le pisa la mano a Cam con la bota helada. «El sol también se apaga en invierno, muchacho.» Cam se levanta. Otra vez.');
+  gainExp(260,'Lord Orsin Carman');
+  hideText();save();
+}
+
+// ---------- 13. La última página
+async function a8c13(){
+  await bg('patio','gold');music('tension');
+  await N('Orsin, de rodillas en el hielo, se ríe igual. Una risa fría, de alguien que perdió la pelea pero cree que no perdió nada.');
+  await say('orsin','Ganaste una pelea. La ley no se gana a golpes. Mañana vengo con veinte jueces de '+REINO_V+' y un decreto. Mi sobrina sale de este reino, con o sin tu lanza.');
+  await say('mama','No va a hacer falta, señor.');
+  await N('Mamá cruza el patio con la caja de madera bajo el brazo. Detrás de ella viene Yvel, corriendo, con el pan del desayuno todavía en la mano.');
+  await say('mama','Cam. La última página. Esta mañana empezó a brillar sola.');
+  await N('Cam toma la página doblada. El sello de plata se derrite en sus dedos. Adentro, la letra de su padre, apurada, como escrita a último momento, la noche de la firma.');
+  music('limbo');
+  const mem=escenaFondo(a8bg('recuerdo_promesa','recuerdo'),{parts:'gold',nParts:90,look:[[640,300,1.5],[640,360,1.2],[640,360,1.05]],rays:{p:[640,200],from:1},glow:[{p:[640,260],r:260,col:'255,236,180',a:.45,from:1}],flash:[2],tint:()=> 'rgba(255,230,180,.05)'});
+  await black(['«Cláusula de Aldric Drake, aceptada por el rey Carman de '+REINO_V+' y por el rey de Solmira, ante testigos.»','«Mi hijo elige. A quien quiera, a cuantas quiera. Que nadie elija por él.»','«Y si alguna vez una hija de '+REINO_V+' pide amparo a la casa Drake, lo tendrá. Se case o no se case con él. Que ningún regente, ningún rey y ningún papel la obligue a nada.»','«Firmado: Aldric Drake. Que se rió mucho firmando esto.»'],'big');
+  await mem.stop();
+  await bg('patio','gold');music('hogar');
+  await say('natalie','(leyendo por encima del hombro de Cam) Firmada por los dos reyes. Ratificada por mi abuelo. Es ley en Solmira y es ley en '+REINO_V+'. Tío regente, usted no puede tocarla.');
+  await say('orsin','...Ese maldito caballero. Hasta muerto me sigue cerrando la puerta.');
+  await N('Orsin se levanta. Mira a Valentine un rato largo. Después se da vuelta y se va por la línea de hielo, que se derrite detrás de él a cada paso.');
+  await say('orsin','Esto no termina aquí, sobrina. '+REINO_V+' tiene inviernos muy largos.');
+  await N('El último caballero cruza el portón. Deja de nevar. Los cerezos se descongelan de golpe y llueven pétalos de verdad sobre el patio.');
+  music('romance');
+  await say('valentine','...Entonces ya no necesito casarme contigo para estar a salvo.');
+  await say('cam','No. Ya no.');
+  await say('valentine','Bien.');
+  await N('Valentine se acerca. Le arregla el cuello del uniforme, despacio. Sonríe con toda la cara.');
+  await say('valentine','Porque ahora no es una promesa. Ahora es una competencia. Y yo no pierdo competencias, prometido.');
+  await say('stephanie','¡NO ES TU PROMETIDO! ¡Esta noche decide! ¡Está en el reglamento!');
+  await say('yvel','Hermano. ¿Siete novias? ¿Cuál va a ser mi cuñada favorita?');
+  await say('mama','Yvel. Cómete el pan.');
+  S.f.a8clausula=1;gainExp(120,'La última página de Aldric');
+  hideText();save();
+}
+
+// ---------- 14. El Baile de Primavera · la elección
+async function a8c14(){
+  await bg('jardines_baile','night');music('baile');
+  await N('El Baile de Primavera. Los jardines de la Academia, llenos de farolitos de papel, una orquesta de alumnos de tercero y una fuente que Mary hizo brillar de azul.');
+  await N('Siete chicas lo esperan en el borde de la pista. Ninguna habla. Por una vez, ni Stephanie.');
+  await N('Mary, de azul, con un copo de nieve en el pelo. Vanessa, de rojo oscuro, con los brazos cruzados para que no se le note que tiembla. Alice, de blanco, rezando bajito. Melanie, de verde, con la espada en la cintura por costumbre. Stephanie, de rosa, con el cuaderno escondido detrás de la espalda. Natalie, de negro, mirando las estrellas para no mirarlo a él. Y Valentine, de plata, mirándolo de frente.');
+  await say('stephanie','Drake. Ya lo sabes. Una. Dos. Siete. Lo que quieras. Pero dilo tú.');
+  await say('natalie','Y piénsalo bien. Es lo único de este año que no te van a poder corregir.');
+  const a=S.aff;
+  await N(`Cam piensa en la semana. En el hielo de Mary, en los frascos de Vanessa, en el pan de Alice, en los sándwiches de Melanie, en los peces de Stephanie, en el té de Natalie, en los postres de Valentine.`);
+  let r;
+  const i=await choose(['Elegir a una sola','Elegirlas a todas']);
+  if(i===1)r='todas';
+  else{
+    let j=await choose(['Mary','Vanessa','Alice','Melanie','Ver a las demás…']);
+    if(j<4)r=['mary','vanessa','alice','melanie'][j];
+    else{const k=await choose(['Stephanie','Natalie','Valentine','Volver a las primeras…']);
+      if(k<3)r=['stephanie','natalie','valentine'][k];
+      else r=['mary','vanessa','alice','melanie'][await choose(['Mary','Vanessa','Alice','Melanie'])]}}
+  S.f.a8eleccion=r;save();
+  if(r==='todas'){
+    await say('cam','No voy a elegir a una. Las elijo a todas. Si ustedes quieren. Y si alguna no quiere, también está bien.');
+    await N('Silencio. Siete chicas se miran entre ellas. Una semana atrás se peleaban en un despacho. Esta mañana pelearon juntas contra un regente.');
+    await say('vanessa','...Yo sí quiero.');await say('mary','Yo también.');await say('alice','Que la Luz me perdone. Yo también.');
+    await say('melanie','Si ellas dicen que sí, no voy a ser la única que se rinde.');await say('stephanie','¡Era mi idea desde el principio!');await say('natalie','No era tu idea, hermana. Pero sí.');
+    await say('valentine','Yo dije que sí el primer día. Cuenta.');
+    for(const k of A8CHICAS)aff(k,6);
+  }else{
+    await say('cam',`${CH[r].n.split(' ')[0]}. Eres tú.`);
+    await N('Seis chicas respiran hondo al mismo tiempo. Ninguna llora. Bueno. Una llora un poco. Pero sonríe igual.');
+    await say(r==='stephanie'?'natalie':'stephanie',r==='stephanie'?'Bien hecho, hermana. Bien hecho, Drake. Lo de las otras seis lo vamos a hablar el año que viene.':'...Bien. Está bien. Pero el cuaderno no lo tiro. Por las dudas.');
+    aff(r,16);
+  }
+  await kissScene('a8fin',r);
+  await bg('jardines_baile','night');music('baile');
+  await N('La orquesta empieza el último vals. Cam baila con '+(r==='todas'?'las siete, una por una, hasta que la orquesta se queda dormida en las sillas':CH[r].n.split(' ')[0]+' hasta que se apagan los farolitos')+'.');
+  gainExp(150,'El Baile de Primavera');
+  hideText();save();
+}
+
+// ---------- 15. En el tejado
+async function a8c15(){
+  await bg('azotea','noche');music('orden');
+  await N('Lejos de los farolitos. En el tejado más alto de la Academia, donde nadie sube, alguien mira el baile desde arriba.');
+  await N('Una capa negra con un sol negro bordado en el pecho. Una trenza larga, azul hielo, que el viento mueve.');
+  await say('odileO','Siete. Eligió... Bah. No me importa lo que eligió.');
+  await say('odileO','No es que me importe. Es que me debe una revancha. Y no pienso pelear contra un hombre que está bailando. Sería injusto.');
+  await say('odileO','...Por eso me molesta. Solo por eso.');
+  await N('Una voz tranquila sale de la sombra de la chimenea. Una máscara de porcelana blanca, rajada de oro.');
+  await say('erebo','Mañana, Odile.');
+  await say('odileO','Ya lo sé.');
+  await N('Odile se pone la máscara. Se queda un segundo más mirando la pista de baile.');
+  await N('Después ya no hay nadie en el tejado.');
+  await black(['FIN DEL ACTO 8','Continuará · Acto 9'],'big',1);
+  const a=S.aff,el=S.f.a8eleccion;
+  await black([`Nivel de Cam: ${S.lv}`,`Valentine ♥ ${a.valentine||0}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Natalie ♥ ${a.natalie||0}   ·   Melanie ♥ ${a.melanie}`,`Mary ♥ ${a.mary}   ·   Alice ♥ ${a.alice}   ·   Vanessa ♥ ${a.vanessa}   ·   Odile ♥ ${a.odile||0}`,
+    'Cam empezó el segundo año en la Academia de Solmira.','La última página de Aldric Drake protege a Valentine Carman.',
+    el==='todas'?'En el Baile de Primavera, Cam las eligió a todas.':el?`En el Baile de Primavera, Cam eligió a ${CH[el].n}.`:''].filter(Boolean),'',1);
+  hideText();save();
+}
+
+const ACT8=[a8c0,a8c1,a8c2,a8c3,a8c4,a8c5,a8c6,a8c7,a8c8,a8c9,a8c10,a8c11,a8c12,a8c13,a8c14,a8c15];
+
+
 
 
 
@@ -7029,7 +7577,8 @@ const A4START=A3START+ACT3.length;
 const A5START=A4START+ACT4.length;
 const A6START=A5START+ACT5.length;
 const A7START=A6START+ACT6.length;
-const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,...ACT7];
+const A8START=A7START+ACT7.length;
+const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,...ACT7,...ACT8];
 
 function noteErr(err){try{const m=String(err&&(err.stack||err.message)||err).slice(0,400);localStorage.setItem('lde-err',new Date().toISOString()+' '+VERSION+' ch'+(S&&S.ch)+' '+m);console.error(err)}catch(e){}}
 addEventListener('error',ev=>noteErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>noteErr(ev.reason));
@@ -7047,7 +7596,7 @@ function showTitle(){
   G.mode='title';hideText();cv.hidden=true;hud.hidden=true;bgEl.style.backgroundImage='none';
   const t=$('#title');t.style.backgroundImage='url(assets/porton.jpg)';t.hidden=false;
   const sv=loadSave();$('#bcont').hidden=!(sv&&sv.ch>0&&sv.ch<CHAPTERS.length);
-  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A7START?`Continuar · Acto 7 (Nivel ${sv.lv})`:sv.ch>=A6START?`Continuar · Acto 6 (Nivel ${sv.lv})`:sv.ch>=A5START?`Continuar · Acto 5 (Nivel ${sv.lv})`:sv.ch>=A4START?`Continuar · Acto 4 (Nivel ${sv.lv})`:sv.ch>=A3START?`Continuar · Acto 3 (Nivel ${sv.lv})`:sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
+  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A8START?`Continuar · Acto 8 (Nivel ${sv.lv})`:sv.ch>=A7START?`Continuar · Acto 7 (Nivel ${sv.lv})`:sv.ch>=A6START?`Continuar · Acto 6 (Nivel ${sv.lv})`:sv.ch>=A5START?`Continuar · Acto 5 (Nivel ${sv.lv})`:sv.ch>=A4START?`Continuar · Acto 4 (Nivel ${sv.lv})`:sv.ch>=A3START?`Continuar · Acto 3 (Nivel ${sv.lv})`:sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
   $('#bact').textContent=sv&&sv.done?`Jugar el Acto 1 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 1';
   // el Acto 2 suelto solo aparece si no pisa una partida a medias
   $('#bact2').hidden=!!(sv&&sv.ch>0&&sv.ch<A2START&&!sv.done);
@@ -7062,6 +7611,8 @@ function showTitle(){
   $('#bact6').textContent=sv&&(sv.done||sv.ch>=A6START)?`Jugar el Acto 6 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 6';
   $('#bact7').hidden=!!(sv&&sv.ch>0&&sv.ch<A7START&&!sv.done);
   $('#bact7').textContent=sv&&(sv.done||sv.ch>=A7START)?`Jugar el Acto 7 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 7';
+  $('#bact8').hidden=!!(sv&&sv.ch>0&&sv.ch<A8START&&!sv.done);
+  $('#bact8').textContent=sv&&(sv.done||sv.ch>=A8START)?`Jugar el Acto 8 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 8';
   $('#brec').hidden=!kissUnlocked(sv).length;
   try{G.swReady&&G.swReady()}catch(e){}
   $('#bnew').classList.remove('warn');$('#bnew').textContent='Nueva partida (desde el prólogo)';G.newArmed=false;
@@ -7077,6 +7628,7 @@ $('#bact4').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();
 $('#bact5').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A5START)};
 $('#bact6').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A6START)};
 $('#bact7').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A7START)};
+$('#bact8').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A8START)};
 $('#bcont').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(S.ch)};
 $('#brec').onclick=e=>{e.stopPropagation();kissGallery()};
 $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menuOpen)return;G.menuOpen=true;
@@ -7092,7 +7644,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='0.7.1';
+const VERSION='0.8.1';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
