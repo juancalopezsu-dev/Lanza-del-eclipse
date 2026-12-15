@@ -176,6 +176,25 @@ const T={
   jefe4:{bpm:164,chords:[[52,55,59],[48,52,55],[50,53,57],[47,50,54]],pad:'pad',padV:.05,bassOn:[0,1,2,4,6,7,8,10,12,14],bassLen:1,bassIns:'gbass',bassV:.15,bassOct:-24,
     arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.045,arpOct:24,kick:[0,3,4,8,11,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.045,tom:[12,13,14,15],
     mel:'lead',melV:.08,melody:parse('0:76:4 4:79:2 6:76:2 8:83:4 12:82:4 16:79:6 22:76:2 24:75:8 32:76:4 36:81:2 38:79:2 40:84:4 44:83:4 48:79:6 54:78:2 56:76:8')},
+  // ---- Acto 5 · Los secretos del reino
+  capital:{bpm:104,chords:[[62,66,69],[59,62,66],[67,71,74],[69,73,76]],pad:'pad',padV:.045,bassOn:[0,6,8,12],bassLen:2,bassIns:'bass',bassV:.11,bassOct:-12,
+    arp:'bell',arpSteps:[0,4,6,8,12],arpV:.04,arpOct:12,kick:[0,8],snare:[4,12],hat:[2,6,10,14],hatV:.022,tom:[15],
+    mel:'flute',melV:.07,melody:parse('0:74:4 4:78:2 6:81:2 8:83:6 14:81:2 16:78:4 20:76:4 24:74:8 32:79:4 36:83:2 38:86:2 40:85:6 46:83:2 48:81:4 52:78:4 56:81:8')},
+  juicio:{bpm:88,chords:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],pad:'pad',padV:.05,bassOn:[0,8],bassLen:6,bassIns:'gbass',bassV:.11,bassOct:-24,
+    arp:'pluck',arpSteps:[0,3,8,11],arpV:.04,arpOct:12,kick:[0,10],snare:[8],hat:[4,12],hatV:.02,tom:[14,15],
+    mel:'bell',melV:.05,melody:parse('0:74:4 4:72:2 6:74:2 8:77:6 16:76:4 20:74:4 24:73:8 32:74:4 36:77:2 38:79:2 40:81:6 48:79:4 52:77:4 56:76:8')},
+  combate5:{bpm:152,chords:[[62,66,69],[59,62,66],[55,59,62],[57,61,64]],pad:'pad',padV:.035,bassOn:[0,2,3,4,6,8,10,11,12,14],bassLen:1,bassIns:'gbass',bassV:.13,bassOct:-24,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:12,kick:[0,4,8,10,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.035,tom:[14,15],
+    mel:'lead',melV:.075,melody:parse('0:78:2 2:81:2 4:83:4 8:86:2 10:85:2 12:83:4 16:81:2 18:78:2 20:76:4 24:78:8 32:79:2 34:81:2 36:83:4 40:88:4 44:86:4 48:85:2 50:83:2 52:81:4 56:85:8')},
+  jefe5:{bpm:168,chords:[[50,53,57],[46,50,53],[43,46,50],[45,49,52]],pad:'pad',padV:.05,bassOn:[0,1,2,4,6,7,8,10,12,14],bassLen:1,bassIns:'gbass',bassV:.15,bassOct:-24,
+    arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.045,arpOct:24,kick:[0,3,4,8,11,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.045,tom:[12,13,14,15],
+    mel:'lead',melV:.08,melody:parse('0:74:4 4:77:2 6:74:2 8:81:4 12:80:4 16:77:6 22:74:2 24:73:8 32:74:4 36:79:2 38:77:2 40:82:4 44:81:4 48:77:6 54:76:2 56:74:8')},
+  apolo:{bpm:132,chords:[[60,64,67,72],[65,69,72],[67,71,74],[64,67,71,76]],pad:'pad',padV:.055,bassOn:[0,4,6,8,12,14],bassLen:2,bassIns:'gbass',bassV:.12,bassOct:-24,
+    arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:24,kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14],hatV:.03,tom:[13,14,15],
+    mel:'lead',melV:.085,melody:parse('0:72:4 4:76:4 8:79:4 12:84:4 16:83:6 22:81:2 24:79:8 32:77:4 36:81:4 40:84:4 44:88:4 48:86:6 54:84:2 56:88:8')},
+  limbo:{bpm:70,chords:[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52,55,59,64]],pad:'softpad',padV:.065,bassOn:[0],bassLen:16,bassIns:'bass',bassV:.08,bassOct:-24,
+    arp:'bell',arpSteps:[0,3,6,10],arpV:.045,arpOct:24,
+    mel:'flute',melV:.07,melody:parse('0:76:6 8:79:4 12:76:4 16:74:8 24:72:8 32:71:6 40:72:4 44:74:4 48:76:12')},
 };
 
 function play(name){
