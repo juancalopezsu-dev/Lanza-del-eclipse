@@ -211,6 +211,22 @@ const T={
   limbo:{bpm:70,chords:[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52,55,59,64]],pad:'softpad',padV:.065,bassOn:[0],bassLen:16,bassIns:'bass',bassV:.08,bassOct:-24,
     arp:'bell',arpSteps:[0,3,6,10],arpV:.045,arpOct:24,
     mel:'flute',melV:.07,melody:parse('0:76:6 8:79:4 12:76:4 16:74:8 24:72:8 32:71:6 40:72:4 44:74:4 48:76:12')},
+  // Acto 7 · El examen final
+  soledad:{bpm:64,chords:[[57,60,64],[53,57,60,64],[50,53,57,60],[52,56,59,64]],pad:'softpad',padV:.05,bassOn:[0],bassLen:16,bassIns:'bass',bassV:.08,bassOct:-24,
+    arp:'bell',arpSteps:[0,6,12],arpV:.04,arpOct:24,
+    mel:'flute',melV:.07,melody:parse('0:76:8 8:74:4 12:72:4 16:69:12 32:72:6 38:74:2 40:76:8 48:71:12 60:68:4')},
+  combate7:{bpm:154,chords:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],pad:'pad',padV:.04,bassOn:[0,2,3,6,8,10,11,13,14],bassLen:1,bassIns:'gbass',bassV:.14,bassOct:-24,
+    arp:'pluck',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:12,kick:[0,6,8,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.034,tom:[14,15],
+    mel:'lead',melV:.075,melody:parse('0:74:2 2:77:2 4:81:4 8:80:2 10:81:2 12:77:4 16:74:2 18:72:2 20:70:4 24:69:8 32:74:2 34:77:2 36:82:4 40:81:4 44:79:4 48:77:2 50:76:2 52:74:4 56:73:8')},
+  jefe7:{bpm:164,chords:[[50,53,57],[51,55,58],[46,50,53],[49,52,56]],pad:'pad',padV:.055,bassOn:[0,1,2,4,6,7,8,10,12,13,14],bassLen:1,bassIns:'gbass',bassV:.16,bassOct:-24,
+    arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.045,arpOct:24,kick:[0,3,4,8,11,12],snare:[4,12],hat:[0,2,4,6,8,10,12,14],hatV:.045,tom:[12,13,14,15],
+    mel:'lead',melV:.085,melody:parse('0:74:4 4:77:2 6:74:2 8:82:4 12:81:4 16:77:6 22:74:2 24:73:8 32:74:4 36:79:2 38:77:2 40:86:4 44:85:4 48:82:6 54:81:2 56:74:8')},
+  total:{bpm:132,chords:[[50,57,62,65],[46,53,58,62],[48,55,60,64],[52,56,59,64]],pad:'pad',padV:.06,bassOn:[0,4,8,12],bassLen:2,bassIns:'gbass',bassV:.14,bassOct:-24,
+    arp:'bell',arpSteps:[0,2,4,6,8,10,12,14],arpV:.05,arpOct:24,kick:[0,8],snare:[4,12],hat:[2,6,10,14],hatV:.03,
+    mel:'lead',melV:.09,melody:parse('0:74:4 4:77:4 8:81:8 16:82:4 20:81:4 24:77:8 32:79:4 36:81:4 40:84:8 48:86:12 60:85:4')},
+  orden:{bpm:72,chords:[[45,48,52],[46,49,53],[45,48,52],[44,47,51]],pad:'pad',padV:.07,bassOn:[0,8],bassLen:8,bassIns:'gbass',bassV:.12,bassOct:-24,
+    arp:'bell',arpSteps:[0,5,10],arpV:.04,arpOct:24,kick:[0],tom:[12,14],
+    mel:'flute',melV:.06,melody:parse('0:69:8 8:70:8 16:69:4 20:68:4 24:64:8 32:69:8 40:72:6 46:71:2 48:70:12')},
 };
 
 function play(name){

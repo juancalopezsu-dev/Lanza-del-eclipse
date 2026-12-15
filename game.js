@@ -64,7 +64,7 @@ function aff(k,n){S.aff[k]=(S.aff[k]||0)+n;if(n>0)toast(`${CH[k].n} recordará e
 
 // ================= personajes =================
 const CH={
-  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.lanza==='apolo'?'cam_apolo':ver()?'cam_ver':S.f&&S.f.lanza==='eclipse'?'cam_eclipse':S.f&&S.f.uni?'cam_uni':'campobre'}},
+  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.solarOn?(S.f.eclTotal?'cam_total':'cam_solar'):S.f&&S.f.lanza==='apolo'?'cam_apolo':ver()?'cam_ver':S.f&&S.f.lanza==='eclipse'?'cam_eclipse':S.f&&S.f.uni?'cam_uni':'campobre'}},
   mary:{n:'Mary Jace',c:'#9fd4ff',get img(){return ver()?'mary_ver':uni()?'mary_uni':'mary'}},
   vanessa:{n:'Vanessa Baltimore',c:'#ff7b88',get img(){return ver()?'vanessa_ver':uni()?'vanessa_uni':'vanessa'}},
   alice:{n:'Alice Goddess',c:'#ffd76a',get img(){return ver()?'alice_ver':uni()?'alice_uni':'alice'}},
@@ -205,6 +205,8 @@ const LOOK={
   guardia:{skin:'#e8c0a0',hair:'#5a3a2a',style:'pony',top:'#b8c0d0',top2:'#8a92a8',chest:'#d8e0ec',sleeve:'#8a1a1a',legs:'#5a1010',belt:'#f2c14e',cape:'#b01818',boot:'#2a1a14',wpn:'sword',eye:'#3a2a1a',ribbon:'#b01818'},
   camS:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'storm',eye:'#2a1a40'},
   camA:{skin:'#e8b996',hair:'#16121c',hair2:'#f2c14e',style:'short',top:'#f4ecd8',top2:'#d8c8a0',sleeve:'#1c2550',belt:'#f2c14e',chest:'#ffffff',badge:'#ffb020',legs:'#141b3d',boot:'#121018',cape:'#e0a020',wpn:'lance',lanceT:'apolo',eye:'#c08a10'},
+  camSol:{skin:'#e8b996',hair:'#fffaf0',hair2:'#ffe27a',style:'short',top:'#f4ecd8',top2:'#d8c8a0',sleeve:'#1c2550',belt:'#f2c14e',chest:'#ffffff',badge:'#ffb020',legs:'#141b3d',boot:'#121018',cape:'#e0a020',wpn:'lance',lanceT:'apolo',eye:'#ffb020',spark:1},
+  camT:{skin:'#e8b996',hair:'#fffaf0',hair2:'#ffd060',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#f2c14e',chest:'#eef0f6',badge:'#ffb020',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'apolo',eye:'#ffb020',spark:1},
   camE:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'eclipse',eye:'#2a1a40'},
   hueso:{skin:'#e6e0cc',hair:'#3a3440',style:'short',top:'#4a4458',top2:'#38344a',sleeve:'#e6e0cc',legs:'#e6e0cc',belt:'#8a7a5a',boot:'#38344a',wpn:'lance',broken:1,eye:'#ff3550'}
 };
@@ -271,7 +273,7 @@ function damaArt(cracked){const c=mk(60,78),p=P(c),w='#dff2ff',w2='#9fc8ff',w3='
  return outline(c,'#071030')}
 function buildSprites(){for(const k in LOOK){SPR[k]=[human(LOOK[k],0),human(LOOK[k],1)]}
  SPR.wolf=[wolfArt(false)];SPR.gargola=[gargArt()];SPR.rata=[ratArt()];SPR.diablillo=[impArt()];SPR.hambre=[hungerArt(false)];SPR.hambre2=[hungerArt(true)];SPR.alpha=[wolfArt(true)];SPR.slime=[slimeArt()];SPR.golem=[golemArt(false)];SPR.golem2=[golemArt(true)];SPR.eco=[ecoArt()];SPR.lobohielo=[iceWolfArt()];SPR.guardian=[guardianArt()];SPR.dama=[damaArt(false)];SPR.dama2=[damaArt(true)];SPR.vela=[velaArt()];SPR.centinela=[centinelaArt()];SPR.vitral=[vitralArt()];SPR.angel=[angelArt(false)];SPR.angel2=[angelArt(true)]}
-function drawSpr(k,x,y,sc=1,flip=false,frame=0){if(k==='cam'&&uni()&&S.f.lanza)k=S.f.lanza==='apolo'?'camA':S.f.lanza==='eclipse'?'camE':'camS';else if(uni()&&SPR[k+'U'])k+='U';const a=SPR[k];const c=a[frame%a.length];X.save();X.imageSmoothingEnabled=false;
+function drawSpr(k,x,y,sc=1,flip=false,frame=0){if(k==='cam'&&S.f.solarOn)k=S.f.eclTotal?'camT':'camSol';else if(k==='cam'&&uni()&&S.f.lanza)k=S.f.lanza==='apolo'?'camA':S.f.lanza==='eclipse'?'camE':'camS';else if(uni()&&SPR[k+'U'])k+='U';const a=SPR[k];const c=a[frame%a.length];X.save();X.imageSmoothingEnabled=false;
  if(flip){X.translate(Math.round(x+c.width*sc),Math.round(y));X.scale(-sc,sc)}else{X.translate(Math.round(x),Math.round(y));X.scale(sc,sc)}X.drawImage(c,0,0);X.restore()}
 
 // ================= bosque (exploración) =================
@@ -500,8 +502,9 @@ async function sneak(def,ev={}){
     let last=performance.now(),acc=0,gacc=0,busy=false,ended=false;
     const caught=async()=>{busy=true;held=null;st.caught++;sfx('bad');shake();hud();
       await N(ev.caughtLine?ev.caughtLine(st.caught):'—¡Eh! ¿Quién anda ahí? Cam se esconde a tiempo, pero tiene que volver atrás.');
-      if(st.caught===3&&!st.help){st.help=1;await say('felix','(susurrando) Toma. Bomba de humo de la feria. Ven menos. Úsala bien.');toast('Los vigilantes ven menos',2400)}
-      if(st.caught===5&&st.help<9){st.help=9;await say('mary','(susurrando) Déjame a mí. Les congelo los faroles.');toast('Los faroles se apagan: ya no te ven',2600)}
+      if(ev.selfHelp){for(const [n,h,f] of ev.selfHelp)if(st.caught===n&&st.help<h){st.help=h;await f()}}
+      else{if(st.caught===3&&!st.help){st.help=1;await say('felix','(susurrando) Toma. Bomba de humo de la feria. Ven menos. Úsala bien.');toast('Los vigilantes ven menos',2400)}
+      if(st.caught===5&&st.help<9){st.help=9;await say('mary','(susurrando) Déjame a mí. Les congelo los faroles.');toast('Los faroles se apagan: ya no te ven',2600)}}
       st.x=st.cp[0];st.y=st.cp[1];for(const g of gs){g.wait=3}hideText();G.mode='forest';cv.hidden=false;$('#pad').hidden=false;$('#fh').hidden=false;busy=false};
     const tick=async now=>{if(ended)return;const dt=Math.min(100,G.fast?60:now-last);last=now;st.t++;
       if(!busy){acc+=dt;gacc+=dt;
@@ -1080,7 +1083,7 @@ function pickAction(b){
   const cm=camMoves(),slot={estocada:cm[0],barrido:cm[1],rayo:cm[2],carga:cm[3]};
   const m0=mv(slot.estocada);if(vDrain()){m0.e=`${m0.e} · Roba ${Math.round(vDrain()*100)}% del daño en vida`}
   const list=[m0,mv(slot.rayo),mv(slot.barrido),mv(slot.carga),{k:'pot',t:'Poción',d:b.noPot?'Prohibida en este duelo':`Quedan ${S.pot}`,e:'Cura y quita sangrado',dis:b.noPot||S.pot<1||S.hp>=st.hp,cls:'it'}];
-  const ek=S.f.lanza==='apolo'?'mediodia':S.f.lanza==='eclipse'?'eclipse2':'eclipse';
+  const ek=S.f.eclTotal?'eclTotal':S.f.lanza==='apolo'?'mediodia':S.f.lanza==='eclipse'?'eclipse2':'eclipse';
   if((S.eclipse||S.f.lanza==='apolo')&&!b.noMag&&!(b.cfg&&b.cfg.noEc))list.push(Object.assign(mv(ek),{cls:'mv ec'}));
   for(const o of (b.cfg&&b.cfg.extra)||[]){if(o.cond&&!o.cond(b))continue;const used=(b.xUsed||{})[o.k]||0;list.push({k:'x:'+o.k,t:o.t,d:o.d,e:o.e,dis:(o.once&&used>0)||(o.dis&&o.dis(b)),cls:'it'})}
   return new Promise(res=>{
@@ -1091,7 +1094,8 @@ function pickAction(b){
   });
 }
 async function fightUntilWin(cfg,retryText='Cam cae de rodillas. Respira. Se levanta otra vez.'){
-  for(;;){const ok=await battle(cfg);if(ok)return true;await N(retryText);const i=await choose(['Reintentar el combate']);heal()}
+  let lost=0;for(;;){const ok=await battle(cfg);if(ok)return true;await N(retryText);const i=await choose(['Reintentar el combate']);heal();
+    if(cfg.mercy&&lost<4){lost++;cfg=Object.assign({},cfg,{atkMul:(cfg.atkMul||1)*.94});if(lost===2)toast('Cam ya conoce sus golpes: el rival pega un poco menos',2600)}}
 }
 
 // ================= HISTORIA =================
@@ -4751,6 +4755,8 @@ function escenaFondo(src,o={}){
   const blk=$('#blk');blk.before(c);const oldBg=blk.style.background,oldSh=blk.style.textShadow;
   blk.style.background='transparent';blk.style.textShadow='0 2px 3px #000,0 0 14px #000,0 0 28px #000';
   const x=c.getContext('2d'),im=new Image();let ok=false;im.onload=()=>{ok=true};im.src=`assets/${src}.jpg`;
+  // seq: [[fase,imagen],...] cambia de ilustración en esa fase, con fundido
+  const SQ=(o.seq||[]).map(([f,s0])=>{const q={f,im:new Image(),ok:false,a:0};q.im.onload=()=>{q.ok=true};q.im.src=`assets/${s0}.jpg`;return q});
   const LK=o.look||[[640,360,1.1]],st={ph:0,ti:0,t:0,flash:0,crack:0,end:false,parts:[]};
   const pc={petal:['255,214,90','255,150,190','255,240,200'],gold:['255,220,120','255,250,210','255,180,60'],ember:['255,150,90','255,200,120'],ash:['180,176,190','120,116,130']}[o.parts||'gold'];
   for(let k=0;k<(o.nParts||60);k++)st.parts.push({x:Math.random()*W,y:Math.random()*H,s:.3+Math.random()*1.1,r:1.5+Math.random()*3,c:pc[k%pc.length],w:Math.random()*6});
@@ -4764,6 +4770,7 @@ function escenaFondo(src,o={}){
     x.setTransform(zx,0,0,zx,W/2-cx*zx+(Math.random()-.5)*shk,H/2-cy*zx+(Math.random()-.5)*shk);
     const ashy=o.crack!=null&&st.crack<1;
     if(ok){if(ashy){x.filter=`grayscale(${.75*(1-st.crack)}) brightness(${.82+.18*st.crack})`;x.drawImage(im,0,0,W,H);x.filter='none'}else x.drawImage(im,0,0,W,H)}
+    for(const q of SQ){if(st.ph>=q.f)q.a=Math.min(1,q.a+dt*1.4);if(q.ok&&q.a>0){x.globalAlpha=q.a;x.drawImage(q.im,0,0,W,H);x.globalAlpha=1}}
     // rayos de sol
     if(o.rays&&ph>=o.rays.from){const a=Math.min(1,(ph>o.rays.from?1:0)+st.ti/1.6),[sx,sy]=o.rays.p;x.save();x.globalCompositeOperation='lighter';
       for(let k=0;k<12;k++){const an=k/12*Math.PI*2+t*.12;x.fillStyle=`rgba(255,226,140,${.07*a})`;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+Math.cos(an-.07)*1500,sy+Math.sin(an-.07)*1500);x.lineTo(sx+Math.cos(an+.07)*1500,sy+Math.sin(an+.07)*1500);x.fill()}
@@ -4844,7 +4851,7 @@ function a5defaults(){
     for(const k of['mary','alice','vanessa','melanie','stephanie'])S.aff[k]=Math.max(S.aff[k]||0,20);S.aff.natalie=Math.max(S.aff.natalie||0,16);S.aff.felix=Math.max(S.aff.felix||0,14)}
   if(S.f.lanza!=='apolo')S.f.lanza='eclipse';
   S.f.tercera=S.f.tercera||'mary';S.f.edric=S.f.edric||'nada';
-  for(const k in S.f)if(/^(lanzaVieja|juicio|kissSteph|kissNat|yvelCurada|reyConfiesa|apoloForm|rtNat5|rtSteph5|caracol|runa|losa|leyFalsa|odileAyuda|odileFirma|reyPlazas|reyMano|calma5|baile5|lysLibre)$/.test(k))delete S.f[k];
+  for(const k in S.f)if(/^(lanzaVieja|juicio|kissSteph|kissNat|yvelCurada|reyConfiesa|apoloForm|rtNat5|rtSteph5|caracol|runa|losa|leyFalsa|odileAyuda|odileFirma|reyPlazas|reyMano|calma5|baile5|lysLibre|solarOn)$/.test(k))delete S.f[k];
   if(S.f.lanza==='apolo')S.f.lanza='eclipse';
   delete S.f.ft5;S.pot=Math.max(S.pot,3);heal();save();
 }
@@ -4856,7 +4863,7 @@ const NOM={odile:'Odile',mary:'Mary',vanessa:'Vanessa',alice:'Alice',stephanie:'
 for(const [k,a,b5] of [['seraphine','seraphine','seraphine_gris'],['yvel','yvel','yvel_primavera']])Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.act>=5?b5:a},configurable:true});
 for(const k of ['stephanie','natalie']){const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.baile5?k+'_baile':g()},configurable:true})}
 CH.rosalind={n:'Rosalind',c:'#e05a9a',img:'rosalind_limbo'};
-ASSETS.push('capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
+ASSETS.push('solar1','solar2','solar3','solar4','cam_solar_full','capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
   'cam_apolo_full','rey_full','crane_full','rhys_full','nerea_full','saga_full','lys_full','aldric_full','rosalind_limbo_full','seraphine_gris_full','yvel_primavera_full','stephanie_baile_full','natalie_baile_full',
   'recuerdo_cadalso','cam_apolo','limbo','kiss_natalie','kiss_stephanie');
 
@@ -5510,15 +5517,18 @@ async function transformacion(){
   const i=await choose(['«Mi padre cargó con la noche diez años. Yo ya no.»','«No soy un Crane. Soy un Drake. Y los Drake guardamos el sol.»','«Yvel, mira para arriba.»']);
   S.f.frase5=i;
   flash();sfx('eclipse');
-  const mem=escenaFondo('cam_apolo',{parts:'gold',nParts:90,crack:1,look:[[640,400,1.3],[640,360,1.1],[640,300,1.35],[640,330,1.05],[640,360,1.18]],rays:{p:[640,250],from:2},flash:[2],shake:[1],
-    glow:[{p:[640,260],r:220,col:'255,210,110',a:.5,from:2}],tint:ph=>ph<1?'rgba(60,50,70,.3)':'rgba(255,200,110,.06)'});
+  const mem=escenaFondo('solar1',{parts:'gold',nParts:90,crack:1,seq:[[3,'solar2'],[5,'solar3'],[6,'solar4']],
+    look:[[640,360,1.04],[640,340,1.16],[640,300,1.26],[640,330,1.02],[640,320,1.12],[640,330,1.0],[640,380,1.12],[640,330,1.0],[640,360,1.06]],rays:{p:[640,250],from:3},flash:[3,6],shake:[1,3],
+    glow:[{p:[640,260],r:220,col:'255,210,110',a:.5,from:3}],tint:ph=>ph<1?'rgba(60,50,70,.3)':'rgba(255,200,110,.06)'});
   await black(['Las dos lanzas se juntan.','La ceniza se cae del rayo como la cáscara de un huevo.','Debajo nunca hubo oscuridad. Había un sol tapado. Un eclipse de diez años.']);
   await black(['Y el eclipse se rompe.'],'big');
+  await black(['La luz le sube a Cam por los brazos y le llega a la cabeza. El pelo negro se vuelve blanco desde la raíz, brillante como el mediodía. Las cejas también.','Cam abre los ojos. Ya no son oscuros. Son del color del sol.']);
+  S.f.solarOn=1;
   await black(['El asta se vuelve blanca y dorada. La punta se abre en una hoja de doce rayos. En el centro, la astilla vieja de la mella brilla como una brasa.','En el asta aparecen letras que nadie en el Coliseo sabe leer: ΑΠΟΛΛΩΝ.','Y veinte mil personas ven salir el sol en mitad de la tarde, encima de la arena. Igual que el día del cadalso.']);
   await mem.stop();
   S.f.lanza='apolo';S.f.apoloForm=1;
   const st=stats();S.hp=Math.min(st.hp,S.hp+Math.round(st.hp*.6));S.mp=st.mp;
-  await splash('cam',FORMA_SOL+' · La Lanza de Apolo');
+  await splash('cam',FORMA_SOL+' · Pelo de luz, ojos de sol');
   await N(`Cam despertó el ${FORMA_SOL}. La Lanza del Eclipse ahora es la Lanza de Apolo. El rayo negro desaparece: su magia ahora es luz solar.`);
   for(const o of newMoves()){sfx('lvl');await N(learnText(o))}
   await N('Ojo de Apolo rompe la coraza de los jefes y ve venir sus golpes. Mediodía reemplaza al Eclipse: cuesta menos vida, no le importa la defensa y cura al equipo.');
@@ -5561,7 +5571,8 @@ async function a5c17(){
   else await N('Melanie se tira de cabeza por la arena y lo atrapa a un palmo del suelo. Ni una gota.');
   await N('La Grieta se encoge. No se cierra. En el cielo queda una línea dorada, delgada como un pelo.');
   await N('Cam baja al suelo. Da tres pasos hacia la primera fila. Hacia el sombrero amarillo.');
-  await N('Y se desmaya.');
+  await N('Y se desmaya. Mientras cae, el pelo se le vuelve negro otra vez, de las puntas a la raíz.');
+  delete S.f.solarOn;
   gainExp(120,'Lord Crane, el Sol Negro');
   hideText();save();
 }
@@ -6393,6 +6404,623 @@ async function a6c14(){
 
 const ACT6=[a6c0,a6c1,a6c2,a6c3,a6ft1,a6c4,a6n1,a6c5,a6c6,a6ft2,a6c7,a6c8,a6n2,a6c9,a6c10,a6c11,a6c12,a6c13,a6c14];
 
+// ================= ACTO 7 =================
+
+// =====================================================================
+// ================= ACTO 7 · El examen final =======================
+// =====================================================================
+const A7TITULO='El examen final'; // título provisional (Camilo puede cambiarlo)
+const FORMA_TOTAL='Eclipse Total'; // nombre provisional de la evolución del Eclipse
+function a7(){return !!(S.f&&S.f.a7)}
+Object.assign(CH,{
+  isa:{n:'Isa Vael',c:'#9fe8b0',img:'gemelos'},
+  ivo:{n:'Ivo Vael',c:'#7ad0a0',img:'gemelos'},
+  voss:{n:'Inquisidor Halden Voss',c:'#e0c890',img:'examinador'},
+  vesper:{n:'Vesper Lark',c:'#b48cff',img:'encapuchado1'},
+  encap:{n:'???',c:'#b48cff',img:'encapuchado1'},
+  thane:{n:'Thane Holloway',c:'#ff9a5a',img:'encapuchado2'},
+  nyx:{n:'Nyx Sorrel',c:'#ff8ad8',img:'encapuchado2'},
+  erebo:{n:'El Maestro',c:'#d8c8ff',img:'encapuchado1'},
+  odileO:{n:'Odile Fenwick',c:'#bfe0ff',img:'odile'}
+});
+// retratos del Acto 7: uniforme original con poses nuevas (los que ya tienen ilustración)
+const A7P=new Set(/*A7P*/["cam", "mary", "vanessa", "alice", "melanie", "stephanie", "natalie", "felix", "odile", "cam_total", "isa_a7", "ivo_a7", "voss", "vesper", "thane", "nyx", "erebo", "odile_orden"]);
+for(const k of ['cam','mary','vanessa','alice','melanie','stephanie','natalie','felix','odile']){const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);
+  Object.defineProperty(CH[k],'img',{get(){if(a7()){if(k==='cam'&&S.f.solarOn)return g();if(A7P.has(k))return k+'_a7'}return g()},configurable:true})}
+for(const [k,img] of [['isa','isa_a7'],['ivo','ivo_a7'],['voss','voss'],['vesper','vesper'],['thane','thane'],['nyx','nyx'],['erebo','erebo'],['odileO','odile_orden']])
+  if(A7P.has(img)){Object.defineProperty(CH[k],'img',k==='ivo'?{get(){return (typeof A7START!=='undefined'&&S&&S.ch>=A7START+5)?img:'gemelos'},configurable:true}:{value:img,configurable:true,writable:true})}
+ASSETS.push(.../*A7ASSETS*/["mazmorra", "tribunal", "celda", "memorial", "muerte_isa", "total1", "total2", "eclipse_total", "orden_reunida", "celda_dibujo", "cam_a7_full", "mary_a7_full", "vanessa_a7_full", "alice_a7_full", "melanie_a7_full", "stephanie_a7_full", "natalie_a7_full", "felix_a7_full", "odile_a7_full", "cam_total_full", "isa_a7_full", "ivo_a7_full", "voss_full", "vesper_full", "thane_full", "nyx_full", "erebo_full", "odile_orden_full"]);
+function a7bg(name,fb){return ASSETS.includes(name)?name:fb}
+function A7SEQ(a){return a.filter(([f,n])=>ASSETS.includes(n))}
+
+Object.assign(LOOK,{
+  odile:{skin:'#f6e0d2',hair:'#bfe0ff',hair2:'#eef6ff',style:'long',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',chest:'#eef0f6',badge:'#f2c14e',dress:'#1c2550',dress2:'#141b3d',trim:'#c8d0e0',boot:'#121018',wpn:'sword',eye:'#3a7ad0'},
+  ivo:{skin:'#f0d4bc',hair:'#2a6a4a',hair2:'#7ad0a0',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#9fe8b0',chest:'#eef0f6',badge:'#9fe8b0',legs:'#141b3d',boot:'#121018',wpn:'chain',eye:'#2a8a5a'},
+  nyx:{skin:'#f2dcd8',hair:'#c86aff',hair2:'#ff8ad8',style:'long',top:'#1a1020',top2:'#0e0814',sleeve:'#1a1020',dress:'#2a1438',dress2:'#1a0c24',trim:'#ff8ad8',boot:'#0e0814',wpn:'orb',orb:'#ff7ad8',eye:'#ff7ad8'},
+  vesper:{skin:'#e8d0c4',hair:'#14101c',hair2:'#8a4dff',style:'short',top:'#120c1a',top2:'#08050e',chest:'#2a1a3a',sleeve:'#120c1a',legs:'#08050e',belt:'#8a4dff',cape:'#05030a',boot:'#05030a',wpn:'orb',orb:'#8a4dff',eye:'#b48cff'},
+  thane:{skin:'#d8a07a',hair:'#c8502a',style:'short',top:'#1a1410',top2:'#0e0a08',chest:'#3a2a20',sleeve:'#d8a07a',legs:'#1a1410',belt:'#ff9a5a',cape:'#0a0608',boot:'#0a0608',wpn:'staff',eye:'#ff9a5a'}
+});
+Object.assign(FOES,{
+  golemp:{n:'Gólem de práctica',hp:200,atk:40,def:18,exp:110,spr:'golem',sc:1.7,weak:'mag',tier:'common',moves:[
+    {n:'Puño de examen',pow:1.1,acc:92,w:5},{n:'Pisotón',pow:1.3,acc:84,fx:{st:'stun',ch:25},w:2},{n:'Runa de defensa',buff:'atk',w:1}]},
+  odile7:{n:'Odile Fenwick',hp:420,atk:40,def:17,exp:300,spr:'odile',sc:2.6,human:1,fem:1,tier:'duel',bigN:'Corona de Escarcha',moves:[
+    {n:'Estoque de hielo',pow:1.1,acc:95,w:5},{n:'Tres agujas',pow:.55,acc:92,hits:3,fx:{st:'bleed',ch:25},w:2},{n:'Suelo helado',fx:{st:'accDown',ch:70},w:2},{n:'Estocada de honor',pow:1.8,acc:76,w:2},{n:'Saludo de esgrima',buff:'atk',w:1}]},
+  ivo7:{n:'Ivo Vael',hp:380,atk:40,def:16,exp:240,spr:'ivo',sc:2.6,human:1,tier:'duel',bigN:'Cadena del Hermano',moves:[
+    {n:'Cadena',pow:1.1,acc:92,fx:{st:'bleed',ch:25},w:5},{n:'Golpe ciego',pow:1.7,acc:70,w:3},{n:'Grito',fx:{st:'defDown',ch:70},w:2}]},
+  nyx7:{n:'Nyx Sorrel',hp:420,atk:41,def:15,exp:320,spr:'nyx',sc:2.6,human:1,fem:1,weak:'fis',tier:'elite',moves:[
+    {n:'Espejo roto',pow:1,acc:94,w:5},{n:'Cara conocida',fx:{st:'accDown',ch:80},w:3},{n:'Tres Nyx',pow:.5,acc:90,hits:3,w:2},{n:'Susurro',pow:.8,acc:92,drainPm:6,w:2}]},
+  vesper1:{n:'???',hp:900,atk:42,def:17,exp:0,spr:'vesper',sc:2.6,human:1,tier:'boss',moves:[
+    {n:'Rayo negro',pow:1.1,acc:93,fx:{st:'stun',ch:15},w:5},{n:'Ceniza en los ojos',fx:{st:'accDown',ch:80},w:2},{n:'Trueno sin sol',pow:1.6,acc:80,w:2}]},
+  vesper2:{n:'Vesper Lark',hp:1600,atk:44,def:18,exp:900,spr:'vesper',sc:2.6,human:1,tier:'boss',bigN:'Noche Sin Sol',moves:[
+    {n:'Rayo negro',pow:1.1,acc:93,fx:{st:'stun',ch:15},w:5},{n:'Lluvia de rayos',pow:.5,acc:90,hits:3,w:2},{n:'Ceniza en los ojos',fx:{st:'accDown',ch:80},w:2},{n:'Beber la luz',pow:.9,acc:90,drainPm:8,w:2},{n:'Trueno sin sol',pow:1.7,acc:80,w:2}]},
+  thane7:{n:'Thane Holloway',hp:1700,atk:45,def:20,exp:900,spr:'thane',sc:3,human:1,tier:'boss',bigN:'Martillo de Hollín',moves:[
+    {n:'Martillazo',pow:1.2,acc:90,w:5},{n:'Temblor',pow:.7,acc:95,fx:{st:'stun',ch:35},w:2},{n:'Humo de forja',fx:{st:'accDown',ch:70},w:2},{n:'Embestida',pow:1.8,acc:72,w:2},{n:'Rugido',buff:'atk',w:1}]}
+});
+Object.assign(TIER,{golemp:'common',odile7:'duel',ivo7:'duel',nyx7:'elite',vesper1:'boss',vesper2:'boss',thane7:'boss'});
+
+// ---------- la evolución del Eclipse: Eclipse Total (la luna tapa al sol y aparece la corona)
+Object.assign(MOVES,{
+  estocada4:{n:'Estocada Corona',kind:'fis',pow:.92,hits:3,acc:96,pm:0,fx:{st:'bleed',ch:25},d:'Tres golpes · puede sangrar'},
+  ojoEclipse:{n:'Ojo del Eclipse',kind:'mag',pow:1.9,acc:100,pm:4,sol:1,breakWard:1,see:1,fx:{st:'defDown',ch:100},d:'Rompe corazas · ve venir el golpe'},
+  rayoCorona:{n:'Rayo de la Corona',kind:'mag',pow:3.5,acc:93,pm:8,sol:1,fx:{st:'stun',ch:45},d:'Rayo negro y dorado · 45% de aturdir'},
+  carroNoche:{n:'Carro de Medianoche',kind:'fis',pow:3.9,acc:86,pm:6,sol:1,fx:{st:'atkDown',ch:70},d:'Carga · baja su ataque'},
+  eclTotal:{n:FORMA_TOTAL,kind:'mag',pow:6.6,acc:96,pm:0,hpCost:.06,ec:1,d:'Ignora defensa · rompe corazas · cuesta poca vida'}
+});
+{const _cm=camMoves;camMoves=function(){if(S.f&&S.f.eclTotal)return['estocada4','ojoEclipse','rayoCorona','carroNoche'];return _cm()}}
+{const _st=stats;stats=function(L){const s=_st(L);if(S&&S.f&&S.f.eclTotal){s.hp+=14;s.mp+=6;s.atk+=3;s.mag+=3;s.def+=1}return s}}
+
+function a7defaults(){
+  S.f.act=7;S.eclipse=true;S.f.uni=true;S.f.stUni=1;S.f.verano=0;S.f.nat=1;S.f.felixIn=true;S.f.a7=1;
+  if(S.f.lanza!=='apolo'||!S.f.apoloForm){if(S.lv<=1){S.lv=31;S.exp=0}S.f.lanza='apolo';S.f.apoloForm=1;S.f.mAwake=1;S.f.vAwake=1;S.f.aAwake=S.f.aAwake||1;S.f.melAwake=S.f.melAwake||1;
+    S.f.rtVanessa=S.f.rtVanessa||'amiga';S.f.rtMary=S.f.rtMary||'amiga';S.f.rtSteph=S.f.rtSteph||'libre';S.f.rtAlice=S.f.rtAlice||'amiga';S.f.rtMelanie=S.f.rtMelanie||'amiga';
+    for(const k of['mary','alice','vanessa','melanie','stephanie'])S.aff[k]=Math.max(S.aff[k]||0,24);S.aff.natalie=Math.max(S.aff.natalie||0,22);S.aff.felix=Math.max(S.aff.felix||0,18)}
+  S.f.yvelCurada=1;S.f.casaNueva=1;
+  for(const k in S.f)if(/^(playa|eclTotal|solarOn|a7\w+|pa_.*|paN|paV)$/.test(k)&&k!=='a7')delete S.f[k];
+  S.pot=Math.max(S.pot,3);heal();save();
+}
+// Cam pelea solo todo el acto: los textos de levantarse no traen a nadie
+const SOLO=['Nadie viene a levantarlo. Cam apoya la lanza en el piso y se levanta solo.','Cam escupe ceniza. Nadie le tiende la mano. Se la tiende él mismo, a la lanza. Arriba.','Cae. Cuenta hasta tres, como le enseñó Melanie. Ella no está. Igual cuenta. Arriba.'];
+function solo(){return SOLO[Math.floor(Math.random()*SOLO.length)]}
+
+// ---------- el sigilo de la torre: sin ayuda de nadie (Cam aprende las rondas solo)
+const SNEAK7=(()=>{const W=SNEAK4.map[0].length;return{id:'torre7',hud:'Torre de los Examinadores',
+  map:SNEAK4.map.map(r=>r.split('').reverse().join('')),
+  guards:SNEAK4.guards.map(g=>({path:g.path.map(([x,y])=>[W-1-x,y]),v:g.v})),goalHud:'Busca el cuarto de Isa',firstTxt:'Primero el cuarto de Isa, al fondo.'}})();
+
+// ---------- la Mazmorra de Prueba (plataformas): piedra de examen con cristales de colores
+const PA_MAP={map:CU_MAP.map.slice()};
+const PLAT_PRUEBA={id:'pprueba',pre:'pa_',theme:'tower',bg:'mazmorra',cls:'',hud:'Marcas',vflag:'paV',set:n=>{S.f.paN=n},foes:{w:'golemp',s:'golemp',A:'golemp'},mr:40,map:PA_MAP.map};
+
+// ---------- examen escrito
+async function examenEscrito(){
+  const Q=[
+    ['¿Cómo se llama la transformación solar que despertó Cam en el Coliseo?',[FORMA_SOL,'Corona Blanca','Sol de Plata'],0],
+    ['La Noche de Ceniza, ¿quiénes firmaron el Rito de Cierre de la Grieta?',['Aldric Drake, Iria Jace y Morwen Vale','Lord Crane y el arzobispo Caius','El rey y la reina Rosalind'],0],
+    ['¿Qué aparece en la tinta de la Orden Darkness bajo el sol del mediodía?',['Un sol negro','Una luna roja','Nada: es tinta común'],0],
+    ['¿Cuántas tablas tenía el Pacto de la Orilla?',['Tres','Cinco','Una sola, partida en dos'],0],
+    ['Pregunta extra del examinador: «¿Qué es lo más peligroso en una mazmorra?»',['Separarse del equipo','Los gólems','El examinador'],0]];
+  let ok=0;
+  for(const [q,opts,c] of Q){await N(q);const ord=opts.map((t,i)=>i).sort(()=>Math.random()-.5);
+    const i=await choose(ord.map(j=>opts[j]));if(ord[i]===c){ok++;sfx('ok')}else sfx('bad')}
+  return ok}
+
+// ---------- las ilusiones de Nyx: ¿cuál es la de verdad?
+async function ilusiones(){
+  const R=[
+    {k:'mary',t:'Tres Marys en el pasillo. Las tres con el mismo copo de hielo en la mano.',o:['«Cam. Contaste los pasos en voz alta. Toda la canción.»','«Nunca te quise ver. Me dabas lástima.»','«Vete. Solo das problemas.»']},
+    {k:'vanessa',t:'Tres Vanessas apoyadas en tres columnas. Tres colmillos.',o:['«Si alguien se va a desangrar en esta pelea, que sea el otro.»','«Ya me aburrí de ti, Drake.»','«Te dejé solo porque me convenía.»']},
+    {k:'melanie',t:'Tres Melanies con la espada en alto.',o:['«Cuenta hasta tres. Y arriba.»','«Un Drake nunca va a ser un Ashcroft.»','«Pelea solo. Te lo mereces.»']},
+    {k:'stephanie',t:'Tres Stephanies con el pelo rosa revuelto.',o:['«¡Rompí la vitrina con el codo! ¡Me duele mucho!»','«Una princesa no se junta con pobres.»','«Papá tenía razón contigo.»']}];
+  let ok=0;
+  for(const r of R){await N(r.t);await N('Dos son de humo. Una dice algo que solo ella diría.');
+    const ord=[0,1,2].sort(()=>Math.random()-.5);
+    const i=await choose(ord.map(j=>r.o[j]));const right=G.auto&&!G.pick?true:ord[i]===0;if(G.auto&&!G.pick&&typeof chEl!=='undefined')chEl.hidden=true;
+    if(right){ok++;sfx('ok');flash();await N(`La lanza atraviesa a las otras dos. El humo se deshace en chispas rosadas. La que queda le sonríe a Cam un segundo... y también se deshace. Pero esa sonrisa era de ${CH[r.k].n.split(' ')[0]}.`)}
+    else{sfx('bad');shake();const d=Math.round(stats().hp*.1);S.hp=Math.max(1,S.hp-d);await N(`La lanza atraviesa humo. La de verdad nunca estuvo. Una risa le corta la mejilla a Cam: pierde ${d} PV.`)}
+  }
+  return ok}
+
+// ---------- el Tribunal: presentar pruebas
+const PRUEBAS7={diario:'El diario de Isa',cristal:'El registro de cristal de la puerta',quemadura:'Las muestras de quemadura',mascara:'La máscara de Vesper',altar:'El libro del altar',ivo:'El testimonio de Ivo'};
+async function juicio7(){
+  const has=k=>({diario:S.f.a7diario,cristal:S.f.a7cristal,quemadura:S.f.a7quema,mascara:1,altar:1,ivo:S.f.a7ivo})[k];
+  const steps=[
+    {t:'Isa Vael murió de un rayo negro. Señor Drake: hasta hace un año, el único alumno de esta academia con rayo negro era usted.',ok:'quemadura',
+     good:async()=>{await N('Cam pone dos frascos de vidrio sobre la mesa. En uno, polvo de oro: lo que deja su Rayo Solar en la piedra. En el otro, ceniza gris, fría, que se mueve sola.');await say('cam','Mi rayo ya no es negro. Este es de Isa. Este no es mío.')}},
+    {t:'Usted estaba solo con ella. Nadie más entró a ese pasillo.',ok:'cristal',
+     good:async()=>{await N('Cam proyecta el registro de cristal de la puerta. Cuatro firmas entran a la mazmorra a las tres. Cam, Isa, Ivo... y una cuarta. Donde debería ir el nombre, hay un sol negro.');await say('voss','...Una cuarta firma.')}},
+    {t:'¿Y qué hacía una alumna de segundo año en un pasillo que no está en el mapa?',ok:'diario',
+     good:async()=>{await N('Cam abre el diario de Isa en la última página. Un mapa dibujado a mano, con una puerta que no existe en ningún plano. Al lado, un sol negro y una frase subrayada dos veces: «Mañana se lo cuento a Ivo.»')}},
+    {t:'Un diario se puede escribir. Una firma se puede borrar. Necesito un culpable que respire.',ok:'mascara',
+     good:async()=>{await N('Cam saca la máscara rota de Vesper y la pone bajo la ventana alta. Es mediodía. El sol le cae encima.');flash();sfx('seal');
+       await N('En la frente de la máscara, donde no había nada, aparece un sol negro. La tinta de la Orden Darkness. La misma de los papeles del Coliseo.')}},
+    {t:'La Orden Darkness cayó con Lord Crane. Está en un calabozo del palacio. Eso que trae es un recuerdo de feria.',ok:'altar',
+     good:async()=>{await N('Cam abre el libro del altar. Nombres de alumnos, de profesores, de nobles. Fechas de exámenes. Y en la última página, en tinta fresca: «Vael, I. — Vio la puerta.»');await N('Un murmullo recorre el Tribunal. Varios examinadores se miran las manos.')}},
+    {t:'Todo esto lo pudo traer usted mismo, señor Drake.',ok:'ivo',
+     good:async()=>{await N('Ivo Vael se pone de pie en el fondo de la sala.');await say('ivo','Yo lo acusé. Y me equivoqué. Mi hermana iba a contarme algo esa mañana y no la dejé hablar. Cam fue el único que siguió buscando lo que ella vio. Solo. Mientras yo le gritaba.')}}];
+  let ok=0;const all=Object.keys(PRUEBAS7);
+  for(const s of steps){
+    await say('voss',s.t);
+    const pool=all.filter(k=>k!==s.ok).sort(()=>Math.random()-.5).slice(0,2);const opts=[s.ok,...pool].sort(()=>Math.random()-.5);
+    await N('¿Qué presenta Cam?');
+    const i=G.auto&&!G.pick?opts.indexOf(s.ok):await choose(opts.map(k=>'Presentar: '+PRUEBAS7[k]+(has(k)?'':' (incompleto)')));
+    if(G.auto&&!G.pick&&typeof chEl!=='undefined')chEl.hidden=true;
+    if(opts[i]===s.ok&&has(s.ok)){ok++;sfx('ok');await s.good();toast(['El Tribunal duda','El Tribunal escucha','El Tribunal murmura','El Tribunal se inclina hacia adelante','El Tribunal empieza a creer','El Tribunal entero en silencio'][Math.min(5,ok-1)],2200)}
+    else if(opts[i]===s.ok){sfx('ok');await s.good();await N('La prueba está incompleta, pero alcanza para que Voss se calle un momento.')}
+    else{sfx('bad');await N(`Cam presenta ${PRUEBAS7[opts[i]].toLowerCase()}. Voss ni lo mira. No es lo que hacía falta.`);await N('Cam respira. Nadie le sopla la respuesta. Busca otra vez en la carpeta.');await s.good()}
+  }
+  return ok}
+
+
+// ---------- 0. Otoño en la Casa de los Faroles
+async function a7c0(){
+  a7defaults();music('hogar');
+  await black(['ACTO 7',A7TITULO],'big',1);
+  await black(['Otoño.','Tres meses después de la Isla Caracola, en Solmira caen las hojas.','En la Academia empiezan los exámenes finales del año.'],'',1);
+  await bg(a7bg('casa_familia','casa_nueva'),'gold');
+  await N('La Casa de los Faroles. Cocina con ventana grande, olor a pan. En la pared, enmarcada, la orden del rey que dice que Aldric Drake era inocente. Mamá la limpia todos los días aunque no tenga polvo.');
+  await say('yvel','¡Hermano! ¡Hoy es el examen! ¡Te hice un amuleto! Es un sol. Bueno, parece un huevo frito. Pero es un sol.');
+  await say('mama','Cam. El uniforme de siempre te queda chico de hombros. Te lo agrandé anoche. Creciste. Ya ni me había dado cuenta.');
+  await N('Cam se mira en el espejo del pasillo. El chico flaco de las Goteras ya no está. El que lo mira de vuelta tiene la espalda de su padre.');
+  const i=await choose(['«Gracias, mamá. Vuelvo con nota.»','Guardar el huevo frito de Yvel en el bolsillo del pecho','«Si no vuelvo a la cena, es que Melanie me sigue entrenando.»']);
+  if(i===1){S.f.a7amuleto=1;await say('yvel','¡En el del pecho! ¡Ahí no se pierde! ¡Es el bolsillo del corazón!')}
+  if(i===2)await say('mama','Dile a esa muchacha que te devuelva entero.');
+  hideText();save();
+}
+
+// ---------- 1. Los exámenes finales
+async function a7c1(){
+  await bg('patio','gold');music('academia');
+  await N('El patio de la Academia de Solmira, alfombrado de hojas naranjas. Desde el Coliseo, la gente se para a mirar a Cam cuando pasa. Algunos lo saludan. Un niño de primer año le pide que le firme el cuaderno.');
+  await say('stephanie','Drake. Firmaste un cuaderno. Te vi. Ya eres insoportable oficialmente.');
+  await say('natalie','Déjalo. Mañana le piden la firma para una petición y aprende lo que es la política.');
+  await say('melanie','Exámenes finales. Escrito, duelo y la Mazmorra de Prueba. Si sacas menos que yo en el duelo, entrenas conmigo todo el invierno.');
+  await say('vanessa','Eso es un castigo para ti o para él, Ashcroft. No queda claro.');
+  await say('mary','Yo estudié las cinco escuelas de runas. Si quieren, les presto mis apuntes. Tienen dibujitos.');
+  await say('alice','Yo recé por todos. Hasta por Felix.');
+  await say('felix','¿Por qué «hasta»? ¿Qué tiene de malo rezar por mí primero?');
+  await bg('salon','gold');
+  await say('vale','Alumnos. El examen final de este año tiene tres partes. Escrito. Duelo de esgrima mágica. Y la Mazmorra de Prueba, en equipos de tres sorteados. Nadie elige con quién baja.');
+  await N('La directora mete la mano en una urna de cristal. Saca tres papeles.');
+  await say('vale','Equipo siete. Cam Drake. Isa Vael. Ivo Vael.');
+  await say('isa','¡Los gemelos con el campeón! ¡Ivo, nos tocó el campeón! Ya podemos aprobar durmiendo.');
+  await say('ivo','Tú no duermes en las mazmorras. Tú dibujas mapas. Y te pierdes en los mapas que dibujas.');
+  await say('isa','Me pierdo a propósito. Así encuentro cosas que no están en el mapa. Es un método, Ivo.');
+  await N('Isa Vael tiene el pelo verde, una cadena con runas en la muñeca y un cuaderno de cartografía lleno de pasillos dibujados con tinta de colores. Se sienta al lado de Cam como si lo conociera de toda la vida.');
+  await say('isa','Drake. Cuando salgamos, me firmas el mapa. El de la mazmorra. Quiero ser la primera cartógrafa del reino con mapa firmado por el campeón.');
+  const i=await choose(['«Trato hecho. Pero el mapa lo firmamos los tres.»','«Si me pierdo por tu culpa, lo firmo con barro.»','«¿Por qué te gustan tanto los mapas?»']);
+  if(i===0){S.f.a7firma=1;await say('ivo','...Bueno. Los tres.');await N('Ivo lo dice serio. Pero se le escapa media sonrisa.')}
+  if(i===1)await say('isa','¡Con barro vale igual! ¡Es una firma de mazmorra!');
+  if(i===2){await say('isa','Porque un mapa es una promesa. Dice: «Aquí hay algo y yo lo vi primero.» Mi papá dibujaba mapas de minas. Nunca le pusieron el nombre a ninguno.');S.f.a7mapa=1}
+  await N('El resto de la mañana, Cam tiene un rato libre antes del escrito.');
+  await N('¿Con quién pasa ese rato?');
+  const ks=['mary','vanessa','alice','melanie','stephanie','natalie'];
+  const j=await choose(ks.map(k=>CH[k].n));const k=ks[j];S.f.a7rato=k;
+  const L={mary:['Mary le enseña sus apuntes. Tienen dibujitos de verdad: una runa de fuego con cara de enojada, una de agua llorando.','«Si te pones nervioso en el escrito, piensa en la runa llorona. A mí me funciona.»'],
+    vanessa:['Vanessa le roba la manzana del almuerzo, le da un mordisco y se la devuelve.','«Ahora está bendecida. Una mordida de Baltimore da suerte. O mala suerte. Nunca me acuerdo.»'],
+    alice:['Alice le cose un botón que tenía flojo en la manga. No le pidió permiso. Ya lo estaba cosiendo cuando Cam se dio cuenta.','«Un campeón con un botón suelto es una vergüenza para el reino. Y para mí.»'],
+    melanie:['Melanie lo hace practicar la guardia baja veinte veces en el pasillo. La gente pasa y los mira.','«Si en el duelo bajas el codo, te lo levanto yo. Con la espada.»'],
+    stephanie:['Stephanie le pregunta cuarenta cosas seguidas sobre el examen escrito. Cam no sabe ninguna.','«¿Cómo que no sabes? ¿Qué hacías en clase? ¡No me mires así! ¡Yo tampoco sé!»'],
+    natalie:['Natalie le presta un libro de leyes con las esquinas dobladas en los artículos que habla de exámenes.','«Artículo doce: si el examinador se equivoca, el alumno puede apelar. Úsalo. Los examinadores se equivocan mucho.»']};
+  await bg('patio','gold');await N(L[k][0]);await say(k,L[k][1]);aff(k,4);
+  hideText();save();
+}
+
+// ---------- 2. El examen escrito
+async function a7c2(){
+  await bg('aula','gold');music('aula');
+  await N('Aula Mayor. Doscientos pupitres, doscientas plumas, un reloj de arena del tamaño de una persona. El examinador da la vuelta al reloj.');
+  await say('ex','Cinco preguntas. Sin hablar. Sin magia. Sin copiar a la señorita Jace, señor Drake. La estoy viendo.');
+  const ok=await examenEscrito();S.f.a7escrito=ok;
+  gainExp(ok*25,`Examen escrito: ${ok} de 5`);
+  await say('ex',ok>=5?'Cinco de cinco. Señor Drake, ¿quién es usted y qué hizo con el alumno que dormía en mi clase?':ok>=3?`${ok} de 5. Aprobado.`:`${ok} de 5. Aprobado por un pelo. Agradézcalo al pelo.`);
+  await N('En la fila de al lado, Isa le muestra su hoja: en el margen dibujó un mapa del aula, con una flecha que apunta a Cam y dice «campeón dormido».');
+  hideText();save();
+}
+
+// ---------- 3. El duelo de examen
+async function a7c3(){
+  await bg('arena','gold');music('duelo');
+  await N('El duelo es en la arena de la Academia, con las gradas llenas. A cada alumno le toca un rival de la Clase de Honor.');
+  await say('vale','Cam Drake contra Odile Fenwick.');
+  await N('Murmullo en las gradas. Odile Fenwick: diecinueve años, pelo azul hielo trenzado hasta la cintura, tres veces campeona de esgrima de la Academia. Baja a la arena con el estoque al hombro.');
+  await say('odile','Por fin. Te vi en el Coliseo, Drake. Todo el mundo te vio. Pero en el Coliseo tenías un ejército detrás.');
+  await say('odile','Aquí es un estoque contra una lanza. Sin nadie que te tire una cuerda. Así se mide la gente.');
+  await say('cam','Entonces mídeme.');
+  await say('odile','Me gusta. Sin trucos. Si me vas a ganar, gáname de frente.');
+  const won=await battle({foe:'odile7',music:'duelo',rule:'Duelo de examen: sin pociones. Cam pelea solo.',noPot:true,intro:'¡Odile Fenwick saluda con el estoque!',endText:'Odile baja el estoque y se ríe, sin aire.'});
+  S.f.a7duelo=won?1:0;
+  if(won){gainExp(120,'Duelo de examen ganado');aff('odile',5);await say('odile','Bien. Muy bien. Nadie me ganaba desde los dieciséis. Te va a costar caro, Drake: ahora quiero la revancha.')}
+  else{heal();gainExp(60,'Duelo de examen');aff('odile',3);await say('odile','No te preocupes. Aprobaste. A mí no me gana nadie desde los dieciséis. Pero casi, Drake. Casi.')}
+  await N('Odile le tiende la mano. Tiene los dedos fríos de verdad, como si vinieran de la nieve.');
+  await say('melanie','(desde las gradas) ¡El codo, Drake! ¡Te dije el codo!');
+  heal();hideText();save();
+}
+
+// ---------- 4. La Mazmorra de Prueba
+async function pruebaPick(n){
+  await bg('mazmorra','');music('prueba');
+  if(n===1){await N('Una pared de piedra con flechas de tiza de colores: las marcas de los examinadores. Isa las copia en su cuaderno, una por una.');
+    await say('isa','Verde: por aquí se sale. Rojo: trampa. Azul: gólem. ¿Y esta? Esta no es de ningún color de los examinadores.')}
+  if(n===2){await N('En una esquina, rayada con algo filoso, una marca chiquita. Un círculo negro relleno, con rayos.');
+    await say('isa','Ivo, mira. Esto no lo hizo un examinador.');await say('ivo','Lo hizo algún alumno aburrido. Sigue caminando, Isa.');await N('Isa no sigue caminando. Dibuja la marca en su cuaderno y la encierra en un círculo dos veces.')}
+  if(n===3){await N('El pasillo se abre en una sala alta con cristales azules y rosados en el techo. Es bonita. Demasiado bonita para un examen.');
+    await say('isa','Según mi mapa, aquí debería haber una pared. Y no hay pared. Hay una puerta. ¿Ustedes ven una puerta?')}
+  hideText()}
+async function pruebaV(){
+  await N('Un gólem de práctica dormido en un nicho, con un cartel colgado del cuello: «NO DESPERTAR. ES DEL EXAMEN DEL AÑO QUE VIENE.»');
+  await say('ivo','Isa. No.');await say('isa','No iba a hacer nada.');await N('Isa le pega un sticker de estrella en la frente al gólem. El gólem no se despierta. Isa está feliz el resto del pasillo.');hideText()}
+async function a7c4(){
+  await bg('mazmorra','');music('prueba');
+  await N('La Mazmorra de Prueba, debajo de la Academia. Piedra blanca, cristales de colores que dan luz, flechas de tiza de los examinadores. Una campana marca el tiempo.');
+  await say('ex','Equipo siete. Una hora. Salida por la puerta verde. Si se separan, toquen la runa de rescate de la muñeca. Buena suerte, campeón.');
+  await say('isa','¡Vamos! Ivo adelante, yo en el medio dibujando, Drake atrás por si algo nos persigue.');
+  await say('ivo','¿Por qué el campeón va atrás?');await say('isa','Porque si algo nos persigue, prefiero que lo encuentre a él.');
+  toast('Cruza la Mazmorra de Prueba. ◀ ▶ para moverte, ⤒ para saltar. Pisa a los gólems pequeños',4600);
+  heal();S.pot=Math.max(S.pot,3);save();
+  await platformer({
+    fight:async k=>{bgEl.style.backgroundImage='url(assets/mazmorra.jpg)';bgEl.className='';const ok=await battle({foe:k,music:'combate7'});if(!ok){heal();await N('El gólem se detiene: es de práctica, tiene un seguro. Isa le pega una estrella en la frente a Cam. «Para que te acuerdes de no perder.»');hideText()}return ok},
+    pick:pruebaPick,v:pruebaV
+  },PLAT_PRUEBA);
+  await bg('mazmorra','');music('tension');
+  await N('Al final del pasillo, la puerta verde. Y, a la izquierda, en la sala de los cristales, la otra puerta. La que según el mapa de Isa no existe.');
+  await say('isa','Dos minutos. Le echo un vistazo y la dibujo. Dos minutos, Ivo.');
+  await say('ivo','Isa...');
+  await N('El piso hace clic debajo de las botas de Cam.');
+  flash();shake();sfx('big');
+  await N('Una losa entera se hunde. Cam cae por un tobogán de piedra, a oscuras, gritando. Arriba se oye a Isa gritar su nombre. Después, la losa se cierra.');
+  await bg('mazmorra','noche');music('combate7');
+  await N('Una sala redonda, más abajo. Sin cristales. En las paredes, cuatro gólems de práctica se despiertan a la vez. Ninguno tiene el cartel de «del año que viene».');
+  await say('cam','(tocando la runa de rescate de la muñeca) ...No funciona. Claro que no funciona.');
+  await fightUntilWin({foe:'golemp',mercy:1,music:'combate7',hpMul:1.6,atkMul:1.1,intro:'¡Los gólems de práctica rodean a Cam!',rule:'Cam está solo: no hay compañeros ni nadie que lo cure.',endText:'El último gólem se desarma en piedritas.'},solo());
+  gainExp(90,'Solo contra los gólems');
+  hideText();save();
+}
+
+// ---------- 5. Rayos negros
+async function a7c5(){
+  await bg('mazmorra','noche');music('tension');
+  await N('Cam sube por una escalera de servicio, corriendo. Arriba se oye algo que no es un gólem.');
+  await N('Un trueno. Seco. Sin lluvia.');
+  await N('Cam conoce ese sonido. Lo hizo él, durante años, antes de tener el sol.');
+  await bg('mazmorra','');
+  shake();sfx('zap');
+  await N('La sala de los cristales. La puerta que no existía está abierta, y del otro lado solo hay oscuridad. Una figura con capucha negra, de espaldas, con la mano levantada. De la mano le salen rayos negros.');
+  await say('encap','...');
+  await N('La figura se da vuelta apenas. Una máscara blanca, lisa, sin cara. Después da un paso hacia atrás, a la oscuridad, y la puerta se cierra sola. Ya no hay puerta. Hay pared.');
+  await N('Y en el piso, entre los cristales, Isa.');
+  music('triste');
+  const mem=escenaFondo(a7bg('muerte_isa','mazmorra'),{parts:'petal',nParts:50,look:[[640,380,1.25],[640,360,1.12],[640,340,1.3],[640,360,1.05]],glow:[{p:[640,360],r:240,col:'255,214,140',a:.35,from:1}],tint:ph=>ph<2?'rgba(40,30,70,.18)':'rgba(255,210,150,.08)'});
+  await black(['Cam se tira al piso y la levanta en brazos. Isa está tibia. Tiene marcas oscuras en el uniforme, como raíces de ceniza, donde la tocó el rayo.','Cam le pone la mano en el pecho y llama al sol. La luz sale, dorada, y la envuelve entera.','Isa abre los ojos. Lo reconoce. Sonríe un poco.']);
+  await black(['«...Drake. La puerta... está en el mapa. Mi mapa.»','«Había un sol... negro...»','«Dile a Ivo... que no me perdí.»']);
+  await black(['La luz de Cam sigue encendida un rato largo.','Isa ya no la ve.'],'big');
+  await mem.stop();
+  await bg('mazmorra','noche');music('soledad');
+  await N('Pasos. Muchos. La puerta verde se abre de golpe. Ivo, los examinadores, la directora Vale.');
+  await say('ivo','¿Isa? ...¿Isa?');
+  await N('Ivo ve lo mismo que ven todos. A Cam de rodillas, con Isa en los brazos. Las marcas negras. Y las manos de Cam manchadas de ceniza.');
+  await say('ex','Rayo negro. Eso es rayo negro. Todos lo vimos en el torneo de su primer año.');
+  await say('ivo','¡¿QUÉ LE HICISTE?! ¡¡ERA MI HERMANA!! ¡¡TÚ ESTABAS ATRÁS!! ¡¡TÚ IBAS ATRÁS!!');
+  const i=await choose(['«No fui yo. Había alguien más. Con máscara.»','No decir nada. No soltar a Isa.','«Ivo. Me dijo que te dijera que no se perdió.»']);
+  S.f.a7frase=i;
+  if(i===0)await say('ex','Aquí no hay nadie más, señor Drake. Hay una pared.');
+  if(i===1)await N('Cam no puede hablar. No suelta a Isa hasta que la directora Vale se arrodilla a su lado y le abre los dedos uno por uno, con mucho cuidado.');
+  if(i===2){await N('Ivo se queda quieto. Por un segundo, parece que va a creerle. Después se tapa la cara con las dos manos.');await say('ivo','No uses su voz. No te atrevas a usar su voz.')}
+  await say('vale','Que nadie toque nada. Cam Drake, venga conmigo. Ahora.');
+  hideText();save();
+}
+
+// ---------- 6. El Tribunal Académico
+async function a7c6(){
+  await bg(a7bg('tribunal','consejo'),'');music('juicio');
+  await N('Esa misma noche. La Sala del Tribunal Académico, alta, con vitrales de colores que de noche se ven negros. Doce examinadores con toga. En el centro, un hombre que no es de la Academia.');
+  await say('voss','Inquisidor Halden Voss, de la Corona. Me mandaron porque hay una alumna muerta y un campeón con las manos sucias.');
+  await say('voss','No me importa el Coliseo, señor Drake. No me importa su padre. Me importa esto.');
+  await N('Voss deja sobre la mesa un frasco con la ceniza que le rasparon a Cam de las manos.');
+  await say('voss','Rayo negro. Hasta hace un año, usted lo tenía. Todo el reino lo vio. Y ahora que hay un muerto por rayo negro, usted dice que ya no lo tiene. Qué conveniente.');
+  await say('cam','Había alguien más. Con capucha y máscara. Salió por una puerta que ahora es pared.');
+  await say('voss','Una puerta que es pared. Un hombre sin cara. Muy poético. Los poetas también van a la horca.');
+  await say('vale','Inquisidor. Este chico salvó el reino.');
+  await say('voss','Por eso tiene siete días y no uno, directora. Siete días en la Torre de los Examinadores. Al octavo, lo llevo a la capital. Y allá no hay Coliseo que lo aplauda.');
+  await N('Cam piensa en su padre. Diez años atrás, también hubo una orden firmada en una noche. También hubo una capital.');
+  await say('voss','Una cosa más. Los compañeros del acusado quedan apartados como testigos. Nadie le habla. Nadie lo visita. Nadie le pasa nada. La que lo haga, queda acusada con él.');
+  await N('En el fondo de la sala, las chicas. Mary con los puños cerrados. Vanessa con los ojos rojos de rabia. Melanie con la mano en la espada. Alice rezando con los labios.');
+  await say('stephanie','¡Esto es ridículo! ¡Soy una princesa! ¡Puedo...!');
+  await say('voss','Usted, Alteza, y su hermana se van esta noche al palacio. Lo ordenó el Consejo. El rey firmó.');
+  await say('natalie','(muy bajo) Esta vez, por lo menos, lo leyó.');
+  await N('Dos guardias se llevan a Cam por el pasillo. Cuando pasa al lado de Ivo, Ivo no lo mira.');
+  hideText();save();
+}
+
+// ---------- 7. La primera noche en la torre
+async function a7c7(){
+  await bg(a7bg('celda','torre'),'noche');music('soledad');
+  await N('La Torre de los Examinadores. Un cuarto redondo, una cama, una mesa, una ventana con barrotes por donde entra la luna. La lanza de Apolo está en un rincón, envuelta en cadenas con runas de silencio.');
+  await N('Es la primera noche en dos años que Cam duerme sin nadie cerca. Sin Felix roncando al otro lado de la pared. Sin Yvel. Sin nadie.');
+  await N('Pasada la medianoche, algo se desliza por debajo de la puerta. Un papel doblado. Después otro. Y otro.');
+  const notas={mary:['Mary','«No te puedo hablar. Pero puedo escribir. Te dejé un copo de hielo en la ventana para que no te dé calor la fiebre. No tienes fiebre. Igual. —M.»'],
+    vanessa:['Vanessa','«Si te cuelgan, muerdo al inquisidor. No es amenaza. Es agenda. —V.»'],
+    alice:['Alice','«Recé siete veces. Una por cada día. Ahora te toca a ti hacer el resto. —A.»'],
+    melanie:['Melanie','«Codo arriba. Aunque sea en la cárcel. —M. A.»'],
+    stephanie:['Stephanie','«Me mandaron al palacio. Le grité a papá dos horas. Mañana le grito otras dos. ¡Aguanta! —S.» (Hay una mancha de lágrima. Al lado dice: «es agua».)'],
+    natalie:['Natalie','«Artículo doce del Reglamento de la Academia. El acusado puede presentar pruebas propias ante el Tribunal. Nadie dijo que tenías que quedarte quieto. —N.»'],
+    odile:['Odile','«Yo no creo que hayas sido tú. Una persona que pelea de frente no mata a escondidas. Resiste. —O. F.»'],
+    felix:['Felix','«Soborné al guardia con pastel. Mañana a la noche el de la puerta de abajo cambia de turno a las doce. No te digo nada más porque no te estoy diciendo nada. —F.»']};
+  await N('Ocho papeles en el piso. La vela da para leer tres antes de apagarse.');
+  const left=Object.keys(notas);
+  for(let r=0;r<3;r++){
+    const i=await choose(left.map(k=>'La nota de '+notas[k][0]));const k=left.splice(i,1)[0];
+    await N(notas[k][1]);if(k==='felix')S.f.a7felix=1;
+    if(k==='natalie')S.f.a7articulo=1;
+    aff(k,k==='felix'?3:4);
+  }
+  await N('La vela se apaga. Cam se queda mirando la luna por los barrotes.');
+  await N('En el rincón, envuelta en cadenas, la Lanza de Apolo parpadea. No es luz dorada. Por un segundo, en la punta, aparece un círculo negro con un borde de fuego.');
+  await say('cam','...¿Tú también estás sola ahí?');
+  hideText();save();
+}
+
+// ---------- 8. Escapar de la torre: el cuarto de Isa
+async function a7c8(){
+  await bg(a7bg('celda','torre'),'noche');music('sigilo');
+  await N('Segunda noche. Cam rompe las cadenas de la lanza con las manos: las runas de silencio callan la magia, pero no callan la fuerza.');
+  if(S.f.a7felix)await N('Las doce. Cambio de turno en la puerta de abajo, como dijo el papel de Felix.');
+  else await N('Cam cuenta los pasos de los guardias durante horas. Cada doce vueltas, hay un hueco.');
+  await N('El objetivo: el ala de los dormitorios de segundo año. El cuarto de Isa Vael. Si la puerta estaba en su mapa, el mapa está en su cuarto.');
+  toast('Llega al cuarto de Isa sin que te vean. ◀ ▲ ▼ ▶ para moverte; escóndete en los tapices',4200);
+  let caught=0;
+  try{caught=await sneak(SNEAK7,{
+    goal:async()=>{sfx('seal');await bg('dormitorio','noche');await N('El cuarto de Isa. Mapas por todas las paredes, pinchados con alfileres de colores. Una planta medio muerta. Una foto de los gemelos de chicos, con las caras sucias de carbón.');
+      await N('Debajo del colchón, un cuaderno de tapas verdes. El diario de Isa.');S.f.a7diario=1;
+      await N('Última página: el mapa de la Mazmorra de Prueba, dibujado con siete colores. Una puerta en la sala de los cristales. Al lado, un sol negro. Y una frase subrayada dos veces: «Mañana se lo cuento a Ivo.»')},
+    caughtLine:n=>n===1?'«¿Quién anda ahí?» Una linterna barre el pasillo. Cam vuelve a las sombras del principio.':'«¡Otra vez ese ruido!» Cam se pega a la pared hasta que la linterna se va. Empieza de nuevo.',
+    selfHelp:[[3,1,async()=>{await N('Cam deja de correr. Se sienta en las sombras y mira. Las rondas se repiten. Siempre igual. Siempre.');toast('Cam aprendió las rondas: los guardias ven menos',2400)}],
+      [5,9,async()=>{await N('Ya no necesita mirar. Cuenta los pasos de memoria. Sabe dónde va a estar cada linterna antes que la linterna.');toast('Cam se sabe las rondas de memoria: ya no lo ven',2600)}]]})}catch(e){noteErr(e)}
+  gainExp(caught===0?110:70,caught===0?'Sigilo perfecto en la torre':'Escapar de la torre');
+  hideText();save();
+}
+
+// ---------- 9. Ivo
+async function a7c9(){
+  await bg('corredor','noche');music('tension');
+  await N('De vuelta por el pasillo de segundo año, con el diario bajo la chaqueta. Una puerta se abre. Ivo Vael, con la cadena de su hermana enrollada en el brazo.');
+  await say('ivo','Sabía que ibas a venir. Los culpables siempre vuelven a buscar lo que dejaron.');
+  await say('cam','Ivo. Tengo que mostrarte algo.');
+  await say('ivo','¡No me vas a mostrar nada!');
+  await fightUntilWin({foe:'ivo7',mercy:1,music:'combate7',yieldAt:.3,rule:'Ivo no es tu enemigo. Pelea para detenerlo, no para lastimarlo.',intro:'¡Ivo Vael ataca con la cadena de su hermana!',endText:'Ivo cae de rodillas. No por los golpes.'},'Ivo grita algo que no tiene palabras. Cam se levanta. No contesta. Se pone en guardia otra vez.');
+  await N('Cam no lo remata. Se agacha a su lado y le abre el diario de Isa en la última página.');
+  await say('ivo','...«Mañana se lo cuento a Ivo.»');
+  await say('ivo','Esa mañana me quiso decir algo. En el desayuno. Le dije que se callara, que estaba nervioso por el examen. Que me lo contara después.');
+  await N('Ivo se queda mirando el sol negro dibujado por su hermana un rato larguísimo.');
+  await say('ivo','La puerta de la mazmorra tiene un registro de cristal. Anota a todos los que entran con su runa de examen. Lo guardan en el Archivo. Si había alguien más... está ahí.');
+  await say('ivo','No digo que te crea. Digo que quiero saber.');
+  S.f.a7ivo=1;gainExp(90,'Ivo escuchó');
+  hideText();save();
+}
+
+// ---------- 10. El registro de cristal y las quemaduras
+async function a7c10(){
+  await bg('archivo','noche');music('misterio');
+  await N('Cuarta noche. El Archivo de la Academia: estanterías hasta el techo, olor a polvo y a cera. En una vitrina, cristales del tamaño de un huevo, uno por cada puerta de examen.');
+  await N('El cristal de la Mazmorra de Prueba está nublado. Alguien intentó borrarlo. Pero un cristal borrado todavía vibra, si sabes escucharlo.');
+  toast('Toca cuando el anillo coincida para leer cada firma del cristal',3000);
+  const r=await pulseGame({tip:'Toca justo cuando el anillo coincida para leer cada firma',rounds:5,speed:1400,step:110,label:n=>['Primera firma','Segunda firma','Tercera firma','Cuarta firma','La hora'][n]});
+  S.f.a7cristal=1;
+  await bg('archivo','noche');
+  await N(r>=4?'El cristal se aclara del todo. Cuatro firmas, nítidas como si las acabaran de escribir.':'El cristal se aclara a medias. Alcanza.');
+  await black(['Cam Drake. Isa Vael. Ivo Vael.','Y una cuarta firma, a la misma hora.','Donde debería ir el nombre, hay un sol negro.']);
+  await N('Después, Cam baja a la enfermería, donde guardan las cosas del caso. Raspa la ceniza de las marcas del uniforme de Isa en un frasco. En otro frasco, raspa la piedra donde él mismo tiró un Rayo Solar en el duelo con Odile.');
+  await N('Un frasco tiene polvo de oro, tibio. El otro, ceniza gris y fría, que se mueve sola dentro del vidrio, como si buscara salir.');
+  S.f.a7quema=1;gainExp(100,'Las pruebas del cristal y la ceniza');
+  await say('cam','No es mío. Lo sé. Ahora lo puedo probar.');
+  hideText();save();
+}
+
+// ---------- 11. La visita
+async function a7c11(){
+  await bg(a7bg('celda','torre'),'');music('hogar');
+  await N('Quinto día. El inquisidor permite una sola visita de familia. Una hora.');
+  await say('mama','Te traje pan. Lo revisaron tres guardias. Uno se comió una punta. Le dije que era para mi hijo. Se la devolvió.');
+  await say('yvel','¡Hermano! ¡Te hice un dibujo! ¡Eres tú! ¡Ese es el sol! ¡Y esa es la cárcel! ¡Y ese es el sol rompiendo la cárcel!');
+  await N('Yvel le da una hoja doblada en cuatro. Un chico con una lanza amarilla, más grande que la torre. Encima dice, con letras torcidas: «MI ERMANO EL SOL».');
+  await say('mama','Tu padre también estuvo solo antes de... Antes. No dejes que te pase lo mismo, Cam. Pide ayuda.');
+  await say('cam','No me dejan, mamá. Nadie me puede ayudar. Es la regla.');
+  await say('mama','Entonces ayúdate tú. Como él no supo.');
+  const i=await choose(['Abrazarlas a las dos','«Mamá. Te prometo que vuelvo a la cena.»','Pegar el dibujo de Yvel en la pared']);
+  if(i===0)await N('Mamá huele a pan. Yvel se le cuelga del cuello y no se suelta hasta que el guardia carraspea tres veces.');
+  if(i===1){S.f.a7promesa=1;await say('mama','La cena es a las siete. No llegues tarde. Es pastel de carne.')}
+  if(i===2){S.f.a7dibujo=1;await N('Cam pega el dibujo con un poco de cera de la vela, justo al lado de la ventana.');if(ASSETS.includes('celda_dibujo'))await bg('celda_dibujo','');await N('Desde ahí, el sol de Yvel mira a la luna.')}
+  await N('Cuando se van, el cuarto queda más vacío que antes de que llegaran.');
+  await N('Esa noche, Cam no lee ninguna nota. No llegó ninguna. El inquisidor puso un guardia en cada escalón.');
+  await N('En el rincón, la lanza vuelve a parpadear. Más fuerte. El círculo negro con el borde de fuego dura dos segundos enteros.');
+  heal();hideText();save();
+}
+
+// ---------- 12. La mazmorra de noche: Nyx
+async function a7c12(){
+  await bg('mazmorra','noche');music('sigilo');
+  await N('Sexta noche. Cam baja solo a la Mazmorra de Prueba, por el tobogán de servicio que conoce demasiado bien. Si la puerta se cerró desde adentro, desde adentro se abre.');
+  await N('La sala de los cristales. La pared lisa. Cam pone la palma encima y llama al sol. La piedra se calienta. Y con el calor aparece el dibujo de una puerta, con un sol negro en el centro.');
+  await N('Se abre sola, sin ruido. Del otro lado, un pasillo largo lleno de humo rosado.');
+  music('misterio');
+  await say('nyx','Ay, qué lindo. Vino solito. Como un gatito a la lluvia.');
+  await N('Una chica sentada en el aire, con capucha negra y el pelo violeta y rosa asomando por debajo. Una máscara blanca le tapa media cara. La otra media sonríe.');
+  await say('nyx','Nyx. Encantada. No me vas a ver de verdad en toda la noche, así que no te encariñes.');
+  await say('nyx','¿Sabes qué es lo más triste de estar solo, Drake? Que empiezas a ver a los que no están.');
+  await N('El humo se arma en figuras. Caras conocidas. Voces conocidas. Todas le dan la espalda.');
+  const ok=await ilusiones();S.f.a7ilus=ok;
+  await say('nyx',ok>=3?'...Uh. Las conoces bien. Eso me molesta.':'¿Viste? Ya ni te acuerdas de cómo hablan. Así empieza.');
+  await fightUntilWin({foe:'nyx7',mercy:1,music:'combate7',atkMul:ok>=3?.95:1.05,intro:'¡Nyx Sorrel se multiplica en el humo rosado!',rule:ok>=3?'Reconociste a las de verdad: las ilusiones de Nyx dudan.':'Las ilusiones te confundieron: Nyx pega un poco más fuerte.',endText:'Las tres Nyx se rompen como espejos. La de verdad ya no está.'},solo());
+  await say('nyx','(una voz desde ninguna parte) Me voy, me voy. Te dejo con el otro. Él no juega.');
+  gainExp(140,'Las ilusiones de Nyx');
+  hideText();save();
+}
+
+// ---------- 13. Vesper Lark y el Eclipse Total
+async function transformacionTotal(){
+  hideText();music('total');
+  await N('Cam está en el piso. La lanza a medio metro. No llega.');
+  await say('vesper','Nadie va a venir, Drake. Tus princesas están en el palacio. Tu santa reza en una capilla con la puerta cerrada. Tu vampira está encerrada por el inquisidor. Estás solo. Igual que tu padre en el cadalso.');
+  await N('Solo.');
+  await N('Cam lo piensa de verdad, por primera vez en siete días. Sin pelearse con la palabra.');
+  const i=await choose(['«Sí. Estoy solo.»','«Solo no es lo mismo que vacío.»','«Mi padre estaba solo. Y aun así cerró la Grieta.»']);
+  S.f.frase7=i;
+  await N('Y entiende lo que la lanza le estuvo mostrando todas las noches.');
+  await black(['Un eclipse no es la luz apagada.','Es la luna y el sol solos, uno delante del otro, en medio del cielo.','Y solo en ese momento, cuando la luna tapa todo, aparece la corona: el fuego que el sol siempre tuvo y nadie veía.']);
+  flash();sfx('eclipse');
+  const mem=escenaFondo(a7bg('total1','mazmorra'),{parts:'ember',nParts:100,crack:1,seq:A7SEQ([[3,'total2'],[6,'eclipse_total']]),
+    look:[[640,380,1.12],[640,360,1.2],[640,330,1.04],[640,330,1.14],[640,300,1.24],[640,330,1.04],[640,360,1.0],[640,330,1.12],[640,360,1.04]],rays:{p:[640,250],from:3},flash:[3,6],shake:[1,3],
+    glow:[{p:[640,260],r:230,col:'255,190,90',a:.5,from:3},{p:[640,260],r:120,col:'20,10,40',a:.45,from:6}],tint:ph=>ph<1?'rgba(40,20,70,.3)':'rgba(255,180,90,.06)'});
+  await black(['El rayo negro que Cam tuvo de chico vuelve. No viene de afuera. Nunca se fue.','Se pone delante de su sol, como la luna.','Y el sol, en vez de apagarse, se enciende por los bordes.']);
+  await black(['Eclipse Total.'],'big');
+  await black(['El pelo de Cam se vuelve blanco desde la raíz, más brillante que en el Coliseo. Las cejas también.','Abre los ojos. Son del color del sol, con un anillo negro alrededor, como un eclipse.']);
+  S.f.solarOn=1;
+  await black(['La Lanza de Apolo cambia otra vez. El asta se vuelve negra como la noche, con vetas de oro vivo.','A la espalda de Cam se abre una corona: un círculo negro con llamas doradas alrededor.','Ya no es la luz que le dieron. Es la que encontró solo.']);
+  await mem.stop();
+  S.f.eclTotal=1;
+  const st=stats();S.hp=st.hp;S.mp=st.mp;
+  await splash('cam',FORMA_TOTAL+' · La corona del eclipse');
+  await N(`Cam despertó el ${FORMA_TOTAL}. Su rayo negro y su sol ahora son uno solo.`);
+  for(const o of newMoves()){sfx('lvl');await N(learnText(o))}
+  await N(`${FORMA_TOTAL} reemplaza a Mediodía: pega más fuerte, rompe corazas y cuesta poca vida. Cam también es más fuerte y aguanta más.`);
+}
+async function a7c13(){
+  await bg('mazmorra','noche');music('tension');
+  await N('Al final del pasillo de humo, una sala redonda con un altar de piedra negra. Encima, un libro abierto y una vela gris. Alrededor, ceniza. Mucha.');
+  await N('Delante del altar, la figura de la capucha y la máscara blanca. La misma de la sala de los cristales.');
+  await say('encap','La puerta solo se abre con fuego de sol. Sabía que eras tú el que la iba a abrir. Gracias por la llave, Drake.');
+  await say('cam','¿Por qué Isa?');
+  await say('encap','Porque vio la puerta. Y la iba a dibujar. Y tú ibas a firmarle el mapa.');
+  await N('La figura se baja la capucha. Un chico de pelo negro y mechas violetas, un poco mayor que Cam. Se quita la máscara. Tiene una cara amable. Eso es lo peor.');
+  await say('vesper','Vesper Lark. Nadie se acuerda de mí. Estaba en la Clase de Honor cuando tú todavía dormías en las Goteras.');
+  await say('vesper','El rayo negro que tuviste de chico era ceniza de tu padre tapando el sol. El mío es mío. Me lo gané.');
+  await fightUntilWin({foe:'vesper1',mercy:1,music:'jefe7',endAt:.55,hpMul:.6,atkMul:.8,noWard:true,noExp:true,noEc:true,
+    rule:'La sala del altar está llena de ceniza: tapa el sol. Tus ataques de luz pegan la mitad y no puedes usar Mediodía.',intro:'¡Vesper Lark levanta la mano y el aire se pone negro!',
+    dmgMod:(m,dd)=>m.sol?Math.round(dd*.5):dd,endText:'Vesper se sacude la ceniza del hombro. Sonríe.'},solo());
+  await say('vesper','Bien. Ahora en serio.');
+  shake();flash();sfx('big');
+  await N('Vesper cierra el puño. La ceniza de la sala se levanta toda a la vez y cae sobre Cam como una ola. La luz de la lanza se apaga. Cam sale volando contra la pared.');
+  const st=stats();S.hp=Math.max(1,Math.round(st.hp*.12));
+  await transformacionTotal();
+  await bg('mazmorra','noche');music('jefe7');
+  await say('vesper','...Eso. Eso no estaba en el libro.');
+  await fightUntilWin({foe:'vesper2',mercy:1,music:'jefe7',atkMul:.95,hpMul:.9,
+    rule:`Vesper Lark a todo poder. Cam pelea solo. ${FORMA_TOTAL} rompe su coraza y su concentración.`,intro:'¡Vesper Lark llama a la Noche Sin Sol!',
+    endText:'La corona de Cam brilla una vez más. La noche de Vesper se parte por la mitad.'},solo());
+  flash();sfx('big');
+  await N('Vesper cae de espaldas contra el altar. La máscara blanca se le parte en dos al golpear el piso.');
+  await say('vesper','(riéndose, con sangre en el labio) No importa. El examen ya empezó. Y tú no tienes equipo.');
+  await N('Vesper rompe la vela gris. El humo lo envuelve. Cuando se va, ya no está. Quedan la máscara rota y el libro del altar.');
+  await N('Cam los levanta. Le tiemblan las manos. No de miedo.');
+  gainExp(260,'Vesper Lark');
+  hideText();save();
+}
+
+// ---------- 14. Thane Holloway
+async function a7c14(){
+  await bg('patio','');music('tension');
+  await N('Amanecer del séptimo día. Cam sale de la mazmorra por la puerta verde, con la máscara rota y el libro del altar envueltos en la chaqueta. El patio está vacío y lleno de niebla.');
+  await N('Algo grande espera en el medio. Un muchacho enorme, con capucha negra y una máscara blanca que le queda chica. Apoya en el hombro un martillo de forja todavía caliente.');
+  await say('thane','Thane. Holloway. Me mandaron por el libro. Y por la máscara. Y por ti, si te pones pesado.');
+  await say('thane','Nada personal. Yo hago lo que me dicen. Es más fácil.');
+  await say('cam','Para mí también era más fácil. Antes.');
+  await fightUntilWin({foe:'thane7',mercy:1,music:'jefe7',atkMul:.88,hpMul:.85,
+    rule:`Si Thane quema el libro, no hay prueba. Cam pelea solo, cansado de la noche.`,intro:'¡Thane Holloway levanta el martillo de forja!',
+    endText:'El martillo de Thane se clava en el piso del patio y no sale.'},'El martillo le pasa a un dedo de la cabeza. Cam se levanta. Nadie lo ayuda. Ya no lo espera.');
+  await say('thane','(soltando el martillo) Qué fastidio. Le dije al Maestro que mandara a otro.');
+  await N('Thane se va caminando, sin correr, por encima del muro, como si el muro fuera un escalón. Ni siquiera se lleva el martillo.');
+  gainExp(240,'Thane Holloway');
+  await N('Las campanas de la Academia dan las nueve. A mediodía, el Tribunal.');
+  heal();hideText();save();
+}
+
+// ---------- 15. El Tribunal final
+async function a7c15(){
+  delete S.f.solarOn;
+  await bg(a7bg('tribunal','consejo'),'gold');music('juicio');
+  await N('Mediodía. El Tribunal Académico, con los vitrales de colores encendidos por el sol. Esta vez la sala está llena: alumnos, profesores, familias. En la primera fila, mamá y Yvel.');
+  await N('Cam entra solo. Lleva la chaqueta del uniforme rota, la lanza nueva a la espalda, negra con vetas de oro, y una carpeta de cuero bajo el brazo. El pelo ya es negro otra vez, pero en la punta de un mechón le quedó una raya blanca.');
+  await say('voss','Séptimo día, señor Drake. Esta tarde salimos a la capital. Hable si tiene algo que decir.');
+  await say('cam',S.f.a7articulo?'Artículo doce del Reglamento. El acusado puede presentar sus propias pruebas. Tengo seis.':'Tengo pruebas. Las junté solo.');
+  const ok=await juicio7();S.f.a7juicio=ok;
+  await N(ok>=5?'Nadie habla en la Sala del Tribunal. Ni un papel se mueve.':ok>=3?'El Tribunal murmura. A favor.':'El Tribunal duda. Pero escucha.');
+  await say('voss','...');
+  await N('El inquisidor Voss toma la máscara rota con dos dedos. La pone otra vez bajo el sol. El sol negro sigue ahí.');
+  await say('voss','Hace diez años firmé como testigo en la ejecución de un hombre llamado Aldric Drake. Firmé porque todos firmaban.');
+  await say('voss','No voy a firmar dos veces la misma mentira.');
+  await say('voss','Este Tribunal declara a Cam Drake inocente de la muerte de Isa Vael. Y deja constancia, con mi nombre y el de la Corona: la Orden Darkness existe. Está activa. Y está dentro de esta Academia.');
+  await N('Un ruido enorme. Aplausos, gritos. Yvel se sube a la silla.');
+  await say('yvel','¡¡ESE ES MI HERMANO!!');
+  await N('Las puertas del fondo se abren de golpe. Una tormenta de uniformes azules corre por el pasillo central sin pedir permiso.');
+  hideText();save();
+}
+
+// ---------- 16. Faroles para Isa
+async function a7c16(){
+  await bg(a7bg('memorial','jardines_baile'),'gold');music('alba');
+  await N('Esa noche, en el jardín de la Academia, cientos de faroles de papel de colores. Uno por cada alumno. En el centro, un mapa enorme pintado en el piso con tiza de siete colores: la Mazmorra de Prueba, como la dibujó Isa.');
+  await N('Ivo pone el último farol en la sala de los cristales del mapa.');
+  if(S.f.a7firma)await say('ivo','Le prometiste firmarle el mapa. Los tres.');
+  else await say('ivo','Ella quería que el campeón le firmara un mapa. Es una tontería. Era muy tonta. Era la persona más inteligente que conocí.');
+  await N('Cam se arrodilla y firma con tiza en una esquina del mapa. Después Ivo firma al lado. Y en el medio deja un hueco, para el nombre que falta.');
+  await say('ivo','Isa Vael. Cartógrafa del reino. Primera con mapa firmado por el campeón.');
+  await N('Las chicas están todas. Ninguna se separó de Cam desde el Tribunal. Stephanie llegó del palacio a caballo, sin permiso, con el vestido de corte embarrado hasta las rodillas.');
+  await say('stephanie','Le grité a papá dos horas más. Me dio permiso para que me callara.');
+  await say('natalie','Usaste el artículo doce. Te dije que lo usaras.');
+  await say('melanie','Peleaste tres combates solo. Codo arriba. Te vi el codo en el patio. Estaba arriba.');
+  await say('vanessa','No hizo falta morder al inquisidor. Qué desperdicio de agenda.');
+  await say('alice','Siete días. Recé siete veces. Ya no necesitas que rece por ti. Pero voy a seguir.');
+  await say('mary','Te dejé un copo de hielo cada noche en la ventana. ¿Los viste?');
+  await say('felix','Y yo gasté todo mi pastel en sobornos. Me debes pastel, Drake. Muchísimo pastel.');
+  await say('odile','Te dije que resistieras. Resististe. Me debes una revancha, campeón.');
+  await N('Cam los mira a todos. Siete días sin nadie. Y ahora, todos.');
+  await N('¿Con quién se queda Cam cuando el jardín se vacía?');
+  const ks=['mary','vanessa','alice','melanie','stephanie','natalie'];
+  const j=await choose(ks.map(k=>CH[k].n));const k=ks[j];S.f.a7noche=k;
+  const L={mary:'Mary hace un farol de hielo que brilla azul y lo suelta. Sube derecho, sin viento. «Para que Isa tenga uno que no se apague.»',
+    vanessa:'Vanessa se sienta a su lado en el pasto, hombro con hombro, sin decir nada por una hora entera. Es lo más amable que alguien le hizo nunca.',
+    alice:'Alice le venda las manos, que todavía tienen ceniza de la mazmorra. «Esto sí lo puedo curar. Lo demás, despacito.»',
+    melanie:'Melanie le enseña a soltar un farol sin que se le queme la mano. Se le queman los dos. Se ríen como tontos.',
+    stephanie:'Stephanie le apoya la cabeza en el hombro y se queda dormida en dos minutos, después de dos días gritándole a un rey.',
+    natalie:'Natalie le lee en voz baja el artículo del Reglamento que habla de los alumnos que mueren en un examen. Después le dice que lo va a cambiar. Que a partir de ahora va a tener el nombre de Isa.'};
+  await N(L[k]);aff(k,6);
+  await N('El último farol sube. Encima del jardín, el cielo de otoño está limpio. Sin Grieta. Por ahora.');
+  hideText();save();
+}
+
+// ---------- 17. La Orden
+async function a7c17(){
+  await bg(a7bg('orden_reunida','catedral'),'noche');music('orden');
+  await N('Lejos. Un salón de piedra negra debajo de un lugar que nadie conoce. Un círculo de velas grises.');
+  const mem=escenaFondo(a7bg('orden_reunida','catedral'),{parts:'ash',nParts:70,look:[[640,330,1.05],[640,360,1.25],[400,360,1.4],[880,360,1.4],[640,300,1.45],[640,360,1.1]],glow:[{p:[640,220],r:200,col:'160,110,255',a:.35,from:1}],flash:[4],
+    tint:ph=>ph<1?'rgba(20,10,40,.25)':'rgba(120,80,200,.06)'});
+  await black(['En el fondo del salón, un trono de piedra. Sentado, un hombre de túnica blanca y negra, con una máscara de porcelana blanca rajada de oro. Nadie le ve la cara. Lo llaman el Maestro.','Detrás de él, en las sombras, el arzobispo Caius. Y el profesor Lucan Grey, poniéndose los guantes blancos.']);
+  await black(['Adelante del trono, cuatro figuras con capas negras y un sol negro bordado en el pecho.','Vesper Lark, con un vendaje en la frente.','Thane Holloway, sin martillo.','Nyx Sorrel, sentada en el aire.','Y una cuarta. Más delgada. Callada. Con una trenza larga escondida bajo la capucha.']);
+  await mem.stop();
+  await bg(a7bg('orden_reunida','catedral'),'noche');
+  await say('vesper','Lo siento, Maestro. Despertó algo. Un eclipse con corona. No estaba en el libro.');
+  await say('erebo','Ningún libro dice todo, Vesper. Por eso escribimos los nuestros.');
+  await say('erebo','El chico ya no necesita a nadie. Bien. Así no tiene a quién proteger. Así no tiene por quién caer.');
+  await say('grey','Aprobó el examen, Maestro. Con nota.');
+  await say('erebo','Entonces empieza la clase.');
+  await say('nyx','¿Y quién se la da? Thane perdió el martillo. Vesper perdió la cara. Yo perdí la paciencia.');
+  await say('erebo','La única de ustedes que ya le tocó la mano.');
+  await N('La cuarta figura da un paso adelante. Se baja la capucha. Una trenza larga, azul hielo, le cae por la espalda hasta la cintura. Se quita la máscara.');
+  flash();sfx('big');
+  await splash('odileO','La cuarta');
+  await say('odileO','Me debe una revancha.');
+  await say('odileO','Y yo siempre cobro de frente.');
+  await black(['FIN DEL ACTO 7','Continuará · Acto 8'],'big',1);
+  const a=S.aff;
+  await black([`Nivel de Cam: ${S.lv}`,`Stephanie ♥ ${a.stephanie||0}   ·   Natalie ♥ ${a.natalie||0}   ·   Melanie ♥ ${a.melanie}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Vanessa ♥ ${a.vanessa}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,
+    `Cam despertó el ${FORMA_TOTAL}.`,'El Tribunal Académico declaró que la Orden Darkness existe.','Isa Vael tiene su nombre en el mapa de la Mazmorra de Prueba.',
+    S.f.a7noche?`La noche de los faroles, Cam se quedó con ${CH[S.f.a7noche].n}.`:''].filter(Boolean),'',1);
+  hideText();save();
+}
+
+const ACT7=[a7c0,a7c1,a7c2,a7c3,a7c4,a7c5,a7c6,a7c7,a7c8,a7c9,a7c10,a7c11,a7c12,a7c13,a7c14,a7c15,a7c16,a7c17];
+
+
 
 
 const A2START=A1START+ACT1.length;
@@ -6400,7 +7028,8 @@ const A3START=A2START+ACT2.length;
 const A4START=A3START+ACT3.length;
 const A5START=A4START+ACT4.length;
 const A6START=A5START+ACT5.length;
-const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6];
+const A7START=A6START+ACT6.length;
+const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,...ACT7];
 
 function noteErr(err){try{const m=String(err&&(err.stack||err.message)||err).slice(0,400);localStorage.setItem('lde-err',new Date().toISOString()+' '+VERSION+' ch'+(S&&S.ch)+' '+m);console.error(err)}catch(e){}}
 addEventListener('error',ev=>noteErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>noteErr(ev.reason));
@@ -6418,7 +7047,7 @@ function showTitle(){
   G.mode='title';hideText();cv.hidden=true;hud.hidden=true;bgEl.style.backgroundImage='none';
   const t=$('#title');t.style.backgroundImage='url(assets/porton.jpg)';t.hidden=false;
   const sv=loadSave();$('#bcont').hidden=!(sv&&sv.ch>0&&sv.ch<CHAPTERS.length);
-  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A6START?`Continuar · Acto 6 (Nivel ${sv.lv})`:sv.ch>=A5START?`Continuar · Acto 5 (Nivel ${sv.lv})`:sv.ch>=A4START?`Continuar · Acto 4 (Nivel ${sv.lv})`:sv.ch>=A3START?`Continuar · Acto 3 (Nivel ${sv.lv})`:sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
+  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A7START?`Continuar · Acto 7 (Nivel ${sv.lv})`:sv.ch>=A6START?`Continuar · Acto 6 (Nivel ${sv.lv})`:sv.ch>=A5START?`Continuar · Acto 5 (Nivel ${sv.lv})`:sv.ch>=A4START?`Continuar · Acto 4 (Nivel ${sv.lv})`:sv.ch>=A3START?`Continuar · Acto 3 (Nivel ${sv.lv})`:sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
   $('#bact').textContent=sv&&sv.done?`Jugar el Acto 1 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 1';
   // el Acto 2 suelto solo aparece si no pisa una partida a medias
   $('#bact2').hidden=!!(sv&&sv.ch>0&&sv.ch<A2START&&!sv.done);
@@ -6431,6 +7060,8 @@ function showTitle(){
   $('#bact5').textContent=sv&&(sv.done||sv.ch>=A5START)?`Jugar el Acto 5 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 5';
   $('#bact6').hidden=!!(sv&&sv.ch>0&&sv.ch<A6START&&!sv.done);
   $('#bact6').textContent=sv&&(sv.done||sv.ch>=A6START)?`Jugar el Acto 6 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 6';
+  $('#bact7').hidden=!!(sv&&sv.ch>0&&sv.ch<A7START&&!sv.done);
+  $('#bact7').textContent=sv&&(sv.done||sv.ch>=A7START)?`Jugar el Acto 7 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 7';
   $('#brec').hidden=!kissUnlocked(sv).length;
   try{G.swReady&&G.swReady()}catch(e){}
   $('#bnew').classList.remove('warn');$('#bnew').textContent='Nueva partida (desde el prólogo)';G.newArmed=false;
@@ -6445,6 +7076,7 @@ $('#bact3').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();
 $('#bact4').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A4START)};
 $('#bact5').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A5START)};
 $('#bact6').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A6START)};
+$('#bact7').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A7START)};
 $('#bcont').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(S.ch)};
 $('#brec').onclick=e=>{e.stopPropagation();kissGallery()};
 $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menuOpen)return;G.menuOpen=true;
@@ -6460,7 +7092,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='0.6.1';
+const VERSION='0.7.1';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
