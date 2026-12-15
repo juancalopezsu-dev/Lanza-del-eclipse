@@ -10,12 +10,26 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='lanza-eclipse-prologo-v1';
 
 // ================= escalado, giro, pantalla completa =================
-function fit(){const W=innerWidth,H=innerHeight,port=H>W;
+// La pantalla se mide con el área visible real (visualViewport) y el escenario se centra en píxeles,
+// así en iPhone (app instalada, giro de pantalla, volver de segundo plano) nunca queda corrido.
+function unscroll(){try{if(scrollX||scrollY)scrollTo(0,0);const de=document.documentElement,b=document.body;
+  if(de.scrollTop||de.scrollLeft){de.scrollTop=0;de.scrollLeft=0}if(b&&(b.scrollTop||b.scrollLeft)){b.scrollTop=0;b.scrollLeft=0}}catch(e){}}
+let fitKey='';
+function fit(){unscroll();const vv=window.visualViewport;
+  const W=Math.round(vv?vv.width:innerWidth),H=Math.round(vv?vv.height:innerHeight),ox=vv?vv.offsetLeft:0,oy=vv?vv.offsetTop:0,port=H>W;
   // En vertical el juego se dibuja girado 90°, así se ve en horizontal aunque el teléfono tenga el giro bloqueado
   const s=port?Math.min(H/960,W/540):Math.min(W/960,H/540);
+  fitKey=[W,H,ox,oy].join();
+  stage.style.left=(ox+W/2)+'px';stage.style.top=(oy+H/2)+'px';
   stage.style.setProperty('--s',s);stage.style.setProperty('--r',port?'90deg':'0deg');$('#rot').hidden=true}
-addEventListener('orientationchange',()=>setTimeout(fit,250));
-addEventListener('resize',fit);fit();
+function refit(){const vv=window.visualViewport;const k=[Math.round(vv?vv.width:innerWidth),Math.round(vv?vv.height:innerHeight),vv?vv.offsetLeft:0,vv?vv.offsetTop:0].join();
+  if(k!==fitKey||scrollX||scrollY||document.documentElement.scrollTop||document.body.scrollTop||document.body.scrollLeft)fit()}
+addEventListener('orientationchange',()=>{fit();setTimeout(fit,250);setTimeout(fit,800)});
+addEventListener('resize',fit);addEventListener('scroll',unscroll,{passive:true});addEventListener('pageshow',()=>setTimeout(fit,60));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fit();setTimeout(fit,300)}});
+document.addEventListener('scroll',unscroll,{capture:true,passive:true});
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+setInterval(refit,700);fit();
 async function fullscreen(){
   const el=document.documentElement;
   try{
