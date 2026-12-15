@@ -95,9 +95,13 @@ function choose(opts){
     if(G.auto)setTimeout(()=>chEl.querySelectorAll('button')[G.pick?G.pick(opts.length):0].click(),0);
   });
 }
+// el nombre y el título se achican hasta caber en su columna, a la izquierda de la imagen
+function fitSplash(){const h=$('#sn'),p=$('#ss');let f=54,s=20;h.style.fontSize=f+'px';p.style.fontSize=s+'px';
+  for(let i=0;i<20&&(h.scrollWidth>h.clientWidth+1||h.offsetHeight>f*1.04*2+4)&&f>30;i++){f-=3;h.style.fontSize=f+'px'}
+  for(let i=0;i<10&&(p.scrollWidth>p.clientWidth+1||p.offsetHeight>s*1.4*3+4)&&s>14;i++){s-=1;p.style.fontSize=s+'px'}}
 async function splash(k,sub){
   const c=CH[k];const sp=$('#splash');sp.style.setProperty('--c',c.c);$('#sn').textContent=c.n;$('#ss').textContent=sub;$('#si').src=`assets/${c.img}_full.jpg`;
-  hideText();sp.hidden=false;sfx('ok');
+  hideText();sp.hidden=false;sfx('ok');fitSplash();
   await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)});
   sp.hidden=true;
 }
@@ -5693,7 +5697,7 @@ async function a5c22(){
 const ACT5=[a5c0,a5c1,a5n1,a5c2,a5ft1,a5c3,a5n2,a5c4,a5n3,a5c5,a5c6,a5c7,a5ft2,a5c8,a5c9,a5n4,a5c10,a5c11,a5c12,a5c13,a5c14,a5c15,a5c16,a5c17,a5c18,a5c19,a5c20,a5n5,a5c21,a5c22];
 
 // =====================================================================
-// ================= ACTO 6 · Lo que trajo el mar =======================
+// ================= ACTO 6 · Marea alta =======================
 // =====================================================================
 function playa(){return !!(S.f&&S.f.playa)} // trajes de baño: solo en la isla del Acto 6
 CH.coral={n:'Abuela Coral',c:'#7fe8d8',img:'coral'};
@@ -5964,7 +5968,7 @@ async function a6ft2(){await freeTime6(2)}
 // ---------- 0. El cofre de Aldric
 async function a6c0(){
   a6defaults();music('casa');
-  await black(['ACTO 6','Lo que trajo el mar'],'big',1);
+  await black(['ACTO 6','Marea alta'],'big',1);
   await black(['Verano.','Un mes después del juicio en la capital, una carreta del Consejo se detiene delante de la casa de los Drake. Trae una sola cosa.','Un cofre de marinero, con el sello de confiscación de hace diez años todavía pegado en la tapa.'],'',1);
   await bg('casa','gold');
   await N('La casa de siempre. La gotera de la cocina tiene ahora un balde nuevo. Yvel lo pintó de amarillo.');
