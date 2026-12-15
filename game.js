@@ -7654,9 +7654,9 @@ Object.assign(CH,{
   acolito:{n:'Acólito de ceniza',c:'#b8a8c8',img:'encapuchado2'}
 });
 // ilustraciones del Acto 9 (las que existan)
-const A9P=new Set(/*A9P*/[]);
+const A9P=new Set(/*A9P*/["corinne"]);
 if(!A9P.has('corinne'))CH.corinne.img='reina';
-ASSETS.push(.../*A9ASSETS*/[]);
+ASSETS.push(.../*A9ASSETS*/["luz_sol", "mansion_fenwick", "observatorio", "puente_ceniza", "laboratorio", "santuario", "marca_rota", "sol_negro", "kiss_odile", "corinne_full"]);
 function a9bg(name,fb){return ASSETS.includes(name)?name:fb}
 // en el Acto 9, Odile vuelve al uniforme cuando deja la Orden
 {const d=Object.getOwnPropertyDescriptor(CH.odileO,'img'),g0=d.get||(()=>d.value);
@@ -8194,7 +8194,7 @@ async function a9c14(){
   await bg('capital','gold');music('tension');
   await N('Tres días después. Mediodía en la capital. La plaza de la catedral está llena de gente: es día de mercado.');
   await N('Una niña tira de la falda de su madre y señala para arriba.');
-  const mem=escenaFondo(a9bg('sol_negro','capital'),{parts:'ash',nParts:90,look:[[640,420,1.04],[640,300,1.25],[760,180,1.6],[640,360,1.06]],glow:[{p:[760,170],r:200,col:'190,130,255',a:.35,from:1}],flash:[2],shake:[2],
+  const mem=escenaFondo(a9bg('sol_negro','capital'),{parts:'ash',nParts:90,look:[[640,420,1.04],[640,300,1.25],[790,150,1.6],[640,360,1.06]],glow:[{p:[790,115],r:200,col:'190,130,255',a:.35,from:1}],flash:[2],shake:[2],
     tint:ph=>ph<1?'rgba(255,240,200,.04)':'rgba(40,10,70,.22)'});
   await black(['Al lado del sol, en el cielo limpio de primavera, hay otro sol.','Negro. Perfectamente redondo. Con una corona de rayos dorados que da vueltas despacio, como un pez en una pecera.','No da calor. No da sombra. Solo está ahí, mirando la ciudad.','En todas las iglesias del reino las campanas suenan solas. Al mismo tiempo. Una sola vez.']);
   await mem.stop();
