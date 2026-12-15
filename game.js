@@ -945,7 +945,7 @@ async function battle(cfg){
     const a=await pickAction(b);b.who='p';
     const xa=typeof a==='string'&&a.startsWith('x:')&&(cfg.extra||[]).find(o=>'x:'+o.k===a);
     if(xa){b.xUsed=b.xUsed||{};b.xUsed[xa.k]=(b.xUsed[xa.k]||0)+1;b.lastX=xa.k;await xa.fn(b)}
-    else if(a==='trf'){await trfDo(b)}
+    else if(a==='trf'){await trfDo(b);continue}
     else if(a==='pot'){S.pot--;const h=Math.round(st.hp*.45);S.hp=Math.min(st.hp,S.hp+h);b.ps.bleed=0;sfx('heal');ringFx(b,80,100,'#7bff9a');pop('+'+h,PX,PY,'#7bff9a');bUpd(b);await say2(`Cam bebe una poción: +${h} PV. El sangrado se detiene.`)}
     else if(await canAct(b.ps,'Cam')){b.lastX=null;
       const m=MOVES[a];if(m.pm)S.mp-=m.pm;
@@ -1088,7 +1088,7 @@ function pickAction(b){
   const m0=mv(slot.estocada);if(vDrain()){m0.e=`${m0.e} · Roba ${Math.round(vDrain()*100)}% del daño en vida`}
   const list=[m0,mv(slot.rayo),mv(slot.barrido),mv(slot.carga),{k:'pot',t:'Poción',d:b.noPot?'Prohibida en este duelo':`Quedan ${S.pot}`,e:'Cura y quita sangrado',dis:b.noPot||S.pot<1||S.hp>=st.hp,cls:'it'}];
   let ek=S.f.eclTotal?'eclTotal':S.f.lanza==='apolo'?'mediodia':S.f.lanza==='eclipse'?'eclipse2':'eclipse';
-  const TR=trfOn()&&!b.noMag&&!(b.cfg&&b.cfg.noEc);
+  const TR=trfOn()&&!S.f.eclTotal&&!b.noMag&&!(b.cfg&&b.cfg.noEc);
   if(TR&&b.trf&&!S.f.eclTotal)ek='luzSol';
   if((S.eclipse||S.f.lanza==='apolo')&&!b.noMag&&!(b.cfg&&b.cfg.noEc))list.push(Object.assign(mv(ek),{cls:'mv ec'}));
   if(TR&&!b.trf){const left=TRF_TURNOS-b.turn;list.push({k:'trf',t:'Solar Eclipse',d:left>0?`Listo en ${left} turno${left>1?'s':''}`:'¡Listo!',e:'Transformarse',dis:left>0,cls:'mv trf'})}
@@ -6373,7 +6373,7 @@ async function a6c12(){
 
 // ---------- 13. La casa nueva (escena animada)
 async function a6c13(){
-  music('hogar');
+  S.f.casaNueva=1;music('hogar');
   const mem=escenaFondo('casa_familia',{parts:'petal',nParts:70,look:[[640,380,1.05],[640,420,1.3],[420,440,1.45],[860,430,1.45],[640,360,1.12]],rays:{p:[1100,120],from:0},glow:[{p:[640,300],r:220,col:'255,230,170',a:.3}]});
   await black(['Una semana después. Barrio del Mirador, la parte alta de Solmira, donde las calles no tienen charcos.','Una casa blanca y celeste con faroles de colores en el porche. Dos pisos. Un balcón. Y en el jardín, un limonero lleno de limones.','La madre de Cam se queda en la vereda con la llave en la mano. No entra. Toca la pared. Toca la puerta. Mira el techo.','Yvel no espera. Corre por el pasillo, sube la escalera, baja la escalera, abre todas las ventanas y grita desde el balcón:','«¡MAMÁ! ¡TENGO UN CUARTO! ¡CON PUERTA!»']);
   await mem.stop();
@@ -7640,8 +7640,17 @@ async function trfDo(b){
   const st=stats(),h=Math.round(st.hp*.15);S.hp=Math.min(st.hp,S.hp+h);S.mp=Math.min(st.mp,S.mp+8);pop('+'+h,240,300,'#ffe27a');bUpd(b);
   await say2('¡Solar Eclipse! El pelo de Cam se vuelve blanco y brillante, y sus ojos, color sol.',1300);
   await say2(`Cam recupera ${h} PV. Más fuerza, más magia y más defensa mientras dure el combate.`,1100);
-  if(!S.f.tutTrf2){S.f.tutTrf2=1;await say2('Mediodía se vuelve «Luz del Sol»: solo se puede usar transformado.',1500)}
+  if(!S.f.tutTrf2){S.f.tutTrf2=1;await say2('Transformarse no gasta el turno. Mediodía se vuelve «Luz del Sol»: solo se puede usar transformado.',1500)}
 }
+
+// ---- Mamá con ropa nueva desde que la familia se muda a la casa nueva (Acto 6, escena 13)
+function mamaNueva(){
+  const f=S.f||{};
+  if(f.casaNueva||f.a7||f.a8||f.a9||(f.act||0)>=7)return true;
+  try{if(f.act===6&&S.ch>=A6START+ACT6.indexOf(a6c13))return true}catch(e){}
+  return false}
+for(const k of ['mama','madre']){if(!CH[k])continue;const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);
+  Object.defineProperty(CH[k],'img',{get(){return ASSETS.includes('mama_casa_full')&&mamaNueva()?'mama_casa':g()},configurable:true})}
 
 // =====================================================================
 // =============== ACTO 9 · Escarcha bajo la ceniza ====================
@@ -7654,9 +7663,9 @@ Object.assign(CH,{
   acolito:{n:'Acólito de ceniza',c:'#b8a8c8',img:'encapuchado2'}
 });
 // ilustraciones del Acto 9 (las que existan)
-const A9P=new Set(/*A9P*/["corinne"]);
+const A9P=new Set(/*A9P*/["corinne", "mama_casa"]);
 if(!A9P.has('corinne'))CH.corinne.img='reina';
-ASSETS.push(.../*A9ASSETS*/["luz_sol", "mansion_fenwick", "observatorio", "puente_ceniza", "laboratorio", "santuario", "marca_rota", "sol_negro", "kiss_odile", "corinne_full"]);
+ASSETS.push(.../*A9ASSETS*/["luz_sol", "mansion_fenwick", "observatorio", "puente_ceniza", "laboratorio", "santuario", "marca_rota", "sol_negro", "kiss_odile", "corinne_full", "mama_casa_full"]);
 function a9bg(name,fb){return ASSETS.includes(name)?name:fb}
 // en el Acto 9, Odile vuelve al uniforme cuando deja la Orden
 {const d=Object.getOwnPropertyDescriptor(CH.odileO,'img'),g0=d.get||(()=>d.value);
