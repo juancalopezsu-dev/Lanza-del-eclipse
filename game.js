@@ -101,8 +101,10 @@ async function splash(k,sub){
   await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)});
   sp.hidden=true;
 }
-async function black(lines,cls=''){
+async function black(lines,cls='',all){
   const b=$('#blk');hideText();b.replaceChildren();b.hidden=false;
+  if(all){lines.filter(Boolean).forEach((l,i)=>{const p=document.createElement('p');p.textContent=l;if(cls)p.className=cls;p.style.animationDelay=(i*.22)+'s';b.append(p)});if(G.blkHook)G.blkHook();
+    await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)});b.hidden=true;return}
   for(const l of lines){const p=document.createElement('p');p.textContent=l;if(cls)p.className=cls;b.append(p);if(G.blkHook)G.blkHook();
     await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)})}
   b.hidden=true;
@@ -861,7 +863,7 @@ const TIER={golem:'boss',hambre:'boss',dama:'boss',angel:'boss',alpha:'elite',ce
   melanie:'duel',corwin:'duel',stephanie:'duel',guardia:'duel',natalie:'duel',vitral:'duel',cazador:'duel',diablillo:'elite',gargola:'elite'};
 // rondas que debería durar el combate, golpe típico (fracción de la vida de Cam), defensa (fracción de su ataque), cada cuántos turnos carga un golpe enorme
 const TIERS={common:{r:3.4,f:.11,d:.32,ch:0},elite:{r:4.8,f:.13,d:.4,ch:0},duel:{r:8,f:.15,d:.45,ch:5},boss:{r:14,f:.22,d:.6,ch:4}};
-function allyBase(k,lv){return{vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1,natalie:12+lv*2.1}[k]||10+lv*2}
+function allyBase(k,lv){return{vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1,natalie:12+lv*2.1,nerea:12+lv*2.1}[k]||10+lv*2}
 function balanceFoe(e,cfg){const tier=e.tier||TIER[e.key]||'common',T=TIERS[tier],st=stats(),lv=S.lv;e.tierK=tier;e.chEvery=T.ch;
   const shape=Math.min(1.5,Math.max(.7,(FOES[e.key].def/Math.max(1,FOES[e.key].atk))/.42)); // los acorazados siguen siendo acorazados
   e.def=Math.round(st.atk*T.d*shape);
@@ -1028,7 +1030,7 @@ async function allyAct(b,k){const A=ALLY[k],st=stats(),e=b.e,lv=S.lv;if(!A)retur
   if(o==='heal'&&S.hp>=st.hp&&!b.ps.bleed&&!b.ps.accDown&&!b.ps.atkDown)o='atk';
   if(o==='atk'){
     const awake=(k==='vanessa'&&S.f.vAwake)||(k==='mary'&&S.f.mAwake)||(k==='alice'&&S.f.aAwake)||(k==='melanie'&&S.f.melAwake);
-    const base={vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1,natalie:12+lv*2.1}[k];
+    const base={vanessa:10+lv*2,mary:11+lv*2,melanie:13+lv*2.2,alice:9+lv*2,felix:6+lv*1.4,corwin:12+lv*2,stephanie:12+lv*2.1,natalie:12+lv*2.1,nerea:12+lv*2.1}[k]||10+lv*2;
     const hits=k==='felix'?2:1;let tot=0;
     for(let h=0;h<hits;h++){let d=Math.max(1,Math.round((base*bonus*(awake?(k==='mary'||k==='alice'?1.6:1.7):1)-e.def*.3)*rnd(.9,1.1)));
       if(k==='alice'&&e.demon)d=Math.round(d*1.5);tot+=d}
@@ -1040,7 +1042,7 @@ async function allyAct(b,k){const A=ALLY[k],st=stats(),e=b.e,lv=S.lv;if(!A)retur
     if((k==='stephanie'||k==='natalie')&&b.hp>0&&!b.es.bleed&&Math.random()<.25){b.es.bleed=3;extra=k==='natalie'?' ¡y lo envuelve en llama negra!':' ¡y lo deja ardiendo!'}
     bUpd(b);await say2(`${nm}: ${A.atk}. ${tot} de daño${extra}.`,850)}
   else if(o==='heal'){
-    const pc={vanessa:.2,mary:.15,melanie:.12,alice:S.f.aAwake?.36:.28,felix:.18,corwin:.1,stephanie:.16,natalie:.14}[k];
+    const pc={vanessa:.2,mary:.15,melanie:.12,alice:S.f.aAwake?.36:.28,felix:.18,corwin:.1,stephanie:.16,natalie:.14,nerea:.16}[k]??.14;
     const h=Math.round(st.hp*pc*bonus);S.hp=Math.min(st.hp,S.hp+h);b.ps.bleed=0;if(k==='alice'){b.ps.accDown=0;b.ps.atkDown=0;b.ps.defDown=0}
     sfx('heal');ringFx(b,80,100,A.col);pop('+'+h,PX,PY,'#7bff9a');bUpd(b);await say2(`${nm}: ${A.heal}. +${h} PV${k==='alice'?' y te limpia los males':''}.`,850)}
   else{
@@ -1072,7 +1074,7 @@ async function c0(){
   music('triste');
   await black(['Hace diez años, el cielo de Solmira se partió en dos.','Lo llamaron la Noche de Ceniza. Una grieta negra sobre la capital, criaturas hechas de hollín y relámpagos de un color que nadie había visto nunca.','Relámpagos negros.','Trescientas doce personas murieron antes del amanecer.']);
   await black(['El tribunal necesitaba un nombre. Eligió el de Aldric Drake, la Lanza Tormenta, héroe de tres guerras.','Lo ejecutaron en la plaza de la catedral. No dijo una sola palabra en su defensa.','A su familia le quitaron el título, las tierras y el derecho a levantar la cabeza.','A su hijo le dejaron una lanza rota.']);
-  await black(['LANZA DEL ECLIPSE','Prólogo · La herencia de los Drake'],'big');
+  await black(['LANZA DEL ECLIPSE','Prólogo · La herencia de los Drake'],'big',1);
 }
 async function c1(){
   music('casa');
@@ -1327,17 +1329,16 @@ async function c8(){
 async function c9(){
   music('misterio');
   await black(['Esa misma noche. Una torre de la academia que no aparece en ningún mapa.']);
-  hideText();$('#blk').hidden=false;
+  await bg('torre','noche');music('misterio');
   await say('x1','Entró.');
   await say('x2','Con el relámpago negro, delante de cuatrocientos testigos. Mejor de lo planeado.');
   await say('x1','El cristal casi mata a la chica Jace.');
   await say('x2','Casi. Los instrumentos hay que probarlos antes de usarlos.');
   await say('x1','¿Y el chico?');
   await say('x2','El chico es la lanza. Y una lanza no pregunta quién la empuña.');
-  $('#blk').hidden=true;
-  await black(['FIN DEL PRÓLOGO','Sigue · Acto 1: Sangre a medias'],'big');
+  await black(['FIN DEL PRÓLOGO','Sigue · Acto 1: Sangre a medias'],'big',1);
   const a=S.aff;
-  await black([`Nivel de Cam: ${S.lv}   ·   Lectura del Pulso: ${S.pulse}`,`Mary Jace ♥ ${a.mary}   ·   Alice Goddess ♥ ${a.alice}`,`Vanessa Baltimore ♥ ${a.vanessa}   ·   Melanie Ashcroft ♥ ${a.melanie}`,'Tus decisiones de hoy se recuerdan en el Acto 1.']);
+  await black([`Nivel de Cam: ${S.lv}   ·   Lectura del Pulso: ${S.pulse}`,`Mary Jace ♥ ${a.mary}   ·   Alice Goddess ♥ ${a.alice}`,`Vanessa Baltimore ♥ ${a.vanessa}   ·   Melanie Ashcroft ♥ ${a.melanie}`,'Tus decisiones de hoy se recuerdan en el Acto 1.'],'',1);
 }
 // ================= ACTO 1 · SANGRE A MEDIAS =================
 // Mapa de la cripta bajo la biblioteca (misma mecánica que el bosque)
@@ -1381,11 +1382,11 @@ function gainExp(n,why){S.exp+=n;let up=false;while(S.exp>=needExp()){S.exp-=nee
 // ---------- 0. El mundo
 async function a1c0(){
   music('triste');S.f.act=1;a1defaults();
+  await black(['LANZA DEL ECLIPSE','Acto 1 · Sangre a medias'],'big',1);
   await black(['En el reino de Solmira hay tres clases de personas.','Los humanos.','Los monstruos.','Y los que están en medio.']);
   await black(['Los llaman semihumanos. Hijos de un humano y de algo que no lo era: vampiros, bestias del bosque, espíritus del agua, gente de las colinas con orejas largas.','Durante siglos vivieron en los barrios de abajo, trabajando en lo que nadie quería hacer. No los querían. Pero los necesitaban.']);
   await black(['Después de la Noche de Ceniza, el Consejo buscó culpables. Aldric Drake fue uno. Los semihumanos fueron los demás.','El Edicto de Ceniza los obliga a llevar un brazal de hierro con un número. No pueden salir de noche. No pueden tener tierras. No pueden casarse con humanos.','Si un semihumano levanta la mano contra un humano, se la cortan. Si la levanta un humano contra un semihumano, nadie anota nada.']);
   await black(['Hay cazadores que cobran por traer semihumanos sin brazal. Les dicen cazabrazales.','El Consejo paga por cabeza. Viva o no.'],'red');
-  await black(['LANZA DEL ECLIPSE','Acto 1 · Sangre a medias'],'big');
 }
 
 // ---------- 1. Dormitorio
@@ -1967,18 +1968,17 @@ async function a1c10(){
 async function a1c11(){
   music('misterio');
   await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
-  hideText();$('#blk').hidden=false;
+  await bg('torre','noche');music('misterio');
   await say('x1','Grey falló.');
   await say('x2','Grey hizo exactamente lo que tenía que hacer. La semi vampira tiene el rayo del chico en la sangre. Y el chico ya sabe lo que es.');
   await say('x1','La directora quitó los brazales delante de todos. El Consejo va a pedir su cabeza.');
   await say('x2','Que la pida. Morwen Vale lleva diez años pagando una deuda que no es suya. Ya era hora de que alguien le cobrara los intereses.');
   await say('x1','¿Y la próxima luna llena? La Grieta no comió.');
   await say('x2','No. No comió. Y tiene hambre.');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 1','Continuará · Acto 2'],'big');
+  await black(['FIN DEL ACTO 1','Continuará · Acto 2'],'big',1);
   const a=S.aff;
   const ruta={unica:'Le dijiste a Vanessa que es la única.',abierta:'Le dijiste a Vanessa la verdad: todavía no sabes lo que sientes por todas.',broma:'Vanessa cree que es la única. Tú no lo negaste.',amiga:'Vanessa te ve como un amigo, por ahora.'}[S.f.rtVanessa]||'';
-  await black([`Nivel de Cam: ${S.lv}`,`Vanessa ♥ ${a.vanessa}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,ruta,'Tus decisiones del Acto 1 se recuerdan en el Acto 2.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Vanessa ♥ ${a.vanessa}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,ruta,'Tus decisiones del Acto 1 se recuerdan en el Acto 2.'],'',1);
 }
 const ACT1=[a1c0,a1c1,a1c2,a1c3,a1ft1,a1c4,a1c5,a1ft2,a1c6,a1ft3,a1c7,a1c8,a1c9,a1c10,a1c11];
 
@@ -2033,10 +2033,10 @@ function a2defaults(){ // si alguien entra al Acto 2 sin haber jugado el Acto 1
 // ---------- 0. El reino
 async function a2c0(){
   music('misterio');a2defaults();
+  await black(['LANZA DEL ECLIPSE','Acto 2 · Lo que vio la niña de hielo'],'big',1);
   await black(['El reino de Solmira lo gobierna la casa Kingless desde hace trescientos años.','Dicen que el nombre es una broma vieja. El primer Kingless juró que nunca sería rey de nadie, solo guardián de todos. Sus hijos se pusieron la corona igual.']);
   await black(['La Noche de Ceniza, el palacio cerró sus puertas antes que nadie.','La familia real sobrevivió entera. Trescientas doce personas, no.','A la mañana siguiente, el rey firmó dos papeles. Uno lo conoce todo el mundo: la sentencia de Aldric Drake.','El otro no lo ha leído nadie.']);
   await black(['En el Barrio Alto hay una plaza que no se ha descongelado en diez años.','La corona la cerró con una cerca y un cartel: «Prohibido el paso por orden real».','Los niños del barrio dicen que de noche, en la plaza, alguien canta una canción de cuna.'],'red');
-  await black(['LANZA DEL ECLIPSE','Acto 2 · Lo que vio la niña de hielo'],'big');
 }
 
 // ---------- 1. El despacho de la directora
@@ -2761,19 +2761,18 @@ async function a2c10(){
 async function a2c11(){
   music('misterio');
   await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
-  hideText();$('#blk').hidden=false;
+  await bg('torre','noche');music('misterio');
   await say('x1','La Dama del Invierno cayó. El ancla del hielo despertó. El sello de la fuente ya no tiene a nadie adentro.');
   await say('x2','Entonces la Grieta ya no tiene a quién comerse. Solo le queda el rayo.');
   await say('x1','Y la princesa leyó el acta.');
   await say('x2','Bien. El rey quería que la leyera. Por eso dejó la cámara sin llave. Por eso su capitana se dejó ganar.');
   await say('x1','¿Y el sobre con el sello rosado? Ese no lo mandó el rey.');
   await say('x2','No. Ese lo mandamos nosotros.');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 2','Continuará · Acto 3'],'big');
+  await black(['FIN DEL ACTO 2','Continuará · Acto 3'],'big',1);
   const a=S.aff;
   const rv={unica:'Vanessa cree que es la única.',abierta:'Vanessa sabe que todavía no has elegido.',broma:'Vanessa cree que es la única. Tú no lo negaste.',amiga:'Vanessa te ve como un amigo, por ahora.'}[S.f.rtVanessa]||'';
   const rm={unica:'Le dijiste a Mary «solo contigo».',abierta:'Le dijiste a Mary la verdad: todavía no sabes lo que sientes por todas.',broma:'Mary sabe que te quedas. Lo demás, después.',amiga:'Mary te ve como un amigo, por ahora.'}[S.f.rtMary]||'';
-  await black([`Nivel de Cam: ${S.lv}`,`Mary ♥ ${a.mary}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Vanessa ♥ ${a.vanessa}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.lanza==='eclipse'?'Arma: Lanza del Eclipse':'',rm,rv,'Tus decisiones del Acto 2 se recuerdan en el Acto 3.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Mary ♥ ${a.mary}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Vanessa ♥ ${a.vanessa}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.lanza==='eclipse'?'Arma: Lanza del Eclipse':'',rm,rv,'Tus decisiones del Acto 2 se recuerdan en el Acto 3.'],'',1);
 }
 
 
@@ -3182,7 +3181,7 @@ function a3team(n=3){const t=['alice'];for(const k of(S.f.a3team||['mary','steph
 // ---------- 0. La otra princesa
 async function a3c0(){
   a3defaults();music('misterio');
-  await black(['ACTO 3','La Torre del Alba'],'big');
+  await black(['ACTO 3','La Torre del Alba'],'big',1);
   await black(['Tres semanas después de la noche de la Fuente.','El Acta de Ceniza no salió del Archivo. Pero en Solmira los secretos no necesitan papeles: basta con que una princesa no vuelva a casa.','La heredera Kingless sigue en la academia. Dice que tiene examen el martes. Hace tres martes que tiene examen el martes.']);
   await bg('porton','gold');music('palacio');
   await N('Un carruaje negro sin escudo se detiene en el portón de la academia. No baja ningún guardia. Baja una sola persona, con una maleta pequeña y un paraguas cerrado, aunque no llueve.');
@@ -3928,15 +3927,14 @@ async function a3c14(){
   await say('cam','¿Y la Grieta?');
   await say('alice','La Grieta sigue ahí. Más tranquila. Como si estuviera escuchando.');
   await black(['Esa misma noche. Dentro de la Grieta.']);
-  hideText();$('#blk').hidden=false;
-  await N('Oscuridad. Una mujer de pelo rosa oscuro camina sobre nada, con las manos encendidas de llama negra, buscando una puerta.');
+  await bg('limbo','noche');music('misterio');
+  await N('Un atardecer rojo que no termina. Una mujer de pelo rosa oscuro camina sobre nada, con las manos encendidas de llama negra, buscando una puerta.');
   await N('Y en la oscuridad, una voz. Cansada. De hombre. Con olor a tormenta.');
   await N('«Llegas diez años tarde, Rosalind. Pero llegas. Siéntate. Te estaba esperando.»');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 3','Continuará · Acto 4'],'big');
+  await black(['FIN DEL ACTO 3','Continuará · Acto 4'],'big',1);
   const a=S.aff;
   const ra={unica:'Le dijiste a Alice «solo tú».',abierta:'Alice sabe que todavía no has elegido.',broma:'Alice te besó en una capilla. Lo demás, después.',amiga:'Alice te ve como un amigo, por ahora.'}[S.f.rtAlice]||'';
-  await black([`Nivel de Cam: ${S.lv}`,`Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.aAwake?'Alice despertó la Luz del Alba':'',ra,'Tus decisiones del Acto 3 se recuerdan en el Acto 4.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.aAwake?'Alice despertó la Luz del Alba':'',ra,'Tus decisiones del Acto 3 se recuerdan en el Acto 4.'],'',1);
 }
 
 const ACT3=[a3c0,a3c1,a3n1,a3c2,a3ft1,a3c3,a3n2,a3c4,a3ft2,a3c5,a3n3,a3c6,a3ft3,a3c7,a3c8,a3n4,a3c9,a3c10,a3c11,a3c12,a3n5,a3c13,a3ft4,a3c14];
@@ -4119,7 +4117,7 @@ async function a4ft4(){await freeTime4(4)}
 // ---------- 0. El cartel
 async function a4c0(){
   a4defaults();S.f.verano=1;music('misterio');
-  await black(['ACTO 4','El Torneo de la Luna de Hielo'],'big');
+  await black(['ACTO 4','El Torneo de la Luna de Hielo'],'big',1);
   await black(['Cuatro meses después de la noche de la torre.','La primavera se fue entre exámenes, cartas del palacio y silencios. El verano llegó a Solmira de golpe, pesado y dorado. La academia sacó los uniformes de verano.','Y en el Barrio de las Goteras, cada mañana, hay un poco más de polvo gris en los alféizares.']);
   await bg('patio','gold');music('academia');
   await N('Patio de Armas. Toda la academia está alrededor del tablón, donde alguien clavó un cartel nuevo, con letras plateadas:');
@@ -4651,16 +4649,15 @@ async function a4c14(){
   await N('El rey arruga la hoja. Despacio. Con una sola mano.');
   await N('«Que venga. El Coliseo es mi casa.»');
   await black(['Y más lejos. Mucho más lejos.','Dentro de la Grieta.']);
-  hideText();$('#blk').hidden=false;
-  await N('Oscuridad. Dos figuras sentadas sobre nada, frente a una puerta que todavía no existe. Una mujer de pelo rosa oscuro. Un hombre con olor a tormenta.');
+  await bg('limbo','noche');music('misterio');
+  await N('Un atardecer rojo que no termina. Dos figuras sentadas sobre nada, frente a una puerta que todavía no existe. Una mujer de pelo rosa oscuro. Un hombre con olor a tormenta.');
   await N('«Tu hijo viene en primavera.»');
   await N('«Entonces hay que tener la puerta lista.»');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 4','Continuará · Acto 5'],'big');
+  await black(['FIN DEL ACTO 4','Continuará · Acto 5'],'big',1);
   const a=S.aff;
   const rm={unica:'Le dijiste a Melanie «solo tú».',abierta:'Melanie sabe que todavía no has elegido.',broma:'Melanie te besó en la arena. Lo llamó empate.',amiga:'Melanie te ve como un amigo, por ahora.'}[S.f.rtMelanie]||'';
   const nm={mary:'Mary',vanessa:'Vanessa',alice:'Alice',stephanie:'Stephanie',felix:'Felix',natalie:'Natalie'};
-  await black([`Nivel de Cam: ${S.lv}`,`Melanie ♥ ${a.melanie}   ·   Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,S.f.odileDeleg?'Odile Fenwick va con la delegación, de reserva.':'',S.f.melAwake?'Melanie despertó el Halcón de Plata':'',rm,S.f.tercera?`Delegación de Solmira: Cam, Melanie y ${nm[S.f.tercera]}`:'','Tus decisiones del Acto 4 se recuerdan en el Acto 5.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Melanie ♥ ${a.melanie}   ·   Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,S.f.odileDeleg?'Odile Fenwick va con la delegación, de reserva.':'',S.f.melAwake?'Melanie despertó el Halcón de Plata':'',rm,S.f.tercera?`Delegación de Solmira: Cam, Melanie y ${nm[S.f.tercera]}`:'','Tus decisiones del Acto 4 se recuerdan en el Acto 5.'],'',1);
 }
 
 const ACT4=[a4c0,a4c1,a4n1,a4c2,a4ft1,a4c3,a4c3b,a4n2,a4n2b,a4c4,a4n3,a4o1,a4ft2,a4c5,a4n4,a4c6,a4c7,a4ft3,a4c8,a4c9,a4c10,a4n5,a4ft4,a4c11,a4c12,a4n6,a4c13,a4o2,a4n7,a4c14];
@@ -4987,7 +4984,7 @@ async function a5ft2(){await freeTime5(2)}
 // ---------- 0. Llegada a la capital
 async function a5c0(){
   a5defaults();music('misterio');
-  await black(['ACTO 5','Los secretos del reino'],'big');
+  await black(['ACTO 5','Los secretos del reino'],'big',1);
   await black(['Primavera.','En la capital todos saben tres cosas. Que el rey no sonríe. Que el Instituto Real nunca pierde.','Y que el día que ejecutaron a Aldric Drake estaba nublado, pero a las doce en punto salió el sol. Solo un minuto. Solo encima del cadalso.']);
   await bg('capital','gold');music('capital');
   await N('La carreta de la academia entra por la Puerta del Este. La avenida está llena de banderines de las cinco escuelas y de estatuas de los reyes Kingless, uno detrás de otro, todos con cara de no haber sonreído nunca.');
@@ -5684,23 +5681,701 @@ async function a5c22(){
   await say('rosalind','Lo hizo mejor que nosotros.');
   await N('Aldric mira hacia arriba, hacia la línea dorada del cielo.');
   await say('aldric','Ahora falta la otra mitad.');
-  await black(['FIN DEL ACTO 5','Continuará · Acto 6'],'big');
+  await black(['FIN DEL ACTO 5','Continuará · Acto 6'],'big',1);
   const a=S.aff,ks={unica:'«Solo tú»',abierta:'con la verdad por delante',broma:'entre risas'};
   await black([`Nivel de Cam: ${S.lv}`,`Stephanie ♥ ${a.stephanie||0}   ·   Natalie ♥ ${a.natalie||0}   ·   Melanie ♥ ${a.melanie}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Vanessa ♥ ${a.vanessa}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,
     `Cam despertó el ${FORMA_SOL} · Lanza de Apolo`,'Yvel está curada.',`El reino escuchó la verdad: ${S.f.juicio||0} de 6 pruebas.`,
     S.f.kissNat?`Natalie te besó en la azotea, ${ks[S.f.rtNat5]}.`:'Natalie te ve como un amigo, por ahora.',S.f.kissSteph?`Stephanie te besó en el balcón, ${ks[S.f.rtSteph5]}.`:'Stephanie te ve como un amigo, por ahora.',
-    S.f.odileDeleg?'Odile Fenwick escribió la primera página de su vida.':''].filter(Boolean));
+    S.f.odileDeleg?'Odile Fenwick escribió la primera página de su vida.':''].filter(Boolean),'',1);
   hideText();save();
 }
 
 const ACT5=[a5c0,a5c1,a5n1,a5c2,a5ft1,a5c3,a5n2,a5c4,a5n3,a5c5,a5c6,a5c7,a5ft2,a5c8,a5c9,a5n4,a5c10,a5c11,a5c12,a5c13,a5c14,a5c15,a5c16,a5c17,a5c18,a5c19,a5c20,a5n5,a5c21,a5c22];
+
+// =====================================================================
+// ================= ACTO 6 · Lo que trajo el mar =======================
+// =====================================================================
+function playa(){return !!(S.f&&S.f.playa)} // trajes de baño: solo en la isla del Acto 6
+CH.coral={n:'Abuela Coral',c:'#7fe8d8',img:'coral'};
+CH.silas={n:'Capitán Silas Kerr',c:'#d8a060',img:'silas'};
+CH.pirata={n:'Cazatesoros',c:'#c8a078',img:'silas'};
+// retratos en traje de baño mientras dure la isla
+for(const k of ['cam','mary','vanessa','alice','melanie','stephanie','natalie','felix','nerea']){const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);
+  Object.defineProperty(CH[k],'img',{get(){return playa()?k+'_playa':g()},configurable:true})}
+ASSETS.push('playa','fogata','aldea','cueva','muelle','barco','arrecife','templo','casa_nueva',
+  'llegada','recuerdo_orilla','recuerdo_traicion','casa_familia',
+  'cam_playa_full','mary_playa_full','vanessa_playa_full','alice_playa_full','melanie_playa_full','stephanie_playa_full','natalie_playa_full','felix_playa_full','nerea_playa_full','coral_full','silas_full');
+
+// sprites en traje de baño (pixel art del combate y las plataformas)
+Object.assign(LOOK,{
+  camP:{skin:'#e8b996',hair:'#16121c',hair2:'#f2c14e',style:'short',top:'#2ab8c8',top2:'#1a8a9a',chest:'#e8b996',sleeve:'#2ab8c8',belt:'#f2c14e',legs:'#e0503a',legs2:'#c03a2a',boot:'#e8b996',wpn:'lance',lanceT:'apolo',eye:'#c08a10'},
+  maryP:{skin:'#f6d8c4',hair:'#eef2ff',hair2:'#b9c4ea',style:'long',top:'#3f92e6',top2:'#2f7fd0',sleeve:'#f6d8c4',dress:'#bfe8ff',dress2:'#9fd4ff',trim:'#ffffff',boot:'#f6d8c4',wpn:'orb',orb:'#9fe0ff',eye:'#2e6ee0'},
+  vanessaP:{skin:'#f3d6d6',hair:'#16101a',hair2:'#c4263d',style:'long',top:'#c4263d',top2:'#8a1428',sleeve:'#f3d6d6',dress:'#2a1018',dress2:'#16101a',trim:'#c4263d',boot:'#f3d6d6',wpn:'orb',eye:'#e0203a'},
+  aliceP:{skin:'#f6dcc8',hair:'#f2d27a',style:'long',hair2:'#fff0b0',top:'#ffffff',top2:'#f4e6c0',sleeve:'#f6dcc8',dress:'#ffe9a0',dress2:'#f2d27a',trim:'#d8a83a',boot:'#f6dcc8',wpn:'staff',eye:'#3a9a5a'},
+  melanieP:{skin:'#f2cdb4',hair:'#d8401f',hair2:'#ff7a3a',style:'pony',top:'#2a4a8a',top2:'#1a3466',sleeve:'#f2cdb4',legs:'#2a4a8a',legs2:'#1a3466',belt:'#ffa066',boot:'#f2cdb4',wpn:'sword',eye:'#c48a1a',ribbon:'#ffffff'},
+  stephanieP:{skin:'#f8dcd0',hair:'#ff8ac8',hair2:'#ffc0e0',style:'long',top:'#ff5ab0',top2:'#e0409a',sleeve:'#f8dcd0',dress:'#ffd0ea',dress2:'#f4a8d0',trim:'#f2c14e',boot:'#f8dcd0',wpn:'orb',orb:'#ff5ab0',eye:'#c03a8a'},
+  natalieP:{skin:'#f2dcd8',hair:'#14101c',hair2:'#4a3070',style:'long',top:'#2a2030',top2:'#14101c',sleeve:'#f2dcd8',dress:'#6a4aa8',dress2:'#4a3070',trim:'#9a7ad8',boot:'#f2dcd8',wpn:'orb',orb:'#8a4dff',eye:'#8a4dff'},
+  felixP:{skin:'#efc8a4',hair:'#8a5226',hair2:'#b8763a',style:'short',top:'#f2c14e',top2:'#e0a020',chest:'#efc8a4',sleeve:'#f2c14e',legs:'#3fae5a',legs2:'#2a8a44',boot:'#efc8a4',eye:'#2a6a3a'},
+  nereaP:{skin:'#d8a882',hair:'#3fd8d0',hair2:'#9ff8f0',style:'pony',top:'#2a5a8a',top2:'#1a3a5a',sleeve:'#d8a882',legs:'#3fd8d0',legs2:'#2ab8b0',belt:'#f2c14e',boot:'#d8a882',wpn:'sword',eye:'#1a6a6a',ribbon:'#f2c14e'},
+  silas:{skin:'#c8946a',hair:'#2a1a14',style:'short',top:'#6a2a1a',top2:'#4a1a10',chest:'#e8dcc0',sleeve:'#6a2a1a',legs:'#2a2430',belt:'#f2c14e',cape:'#1a1018',boot:'#1a1018',wpn:'sword',eye:'#ffb020'},
+  pirata:{skin:'#d8a47a',hair:'#3a2a1a',style:'short',top:'#e8dcc0',top2:'#c8b89a',sleeve:'#3a5a8a',legs:'#3a3040',belt:'#8a6a3a',boot:'#1a1018',wpn:'chain',eye:'#1a1010'}
+});
+function serpArt(){const c=mk(80,60),p=P(c),b='#2ab8c8',b2='#7fe8f0',b3='#1a7a9a';
+ for(let i=0;i<5;i++){const x0=8+i*12,y0=44-Math.sin(i*1.3)*8;p.e(x0,y0,9,7,i%2?b:b3);p.e(x0,y0-3,6,3,b2)}
+ p.e(66,22,11,9,b);p.e(66,19,8,5,b2);p.p([[70,24],[80,28],[71,31]],b3);
+ for(let i=0;i<4;i++)p.p([[54+i*5,14],[57+i*5,4],[60+i*5,14]],'#ff8ac8');
+ p.r(68,18,3,3,'#ffd24a');p.d(69,18,'#fff');p.d(76,28,'#fff');p.d(78,27,'#fff');
+ for(const [a,q] of [[10,52],[30,54],[46,50]])p.e(a,q,4,2,'rgba(255,255,255,.7)');return outline(c,'#06202a')}
+function medusaArt(){const c=mk(34,42),p=P(c);
+ p.e(17,13,13,11,'rgba(255,150,210,.85)');p.e(17,10,9,6,'#ffd0ea');p.e(13,8,3,2,'#ffffff');
+ for(let i=0;i<5;i++){const x0=7+i*5;p.l(x0,20,x0+(i%2?2:-2),30,'#ff8ac8');p.l(x0+(i%2?2:-2),30,x0,40,'#c86ab0')}
+ p.r(12,14,2,3,'#2a1030');p.r(20,14,2,3,'#2a1030');p.r(15,19,4,1,'#2a1030');return outline(c,'#2a0a20')}
+function cangrejoArt(){const c=mk(44,30),p=P(c),b='#ff6a3a',b2='#ffa070';
+ p.e(22,18,13,8,b);p.e(22,16,10,5,b2);p.e(6,10,6,5,b);p.e(38,10,6,5,b);p.p([[2,6],[8,8],[4,12]],b2);p.p([[42,6],[36,8],[40,12]],b2);
+ for(let i=0;i<3;i++){p.l(12-i*3,22,6-i*3,29,b);p.l(32+i*3,22,38+i*3,29,b)}
+ p.r(17,8,2,5,b);p.r(25,8,2,5,b);p.e(18,7,2,2,'#fff');p.e(26,7,2,2,'#fff');p.d(18,7,'#000');p.d(26,7,'#000');p.r(19,19,6,1,'#7a1a10');return outline(c,'#2a0a08')}
+function coralGuardArt(){const c=golemArt(true),x=c.getContext('2d');let im;try{im=x.getImageData(0,0,c.width,c.height)}catch(e){return c}const d=im.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=(d[i]+d[i+1]+d[i+2])/3;if(d[i+2]>200&&d[i]>140&&d[i+1]<140){d[i]=120;d[i+1]=250;d[i+2]=230}else if(l<120){d[i]=180+l*.5;d[i+1]=80+l*.6;d[i+2]=120+l*.6}}
+ x.putImageData(im,0,0);const p=P(c);for(const [a,q] of [[14,18],[48,16],[30,4],[8,30],[56,30]]){p.l(a,q,a-3,q-6,'#ffb0d8');p.l(a,q,a+3,q-7,'#ff8ac8');p.d(a-3,q-6,'#fff')}return c}
+function ballenaArt(){const c=mk(120,60),p=P(c),b='#4a8ad8',b2='#9fd4ff';
+ p.e(56,32,48,22,b);p.e(56,40,42,12,b2);p.p([[104,30],[120,16],[116,34],[120,50],[102,38]],b);p.r(30,26,4,4,'#0a1a3a');p.d(31,26,'#fff');
+ for(let i=0;i<6;i++)p.l(22+i*6,44,24+i*6,52,'#6aaae8');p.p([[50,10],[56,2],[60,10]],'#bfe8ff');p.p([[46,6],[50,0],[54,8]],'#bfe8ff');return outline(c,'#0a1a3a')}
+{const old=buildSprites;buildSprites=function(){old();SPR.serpiente=[serpArt()];SPR.medusa=[medusaArt()];SPR.cangrejo=[cangrejoArt()];SPR.coralg=[coralGuardArt()];SPR.ballena=[ballenaArt()];
+  for(const k of ['camP','maryP','vanessaP','aliceP','melanieP','stephanieP','natalieP','felixP','nereaP','silas','pirata'])SPR[k]=[human(LOOK[k],0),human(LOOK[k],1)]}}
+{const old=drawSpr;drawSpr=function(k,...a){if(playa()&&SPR[k+'P'])return old.call(this,k+'P',...a);return old.call(this,k,...a)}}
+
+Object.assign(FOES,{
+  espuma:{n:'Serpiente de Espuma',hp:420,atk:38,def:14,exp:260,spr:'serpiente',sc:2.2,weak:'fis',tier:'elite',moves:[
+    {n:'Coletazo',pow:1.1,acc:92,w:5},{n:'Ola de espuma',pow:.6,acc:90,hits:2,fx:{st:'accDown',ch:40},w:3},{n:'Mordida salada',pow:1.6,acc:78,fx:{st:'bleed',ch:30},w:2}]},
+  medusas:{n:'Medusas de la Cueva',hp:220,atk:36,def:12,exp:90,spr:'medusa',sc:2.4,weak:'mag',tier:'common',moves:[
+    {n:'Picadura',pow:1,acc:92,fx:{st:'stun',ch:15},w:5},{n:'Brillo rosado',fx:{st:'accDown',ch:60},w:2}]},
+  cangrejo:{n:'Cangrejo Ermitaño Gigante',hp:240,atk:37,def:18,exp:100,spr:'cangrejo',sc:2.4,weak:'mag',tier:'common',moves:[
+    {n:'Pinza',pow:1.1,acc:92,w:5},{n:'Doble pinza',pow:.6,acc:90,hits:2,w:2},{n:'Esconderse en la concha',buff:'atk',w:1}]},
+  coralg:{n:'Guardián de Coral',hp:1500,atk:40,def:17,exp:700,spr:'coralg',sc:2.2,weak:'mag',tier:'boss',bigN:'Marea de Hondamar',moves:[
+    {n:'Puño de coral',pow:1.1,acc:92,w:5},{n:'Lluvia de conchas',pow:.5,acc:90,hits:3,w:2},{n:'Corriente fría',fx:{st:'atkDown',ch:70},w:2},{n:'Abrazo del arrecife',pow:1.7,acc:76,fx:{st:'stun',ch:25},w:2}]},
+  piratas:{n:'Cazatesoros de Kerr',hp:260,atk:38,def:14,exp:120,spr:'pirata',sc:2.6,human:1,tier:'elite',moves:[
+    {n:'Cadena de ancla',pow:1,acc:92,fx:{st:'bleed',ch:25},w:5},{n:'Red de pesca',fx:{st:'accDown',ch:60},w:2},{n:'Golpe sucio',pow:1.6,acc:76,w:2}]},
+  silas:{n:'Capitán Silas Kerr',hp:1300,atk:41,def:16,exp:800,spr:'silas',sc:2.6,human:1,tier:'boss',bigN:'Sol Negro del Mar',moves:[
+    {n:'Sable del sol negro',pow:1.1,acc:93,fx:{st:'bleed',ch:30},w:5},{n:'Pistola de pólvora negra',pow:1.5,acc:80,w:2},{n:'Humo de cañón',fx:{st:'accDown',ch:70},w:2},{n:'Abordaje',pow:.55,acc:90,hits:3,w:2}]}
+});
+Object.assign(TIER,{espuma:'elite',medusas:'common',cangrejo:'common',coralg:'boss',piratas:'elite',silas:'boss'});
+ALLY.nerea={atk:'Sable de proa',heal:'Agua de la laguna',guard:'Muro de olas',col:'#5fe0d8'};
+
+// la cueva de las mareas (plataformas): roca turquesa y coral
+{const old=plBuildLayer;plBuildLayer=function(){if(PLD.theme!=='cave')return old();
+  const c=document.createElement('canvas');c.width=PLD.W*T;c.height=PLD.H*T;const x=c.getContext('2d');
+  const C={st:'#2a8a9a',st2:'#227888',hi:'#7fe8f0',top:'#ff8ac8',ol:'#062a30',led:'#c88a5a',led2:'#f0c08a'};
+  for(let ty=0;ty<PLD.H;ty++)for(let tx=0;tx<PLD.W;tx++){const ch=PLD.g[ty][tx],X0=tx*T,Y0=ty*T;
+    if(ch==='#'){const up=plTile(tx,ty-1)!=='#';x.fillStyle=C.ol;x.fillRect(X0,Y0,T,T);x.fillStyle=(tx+ty)%2?C.st:C.st2;x.fillRect(X0+1,Y0+1,T-2,T-2);
+      x.fillStyle=C.hi;x.fillRect(X0+2,Y0+2,5,1);x.fillRect(X0+9,Y0+9,4,1);
+      if(up){x.fillStyle=C.ol;x.fillRect(X0,Y0,T,4);x.fillStyle=C.top;x.fillRect(X0,Y0+1,T,3);x.fillStyle='#ffe0f0';x.fillRect(X0+2+(tx%3)*4,Y0,2,2)}}
+    if(ch==='='){x.fillStyle=C.ol;x.fillRect(X0,Y0,T,7);x.fillStyle=C.led;x.fillRect(X0,Y0+1,T,5);x.fillStyle=C.led2;x.fillRect(X0,Y0+1,T,2)}
+    if(ch==='^'){for(let i=0;i<2;i++){const bx=X0+i*8;x.fillStyle=C.ol;x.beginPath();x.moveTo(bx,Y0+T);x.lineTo(bx+4,Y0+5);x.lineTo(bx+8,Y0+T);x.fill();
+      x.fillStyle='#ff6ab0';x.beginPath();x.moveTo(bx+1.5,Y0+T-1);x.lineTo(bx+4,Y0+7);x.lineTo(bx+6.5,Y0+T-1);x.fill()}}}
+  return c}}
+const CU_MAP={map:[
+'#......................................................................................................#',
+'#......................................................................................................#',
+'#......................................................................................................#',
+'#......................................................................................................#',
+'#..............................................................................................E.......#',
+'#.....................................................................................3...A....E.......#',
+'#..............................................V...........................==......#################...#',
+'#..........................2.................=====.....................==.........#####################',
+'#......................######.........==..............s..........==............#######################',
+'#..P..........w........######...^^............................w.........M.......########################',
+'############...###########################....######################.........##########################',
+'############...###########################....######################.........##########################']};
+// el punto 1 va al principio del pasillo
+CU_MAP.map[9]=CU_MAP.map[9].slice(0,8)+'1'+CU_MAP.map[9].slice(9);
+const PLAT_CUEVA={id:'pcueva',pre:'pc_',theme:'cave',bg:'cueva',cls:'',hud:'Mareas',vflag:'cuV',set:n=>{S.f.cuN=n},foes:{w:'cangrejo',s:'medusas',A:'cangrejo'},mr:40,map:CU_MAP.map};
+
+// ---------- minijuego nuevo: bucear hasta el templo (subir y bajar, esquivar medusas, juntar burbujas de aire)
+async function bucear(o={}){
+  G.mode='dive';hideText();cv.hidden=false;
+  const W=320,H=180,goal=o.dist||2400;let tries=0;
+  toast('Toca arriba o abajo de la pantalla para nadar (o ▲ ▼). Esquiva las medusas y junta burbujas de aire',4200);
+  for(;;){tries++;
+    const r=await new Promise(res=>{
+      const st={y:90,vy:0,air:100,dist:0,hits:0,inv:0,t:0,foes:[],bub:[],cur:[],end:false};let up=false,dn=false;
+      const easy=Math.min(.5,(tries-1)*.18);
+      const pd=e=>{const rc=cv.getBoundingClientRect();const yy=(e.clientY-rc.top)/rc.height*H;if(yy<st.y)up=true;else dn=true};
+      const pu=()=>{up=dn=false};
+      const kd=e=>{if(e.key==='ArrowUp'||e.key==='w'){up=true;e.preventDefault()}if(e.key==='ArrowDown'||e.key==='s'){dn=true;e.preventDefault()}};
+      const ku=e=>{if(e.key==='ArrowUp'||e.key==='w')up=false;if(e.key==='ArrowDown'||e.key==='s')dn=false};
+      stage.addEventListener('pointerdown',pd);addEventListener('pointerup',pu);addEventListener('keydown',kd);addEventListener('keyup',ku);
+      const done=v=>{if(st.end)return;st.end=true;stage.removeEventListener('pointerdown',pd);removeEventListener('pointerup',pu);removeEventListener('keydown',kd);removeEventListener('keyup',ku);res(v)};
+      let last=performance.now();
+      const loop=now=>{if(st.end)return;const steps=G.fast?3:Math.max(1,Math.min(4,Math.round((now-last)/16.67)));last=now;
+        for(let s=0;s<steps&&!st.end;s++){st.t++;
+          if(G.auto){const near=st.foes.filter(f=>f.x>60&&f.x<150).sort((a,b)=>a.x-b.x)[0],bb=st.bub.filter(b=>b.x>60&&b.x<170)[0];let ty=bb?bb.y:90;if(near&&Math.abs(near.y-st.y)<34)ty=near.y>st.y?Math.max(22,near.y-50):Math.min(158,near.y+50);up=ty<st.y-4;dn=ty>st.y+4}
+          st.vy+=(dn?.22:0)-(up?.22:0);st.vy*=.9;st.y=clamp(st.y+st.vy,16,164);
+          const sp=1.6+st.dist/goal*1.2;st.dist+=sp;st.air-=(.085-easy*.05);if(st.inv>0)st.inv--;
+          if(st.t%Math.round(46+easy*30)===0)st.foes.push({x:W+20,y:20+Math.random()*140,ph:Math.random()*6});
+          if(st.t%70===0)st.bub.push({x:W+20,y:24+Math.random()*130});
+          if(st.t%160===80)st.cur.push({x:W+40,y:30+Math.random()*120,dir:Math.random()<.5?-1:1});
+          for(const f of st.foes){f.x-=sp+.3;f.y+=Math.sin(st.t/20+f.ph)*.6}
+          for(const b of st.bub){b.x-=sp;b.y-=.25}
+          for(const c of st.cur){c.x-=sp;if(Math.abs(c.x-60)<30&&Math.abs(c.y-st.y)<26)st.vy+=c.dir*.18}
+          st.foes=st.foes.filter(f=>f.x>-30);st.bub=st.bub.filter(b=>b.x>-20);st.cur=st.cur.filter(c=>c.x>-60);
+          for(const b of st.bub)if(!b.got&&Math.abs(b.x-60)<14&&Math.abs(b.y-st.y)<14){b.got=1;st.air=Math.min(100,st.air+26);sfx('ok')}
+          st.bub=st.bub.filter(b=>!b.got);
+          if(st.inv<=0)for(const f of st.foes)if(Math.abs(f.x-60)<15&&Math.abs(f.y-st.y)<15){st.hits++;st.inv=70;st.air-=12;sfx('bad');shake();break}
+          if(st.air<=0||st.hits>=4)done({ok:false,why:st.air<=0?'air':'hits'});
+          if(st.dist>=goal)done({ok:true,hits:st.hits,air:Math.round(st.air)})}
+        // dibujo
+        X.clearRect(0,0,W,H);X.fillStyle='rgba(10,90,140,.25)';X.fillRect(0,0,W,H);
+        X.save();X.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const lx=((i*80-st.dist*.3)%400+400)%400-40;X.fillStyle='rgba(200,250,255,.07)';X.beginPath();X.moveTo(lx,0);X.lineTo(lx+30,0);X.lineTo(lx+70,H);X.lineTo(lx+40,H);X.fill()}X.restore();
+        for(const c of st.cur){X.strokeStyle='rgba(255,255,255,.5)';X.lineWidth=2;for(let k=0;k<3;k++){X.beginPath();X.arc(c.x+k*14,c.y,9,c.dir>0?.3:3.4,c.dir>0?2.8:5.9);X.stroke()}}
+        for(const b of st.bub){X.strokeStyle='#e8fbff';X.lineWidth=2;X.beginPath();X.arc(b.x,b.y,6,0,7);X.stroke();X.fillStyle='rgba(200,245,255,.35)';X.fill();X.fillStyle='#fff';X.fillRect(b.x-3,b.y-3,2,2)}
+        for(const f of st.foes)X.drawImage(SPR.medusa[0],Math.round(f.x-11),Math.round(f.y-14),22,27);
+        if(!(st.inv>0&&st.t%8<4)){const sp2=SPR[playa()?'camP':'cam'][Math.floor(st.t/12)%2];X.save();X.translate(60,st.y);X.rotate(-Math.PI/2.3);X.drawImage(sp2,-13,-17,26,34);X.restore()}
+        for(let k=0;k<2;k++){const by=st.y-8-((st.t*.8+k*12)%24);X.strokeStyle='rgba(255,255,255,.7)';X.beginPath();X.arc(66+k*3,by,2,0,7);X.stroke()}
+        // barras
+        X.fillStyle='#000a';X.fillRect(10,8,104,10);X.fillStyle=st.air>30?'#7fe8f0':'#ff6f7d';X.fillRect(12,10,Math.max(0,st.air),6);X.fillStyle='#fff';X.font='bold 9px Nunito,sans-serif';X.textAlign='left';X.fillText('AIRE',118,16);
+        X.fillStyle='#000a';X.fillRect(206,8,104,10);X.fillStyle='#ffd76a';X.fillRect(208,10,100*Math.min(1,st.dist/goal),6);X.fillStyle='#fff';X.textAlign='right';X.fillText('TEMPLO',202,16);
+        X.textAlign='left';X.fillText('♥'.repeat(Math.max(0,4-st.hits)),12,30);
+        if(!st.end)(G.fast?setTimeout:requestAnimationFrame)(()=>loop(performance.now()),0)};
+      loop(performance.now());
+    });
+    if(r.ok){cv.hidden=true;X.clearRect(0,0,W,H);G.mode='story';return {tries,hits:r.hits,air:r.air}}
+    cv.hidden=true;
+    await N(r.why==='air'?'A Cam se le acaba el aire. Nerea lo agarra del tobillo y lo sube como a un pescado. «Otra vez. Y esta vez junta burbujas, genio.»':'Demasiadas picaduras. Cam sube a la superficie con el brazo dormido. Alice se lo cura con una luz tibia. «Las medusas no muerden. Tú te les tiras encima.»');
+    await choose(['Bucear otra vez']);cv.hidden=false;G.mode='dive';
+  }
+}
+
+// ---------- defaults si alguien empieza en el Acto 6
+function a6defaults(){
+  S.f.act=6;S.eclipse=true;S.f.uni=true;S.f.stUni=1;S.f.verano=1;S.f.nat=1;S.f.felixIn=true;
+  if(S.f.lanza!=='apolo'||!S.f.apoloForm){if(S.lv<=1){S.lv=27;S.exp=0}S.f.lanza='apolo';S.f.apoloForm=1;S.f.mAwake=1;S.f.vAwake=1;S.f.aAwake=S.f.aAwake||1;S.f.melAwake=S.f.melAwake||1;
+    S.f.rtVanessa=S.f.rtVanessa||'amiga';S.f.rtMary=S.f.rtMary||'amiga';S.f.rtSteph=S.f.rtSteph||'libre';S.f.rtAlice=S.f.rtAlice||'amiga';S.f.rtMelanie=S.f.rtMelanie||'amiga';
+    for(const k of['mary','alice','vanessa','melanie','stephanie'])S.aff[k]=Math.max(S.aff[k]||0,22);S.aff.natalie=Math.max(S.aff.natalie||0,20);S.aff.felix=Math.max(S.aff.felix||0,16)}
+  S.f.yvelCurada=1;S.f.caracol=1;delete S.f.baile5;
+  for(const k in S.f)if(/^(playa|ft6|a6viaje|a6noche|a6comparte|a6tabla\d|a6ballena|a6silas|a6buceo|a6canto|a6pacto|a6cofre|a6carta|nereaSirena|pc_.*|cuN|cuV)$/.test(k))delete S.f[k];
+  S.pot=Math.max(S.pot,3);heal();save();
+}
+function a6team(n=3){const t=[S.f.a6viaje||'mary'];for(const k of['nerea','melanie','mary','vanessa','alice','stephanie','natalie'])if(!t.includes(k))t.push(k);return t.slice(0,n)}
+
+// ---------- tiempo libre en la isla
+const FT6={
+  melanie:{l:'Melanie · Vóley en la arena',bg:'playa',async run(v){
+    music('playa');
+    if(v===1){await N('Melanie clavó dos remos en la arena y tendió una red de pesca entre los dos. Tiene una pelota de cuero en la mano y cara de torneo.');
+      await say('melanie','Al mejor de tres. Si pierdo, cargo tu mochila el resto del viaje. Si pierdes tú, me dices por qué saltas siempre hacia la izquierda.');
+      const r=await pulseGame({tip:'Toca justo cuando el anillo coincida para devolver la pelota',rounds:4,speed:1300,step:110,label:n=>['Saque','Remate','Bloqueo','Punto de partido'][n]});
+      if(r.hits>=3){aff('melanie',8);await say('melanie','...Ganaste. Bien. Cargo la mochila. No me mires así, cumplo lo que digo.')}
+      else{aff('melanie',7);await say('melanie','Ganaste dos. Gané dos. El último lo decide el mar.');await N('Una ola se lleva la pelota. Melanie se ríe. Fuerte. La primera vez que Cam la oye reírse así.')}}
+    else{await N('Al atardecer, Melanie practica sola en la orilla. Sin espada. Con un palo de escoba que encontró en la aldea.');
+      await say('melanie','Mi padre me escribió otra vez. Dice que el escudo Ashcroft tiene un halcón porque un antepasado nuestro vino del mar. Nunca me lo había dicho.');
+      const i=await choose(['«¿Del mar? ¿De Hondamar?»','«Practiquemos juntos.»','Sentarse a mirarla practicar']);
+      if(i===0){aff('melanie',8);await say('melanie','No sé. Tal vez. Tal vez todos venimos de algún barco, Drake. Y algunos se olvidaron más rápido que otros.')}
+      if(i===1){aff('melanie',9);await N('Practican hasta que no se ve la arena. Melanie no gana ni pierde. Es la primera vez que no lleva la cuenta.')}
+      if(i===2){aff('melanie',7);await say('melanie','...Me pones nerviosa. Sigue mirando.')}}}},
+  mary:{l:'Mary · El castillo de hielo',bg:'playa',async run(v){
+    music('playa');
+    if(v===1){await N('Mary está agachada en la orilla, muy concentrada. Delante de ella hay un castillo de arena. Encima, torres de hielo transparente que brillan con el sol.');
+      await say('mary','Mi madre hacía esto. En la orilla del lago. Decía que el hielo dura más si alguien lo mira.');
+      const i=await choose(['«Entonces lo miro.»','Hacerle una bandera con una concha','«Tu madre estaría orgullosa.»']);
+      if(i===0){aff('mary',8);await N('Cam se sienta a mirarlo. El castillo aguanta tres horas al sol. Mary no dice nada. Pero no deja de sonreír.')}
+      if(i===1){aff('mary',7);await say('mary','Una concha rosada. En la torre más alta. ...Es el castillo más feo que he hecho. Me gusta.')}
+      if(i===2){aff('mary',8);await say('mary','Mi madre estaría ocupada intentando congelar el mar. Pero sí. Creo que sí.')}}
+    else{await N('Mary nada lejos de la orilla, sola, y vuelve con el pelo blanco lleno de algas.');
+      await say('mary','Abajo hay hielo. En el fondo de la laguna. Muy viejo. No es mío. Es como el de mi familia, pero más antiguo.');
+      const i=await choose(['«¿Los Jace también vinieron de Hondamar?»','«Vamos a verlo juntos.»','Quitarle las algas del pelo']);
+      if(i===0){aff('mary',8);await say('mary','La Abuela Coral dice que en Hondamar había una isla de hielo en medio del mar caliente. Que la gente de allá hablaba con el agua. Igual que yo.')}
+      if(i===1){aff('mary',8);await N('Bucean juntos. En el fondo, un bloque de hielo azul que no se derrite. Adentro, una flor blanca. Mary pone la mano encima. El hielo se ilumina, como si la reconociera.')}
+      if(i===2){aff('mary',9);await say('mary','...Deja. Ya. No. Sigue. Hay una en la oreja.')}}}},
+  vanessa:{l:'Vanessa · Debajo de la sombrilla',bg:'playa',async run(v){
+    music('isla');
+    if(v===1){await N('Vanessa tiene la sombrilla más grande de la isla, un sombrero de ala ancha y una crema que Alice le preparó con agua bendita y aloe. Huele a iglesia y a pepino.');
+      await say('vanessa','El sol no me mata, Drake. Me molesta. Como a ti te molestan los lunes.');
+      const i=await choose(['Sentarse a la sombra con ella','«Te traje agua de coco.»','«¿Quieres que te ponga más crema en la espalda?»']);
+      if(i===0){aff('vanessa',8);await say('vanessa','La sombra es mía. Pero se comparte. Solo contigo, no te emociones.')}
+      if(i===1){aff('vanessa',8);await say('vanessa','...Lo que me gusta es que no me trajiste sangre como chiste. Todos los demás lo hicieron. Felix trajo un jugo de tomate.')}
+      if(i===2){aff('vanessa',7);await N('Vanessa le pasa el frasco sin decir nada. Cam le pone crema en los hombros. Ella mira el mar muy fijo, con las orejas rojas.')}}
+    else{await N('Esa noche Vanessa está en la orilla, sin sombrilla, con los pies en el agua. La luna la ilumina entera.');
+      await say('vanessa','Los Baltimore llegaron en el tercer barco. La Abuela me lo contó. Mi familia ya vivía aquí cuando los Kingless no tenían corona.');
+      await say('vanessa','Llevé un brazal de hierro once años por una mentira, Cam. Once años.');
+      const i=await choose(['Tomarle la mano','«Ya no lo llevas.»','«Esa mentira se acaba este verano.»']);
+      if(i===0){aff('vanessa',9);await N('Vanessa no la suelta. Se quedan así hasta que sube la marea y les moja las rodillas.')}
+      if(i===1){aff('vanessa',7);await say('vanessa','No. Pero la marca sigue. Mírala. Se va a quedar.');await N('En la muñeca, una línea pálida. Vanessa la mira como quien mira una cicatriz de guerra.')}
+      if(i===2){aff('vanessa',8);await say('vanessa','Más te vale. Lo prometiste delante de la luna. La luna y yo tenemos buena memoria.')}}}},
+  alice:{l:'Alice · La tortuga',bg:'playa',async run(v){
+    music('isla');
+    if(v===1){await N('Alice encontró una tortuga marina panza arriba en la arena, enredada en una red. La está liberando con mucho cuidado, hilo por hilo.');
+      await say('alice','No me ayudes con la lanza. Le vas a dar un susto. Ayúdame con las manos.');
+      const i=await choose(['Ayudarla hilo por hilo','Sostener a la tortuga para que no se mueva','«¿Le pones un nombre?»']);
+      if(i===0){aff('alice',8);await N('Tardan una hora. La tortuga entra al mar, se da vuelta una vez a mirarlos y se va.')}
+      if(i===1){aff('alice',7);await N('La tortuga le muerde la manga a Cam. Alice se ríe tanto que tiene que sentarse.')}
+      if(i===2){aff('alice',8);await say('alice','Lanza. Porque es lenta, terca y vuelve siempre al mismo lugar. ¿Te suena?')}}
+    else{await N('Alice reza en una roca frente al mar al atardecer. No con las manos juntas. Con los brazos abiertos, como si el viento fuera una persona.');
+      await say('alice','En la Iglesia nos enseñaron que los semihumanos eran un castigo. Y aquí hay una capilla de conchas más vieja que nuestra catedral.');
+      const i=await choose(['«¿Qué vas a hacer con eso?»','Rezar con ella','«La luz no es de la Iglesia. Es tuya.»']);
+      if(i===0){aff('alice',8);await say('alice','Contarlo. Desde el púlpito. Lys me deja. Por fin tengo una arzobispa que me deja.')}
+      if(i===1){aff('alice',9);await N('Cam no sabe ninguna oración. Se queda callado a su lado. Alice dice que eso también cuenta.')}
+      if(i===2){aff('alice',8);await say('alice','...Me lo dijiste en la torre. Y en la arena. Y ahora aquí. Voy a empezar a creerte.')}}}},
+  stephanie:{l:'Stephanie · Buceo con máscara',bg:'arrecife',async run(v){
+    music('playa');
+    if(v===1){await N('Stephanie tiene una máscara de vidrio que le prestó Nerea, demasiado grande, y el cuaderno de preguntas envuelto en tela encerada.');
+      await say('stephanie','Pregunta veintiséis: ¿los peces duermen? Pregunta veintisiete: ¿por qué tú nadas como un perro? Empieza por la veintisiete.');
+      const i=await choose(['«Porque nadie me enseñó.»','Bucear con ella a ver si los peces duermen','Echarle agua']);
+      if(i===0){aff('stephanie',8);await say('stephanie','Entonces te enseño yo. Una princesa sabe nadar. Es obligatorio. Por si hay que huir de una boda.')}
+      if(i===1){aff('stephanie',8);await N('Un pez loro duerme dentro de una burbuja que él mismo hizo. Stephanie se emociona tanto que se le inunda la máscara.')}
+      if(i===2){aff('stephanie',7);await say('stephanie','¡Eso es un ataque a la Corona! ¡Guerra!');await N('La guerra dura veinte minutos. Gana Stephanie. Por decreto.')}}
+    else{await N('Al atardecer, Stephanie dibuja en el cuaderno el arrecife de memoria. Le salió muy bien.');
+      await say('stephanie','Mi bisabuelo de no sé cuántos bisabuelos juró ser guardián de todos. A esta gente. A la de los barcos. Y nosotros les pusimos brazales.');
+      const i=await choose(['«Tú no los pusiste.»','«Ahora puedes cumplir el juramento.»','Darle un abrazo']);
+      if(i===0){aff('stephanie',7);await say('stephanie','No. Pero llevo el apellido. Y los apellidos son deudas, Cam. Tú lo sabes mejor que nadie.')}
+      if(i===1){aff('stephanie',9);await say('stephanie','...Sí. Sí puedo. Tengo un asiento en el Consejo. Y un cuaderno. Y muy mal genio.')}
+      if(i===2){aff('stephanie',8);await N('Stephanie se queda quieta un segundo. Después le devuelve el abrazo tan fuerte que a Cam le cruje la espalda.')}}}},
+  natalie:{l:'Natalie · Lectura bajo el paraguas',bg:'playa',async run(v){
+    music('natalie');
+    if(v===1){await N('Natalie lleva un traje de baño negro, el paraguas negro abierto y un libro de leyes del mar de cuatrocientas páginas. Está en la página trescientos doce.');
+      await say('natalie','Ni se te ocurra decir que es raro leer leyes en la playa. Las leyes son lo más interesante que hay. Deciden quién puede estar en la playa.');
+      const i=await choose(['«Léeme algo.»','«¿Te traigo algo de tomar?»','Tumbarse a la sombra del paraguas']);
+      if(i===0){aff('natalie',8);await say('natalie','«Todo náufrago que toque la orilla será tratado como vecino.» Ley del año uno. Nadie la derogó. Solo la olvidaron. Qué interesante, ¿no?')}
+      if(i===1){aff('natalie',7);await say('natalie','Algo que no sea dulce. Ni rosado. Ni que le guste a mi hermana.')}
+      if(i===2){aff('natalie',8);await N('El paraguas no tapa a los dos. Natalie lo inclina hacia él. Ella se quema el hombro. No dice nada.')}}
+    else{await N('Natalie está en el muelle de la aldea con los pies en el agua. El paraguas cerrado al lado. Por una vez.');
+      await say('natalie','Me gusta este lugar porque nadie me hace reverencias. Una niña me tiró arena. Fue maravilloso.');
+      const i=await choose(['Tirarle arena','«Te queda bien no ser princesa.»','«¿Te quedarías aquí?»']);
+      if(i===0){aff('natalie',9);await say('natalie','...Drake. Te voy a ahogar. Ven aquí.')}
+      if(i===1){aff('natalie',8);await say('natalie','No sé ser otra cosa. Pero aquí lo intento. Un poco. No se lo digas a nadie.')}
+      if(i===2){aff('natalie',7);await say('natalie','No. Alguien tiene que volver a la capital y hacer leyes que no den vergüenza. Pero lo pensé. Una tarde entera.')}}}}
+};
+async function freeTime6(n){
+  S.f.ft6=S.f.ft6||{};
+  await bg('playa','gold');music('playa');
+  await N(n===1?'Primera tarde en la Isla Caracola. Nadie tiene que pelear con nadie. Es rarísimo.':'El sol baja y la marea también. Queda una tarde antes de bajar al templo.');
+  await N('¿Con quién pasa Cam la tarde?');
+  const keys=Object.keys(FT6);
+  const i=await choose(keys.map(k=>FT6[k].l+((S.f.ft6[k]||0)>=2?' (ya la conoces bien)':'')));
+  const k=keys[i];S.f.ft6[k]=(S.f.ft6[k]||0)+1;
+  await bg(FT6[k].bg,FT6[k].cls||'');
+  const v=S.f.ft6[k];
+  if(v<=2)await FT6[k].run(v);
+  else{await N(`Cam pasa la tarde con ${CH[k].n}. No pasa nada especial. Y por eso mismo, se siente especial.`);aff(k,4)}
+  hideText();save();
+}
+async function a6ft1(){await freeTime6(1)}
+async function a6ft2(){await freeTime6(2)}
+
+// ---------- 0. El cofre de Aldric
+async function a6c0(){
+  a6defaults();music('casa');
+  await black(['ACTO 6','Lo que trajo el mar'],'big',1);
+  await black(['Verano.','Un mes después del juicio en la capital, una carreta del Consejo se detiene delante de la casa de los Drake. Trae una sola cosa.','Un cofre de marinero, con el sello de confiscación de hace diez años todavía pegado en la tapa.'],'',1);
+  await bg('casa','gold');
+  await N('La casa de siempre. La gotera de la cocina tiene ahora un balde nuevo. Yvel lo pintó de amarillo.');
+  await say('yvel','¡Hermano! ¡Es el cofre de papá! ¡Lo trajo un señor con bigote! ¡Hizo una reverencia! ¡A MAMÁ!');
+  await say('mama','Hizo una reverencia y se golpeó la cabeza con el marco. Ábrelo tú. Yo no puedo.');
+  await N('Adentro hay tres cosas. Un cuaderno de cuero hinchado de humedad. Una carta náutica con una isla dibujada a mano. Y una llave de nácar con forma de caracola.');
+  await N('El caracol de Nerea, en el bolsillo de Cam, empieza a zumbar. Bajito. Como un gato que reconoce a otro gato.');
+  await say('mama','Tu padre desaparecía dos semanas cada verano. Decía que se iba a pescar. Nunca trajo un pescado. Ni uno.');
+  await say('cam','La isla no tiene nombre. Solo una palabra escrita al lado, con su letra: «Caracola».');
+  const i=await choose(['«Voy a ir.»','«Mamá, ¿quieres que vaya?»','Abrir el cuaderno en la primera página']);
+  if(i===0)await say('mama','Claro que vas a ir. Tienes su cara cuando pones esa cara.');
+  if(i===1)await say('mama','Quiero que vuelvas. Lo demás me da igual. Ve.');
+  if(i===2){S.f.a6cuaderno=1;await N('La primera página dice: «Lo que el mar trajo, el mar lo guarda. Lo que el Consejo guarda, se pierde.» Y debajo, un dibujo torpe de una ballena.')}
+  await say('yvel','¡Yo voy! ¡Ya puedo correr! ¡Puedo correr más que tú!');
+  await say('mama','Tú vas a la escuela. Ahora que puedes ir, vas.');
+  await N('Yvel hace un puchero que dura exactamente lo que tarda Cam en prometerle traerle una concha. Una grande. Rosada. Que suene.');
+  await say('mama','Hijo. Lo que encuentres allá... que no sea algo que se pueda quitar.');
+  hideText();save();
+}
+
+// ---------- 1. El muelle de Puerto Bruma
+async function a6c1(){
+  await bg('muelle','gold');music('playa');
+  await N('Puerto Bruma. Huele a sal, a pescado frito y a alquitrán. Las casas suben la colina pintadas de todos los colores que había en la tienda.');
+  await say('nerea','¡DRAKE! ¡Viniste! ¡Y trajiste a todo el mundo! ¡Perfecto, necesito gente que no se maree para pelar papas!');
+  await N('Nerea Brine, descalza, con un sombrero de capitana que le queda grande. Detrás de ella, un velero de tres mástiles con velas blancas y azules: La Gaviota Terca.');
+  await N('Llegan todos. Mary con una maleta pequeña y ordenada. Vanessa con una sombrilla negra y tres maletas. Alice con una canasta de pan. Melanie con la espada y nada más.');
+  await N('Y dos capas con capucha que intentan pasar desapercibidas y fracasan por completo, porque una de las dos es rosada.');
+  await say('stephanie','¡No somos princesas! ¡Somos dos señoritas comunes que van de vacaciones! ¡Saludos, plebeyo!');
+  await say('natalie','Le dijimos al Consejo de regencia que íbamos a inspeccionar la costa sur. Es verdad. La vamos a inspeccionar en traje de baño.');
+  await say('felix','¡Yo no me invité, me invitó mi libreta! ¡Apuestas abiertas: quién se marea primero! ¡Cam paga cuatro a uno!');
+  await N('Nerea mira la carta náutica de Aldric. Deja de sonreír. Por primera vez desde que la conoce, Cam la ve seria.');
+  await say('nerea','Isla Caracola. Ahí vive mi abuela. No sale en ningún mapa porque nosotros no queremos que salga. ¿De dónde sacaste esto?');
+  await say('cam','De mi padre.');
+  await say('nerea','...Entonces sí te llevo. Pero te advierto: a la isla no se llega derecho. Hay que pasar por el Paso de la Espuma. Y el Paso tiene dueña.');
+  await N('Antes de zarpar: ¿al lado de quién va Cam en la proa?');
+  const opts=['mary','vanessa','alice','melanie','stephanie','natalie'];
+  const i=await choose(opts.map(k=>CH[k].n));
+  const k=opts[i];S.f.a6viaje=k;aff(k,5);
+  const lines={mary:'Mary congela el agua salada que salpica. Los copos le quedan en el pelo como si fuera invierno.',vanessa:'Vanessa abre la sombrilla y la inclina para taparlos a los dos. «Me mareo. No es cierto. Quédate.»',alice:'Alice reparte pan a todos y le da a Cam la punta, que es la mejor parte. Eso, para Alice, es una declaración.',
+    melanie:'Melanie mira el horizonte con la mano en la espada. «Si hay algo en ese paso, lo vemos primero nosotros.»',stephanie:'Stephanie saca el cuaderno. «Pregunta veinte: ¿te gusta el mar? No contestes con la cara, contesta con palabras.»',natalie:'Natalie se apoya en la baranda, con el paraguas cerrado. «Si me mareo, nunca pasó. Si te mareas tú, lo anoto.»'};
+  await N(lines[k]);
+  hideText();save();
+}
+
+// ---------- 2. El Paso de la Espuma
+async function a6c2(){
+  await bg('barco','gold');music('playa');
+  await N('Mar abierto. Delfines a babor. Felix ya perdió su propia apuesta y vomitó dos veces por la borda.');
+  await N('Después, el agua cambia de color. Se vuelve blanca. Espuma por todas partes, como si el mar estuviera hirviendo.');
+  await say('nerea','El Paso de la Espuma. ¡Agárrense! ¡Y no la miren a los ojos, que se ofende!');
+  shake();sfx('big');
+  await N('Del agua sube una serpiente enorme, turquesa, con crestas rosadas y ojos dorados. Se enrosca alrededor del barco como un gato alrededor de una pierna.');
+  heal();save();
+  await fightUntilWin({foe:'espuma',allies:a6team(2),music:'combate6',intro:'¡La Serpiente de Espuma levanta la cabeza sobre la cubierta!'},'Una ola tira a Cam contra los barriles. Nerea lo levanta del cuello de la camisa. «¡Arriba! ¡En mi barco nadie se acuesta en horario de trabajo!»');
+  await bg('barco','gold');music('playa');
+  await N('La serpiente se sumerge. Vuelve a salir, más lejos. Los mira un rato largo. Después agacha la cabeza, como un saludo, y se va.');
+  await say('nerea','¡Nos dejó pasar! Eso significa que le caíste bien. O que le dolió. Con ella es lo mismo.');
+  gainExp(60,'El Paso de la Espuma');hideText();save();
+}
+
+// ---------- 3. Llegada a la isla (escena animada)
+async function a6c3(){
+  music('playa');
+  const mem=escenaFondo('llegada',{parts:'petal',nParts:60,look:[[640,360,1.05],[640,420,1.3],[420,420,1.45],[860,420,1.45],[640,380,1.15]],rays:{p:[1000,90],from:0},glow:[{p:[1000,90],r:220,col:'255,240,190',a:.35}],tint:()=> 'rgba(255,220,180,.04)'});
+  await black(['La Isla Caracola aparece al mediodía, como si alguien la hubiera puesto ahí esa mañana.','Arena blanca. Agua del color de los ojos de Mary. Palmeras que se doblan hacia el mar, como si quisieran ver quién llega.','Nadie dice nada durante un minuto entero. Ni siquiera Felix.','Después Stephanie grita «¡EL ÚLTIMO EN EL AGUA ES PLEBEYO!» y se tira por la borda con la ropa puesta.','Y el viaje, por fin, se convierte en vacaciones.']);
+  await mem.stop();
+  S.f.playa=1;save();
+  await bg('playa','gold');music('playa');
+  toast('Ropa de playa en todo el grupo (solo en la isla)',2600);
+  await N('Una hora después, todo el mundo se cambió. Nerea repartió trajes de baño de la Academia Naval «por si acaso». Le sobraban. Siempre le sobran.');
+  await say('melanie','Este es práctico. Se puede pelear con él. Lo comprobé.');
+  await say('vanessa','El mío es negro y rojo porque así son los míos. Y la sombrilla no se discute.');
+  await say('mary','Hace calor. Voy a enfriar el agua de la orilla. Solo un poco. Un metro cuadrado. Mío.');
+  await say('alice','Me traje un sombrero de paja. La Iglesia dice que una santa no se broncea. La Iglesia nunca vino a esta playa.');
+  await say('natalie','Negro. Obviamente. ¿Esperabas otra cosa? No respondas.');
+  await say('stephanie','¡El mío tiene volados! ¡Y es rosado! ¡Pregunta veintiuno, Cam: ¿te gusta? Contesta rápido y sin pensar!');
+  const i=await choose(['«Les queda bien a todas.»','«Me gusta.» (a Stephanie)','Mirar al mar muy concentrado']);
+  if(i===0){aff('mary',2);aff('vanessa',2);aff('alice',2);aff('melanie',2);aff('stephanie',2);aff('natalie',2);await say('natalie','Respuesta diplomática. Mi padre estaría orgulloso. Yo no.')}
+  if(i===1){aff('stephanie',6);await say('stephanie','¡Lo anoto! «Le gusta.» Con letra grande. Natalie, no me mires así.')}
+  if(i===2){await say('felix','Cam está estudiando el horizonte. Con mucha atención. Con muchísima atención. Apuestas abiertas sobre cuánto aguanta.')}
+  await N('Nerea se ríe y se tira al agua. Tarda en salir. Mucho. Demasiado.');
+  await N('Cuando por fin sale, sale riéndose, y nadie se da cuenta de que estuvo cuatro minutos abajo sin respirar. Nadie, menos Cam.');
+  hideText();save();
+}
+
+// ---------- 4. La aldea de la laguna
+async function a6c4(){
+  await bg('aldea','gold');music('isla');
+  await N('Detrás de las palmeras hay una laguna. Y en la laguna, una aldea entera sobre pilotes: casas de madera, puentes de cuerda, faroles hechos con conchas.');
+  await N('La gente de la aldea los mira llegar. Hay de todo. Orejas largas. Ojos que brillan como los de un gato. Escamas en los tobillos. Una niña con pecas verdes.');
+  await say('vanessa','...Nadie lleva brazal.');
+  await say('nerea','Nunca llevaron. El Consejo no sabe que existimos. Y aquí la gente se queda descalza.');
+  await N('Nerea se mira los pies. Después los levanta un poco, para que Cam los vea: desde los tobillos hacia arriba, escamas turquesa, finas como lentejuelas.');
+  await say('nerea','Semisirena. Por eso me quito las botas en todas partes. Por eso aguanto debajo del agua. Por eso mi barco nunca se hunde: le pido permiso al mar.');
+  const i=await choose(['«Eso explica los cuatro minutos.»','«Son bonitas.»','«¿Por qué me lo cuentas ahora?»']);
+  S.f.nereaSirena=1;
+  if(i===0)await say('nerea','¡Lo sabía! ¡Sabía que contaste! Eres de los que cuentan.');
+  if(i===1)await say('nerea','...Nadie me dijo eso nunca. En Puerto Bruma me dicen «la pescadita». Con cariño. Pero igual.');
+  if(i===2)await say('nerea','Porque tu padre se lo contó a mi abuela. Y ella me dijo: «Si viene el hijo, que sepa con quién está».');
+  await N('En el puente más alto los espera una anciana de pelo turquesa, casi blanco, con un bastón de coral y una mirada que no se pierde nada.');
+  await splash('coral','La Abuela Coral · Guardiana de la isla');
+  await say('coral','Así que tú eres el hijo de Aldric. Tienes su forma de pararse. Como si el piso te debiera algo.');
+  await N('Cam le muestra la llave de nácar. La Abuela no la toca. Solo la mira, mucho rato.');
+  await say('coral','Esa llave la hicimos nosotros. Para un Drake. Para el último que vino, hace doce veranos. Prometió volver con el rey.');
+  await say('coral','No volvió. Y diez años después nos llegó la noticia de la plaza.');
+  await say('coral','Esta noche hay fogata. Vengan todos. Lo que tengo que contar se cuenta una sola vez, delante del fuego. Es la costumbre.');
+  hideText();save();
+}
+
+// ---------- 4b. La fogata (escena animada: la orilla)
+async function a6n1(){
+  await bg('fogata','gold');music('isla');
+  await N('La fogata. Faroles de papel colgados de las palmeras. Pescado asado. Los niños de la aldea se sientan en las rodillas de quien sea, incluidas las de Melanie, que no sabe qué hacer con ellos.');
+  await say('coral','Hace trescientos años, en el mar del sur, había un archipiélago. Hondamar. Cien islas. Y en cada isla, un pueblo distinto.');
+  const mem=escenaFondo('recuerdo_orilla',{parts:'gold',nParts:70,look:[[640,360,1.06],[300,300,1.35],[640,400,1.25],[980,330,1.45],[700,420,1.5],[640,360,1.12],[640,340,1.02]],
+    rays:{p:[640,60],from:4},flash:[4],glow:[{p:[700,380],r:160,col:'255,220,150',a:.35,from:3}],tint:ph=>ph>=4?'rgba(255,210,140,.06)':'rgba(40,30,70,.18)'});
+  await black(['La gente del agua, que cantaba con las ballenas. La gente de la noche, que no soportaba el sol. Los de orejas largas, que hablaban con los árboles. Los que eran mitad bestia y mitad poeta.','Una noche, el fondo del mar se abrió. Los viejos lo llamaron la Boca. Las islas se hundieron una detrás de otra, como velas que alguien sopla.','Los que pudieron, subieron a los barcos. Cuarenta barcos. Navegaron dos semanas hacia el norte, sin agua y sin mapa.','Llegaron a una orilla. La de Solmira. Los pescadores los vieron, con sus orejas y sus escamas y sus ojos raros, y encendieron antorchas para quemar los barcos.']);
+  await black(['Entonces una capitana atravesó su barco entre las antorchas y los náufragos. Tenía una lanza y muy mal carácter. Se llamaba Ysolde Drake.','Y un muchacho joven, señor de unas tierras pobres, bajó a la playa sin armas y dijo: «Nunca seré rey de nadie. Solo guardián de todos.»','Ese muchacho fue el primer Kingless.','Ese día se firmó el Pacto de la Orilla. Los del mar podían quedarse, casarse, tener hijos con la gente de la costa. A cambio, cuidarían la costa como si fuera suya. Porque lo era.','Lo escribieron en tres tablas. La Tabla de la Arena, la Tabla de la Marea y la Tabla de la Sal. Una para cada orilla del juramento.']);
+  await mem.stop();
+  await bg('fogata','gold');music('isla');
+  await N('Nadie dice nada. El fuego cruje.');
+  await say('stephanie','«Guardián de todos». Está grabado en la puerta del palacio. Pensé que era un lema. Era una promesa. A ellos.');
+  await say('natalie','Y los descendientes de esos barcos son los que el Edicto obligó a llevar brazal. Los semihumanos. Les pusimos un número a los que juramos proteger.');
+  await say('vanessa','Los Baltimore llegaron en el tercer barco. Lo sé desde hoy. Llevo once años sabiéndolo sin saberlo.');
+  const i=await choose(['«¿Dónde están las tablas, Abuela?»','Poner la mano en el hombro de Vanessa','«Mi familia estuvo en esa orilla.»']);
+  if(i===0)await say('coral','Una la tengo yo. La de la Arena. Las otras dos se perdieron hace doscientos años. Tu padre encontró el camino a una. Nunca me dijo cuál.');
+  if(i===1){aff('vanessa',6);await N('Vanessa no se aparta. Pone su mano encima de la de él. Fría. Firme.')}
+  if(i===2){aff('melanie',2);await say('coral','Tu familia puso un barco entre el fuego y nosotros. Por eso Aldric fue bien recibido aquí. Y por eso tú también.')}
+  await say('coral','Mañana, con la marea baja, se abre la Cueva de las Mareas. Tu padre entró ahí y salió sonriendo. Empieza por ahí, nieto de Ysolde.');
+  S.f.a6tabla1=1;gainExp(30,'La historia de Hondamar');hideText();save();
+}
+
+// ---------- 5. La Cueva de las Mareas (plataformas)
+async function cuevaPick(n){
+  await bg('cueva','');music('isla');
+  if(n===1){await N('En la pared, un mural pintado con tinta de calamar: cuarenta barcos navegando hacia el norte. En la proa del primero, una ballena dibujada como guía.');
+    await say(S.f.a6viaje||'mary','Mira la fecha. Trescientos años. Y la pintura sigue brillando.')}
+  if(n===2){await N('Una marca tallada con punta de lanza, mucho más nueva que el mural: un rayo y dos letras. «A. D.»');
+    await say('cam','Mi padre estuvo aquí. Tocó esta piedra.');await N('Cam pone la mano encima. La piedra está fría. Pero la marca encaja exacta con sus dedos.')}
+  if(n===3){await N('Un altar de conchas. En el centro, un hueco con la forma de una tabla. Vacío. Al lado, otra marca de Aldric, más profunda: una flecha que apunta hacia arriba.');
+    await say('nerea','¿Arriba? Arriba es el techo de la cueva. Ahí no hay nada. ...Ah. Sí hay.')}
+  hideText()}
+async function cuevaV(){
+  await N('En un charco, una estrella de mar del tamaño de un escudo. Melanie la mira con desconfianza. La estrella la mira de vuelta. Melanie retrocede primero.');
+  await say('melanie','No digas nada, Drake.');aff('melanie',2);hideText()}
+async function a6c5(){
+  await bg('cueva','');music('isla');
+  await N('Marea baja. En la punta de la isla, la roca se abre como una boca y adentro brilla todo: cristales turquesa, cristales rosados, cascadas que caen en piscinas transparentes.');
+  await say('coral','Tienen hasta que suba la marea. Después la cueva se llena y no perdona. Mis nietos lo saben. Los Drake, al parecer, no.');
+  await say('alice','Yo me quedo en la entrada con la luz. Si la marea sube, la verán desde adentro.');
+  toast('Cruza la Cueva de las Mareas. ◀ ▶ para moverte, ⤒ para saltar. Pisa a los cangrejos pequeños',4600);
+  heal();S.pot=Math.max(S.pot,3);save();
+  await platformer({
+    fight:async k=>{bgEl.style.backgroundImage='url(assets/cueva.jpg)';bgEl.className='';const ok=await battle({foe:k,allies:a6team(2),music:'combate6'});if(!ok){heal();await N('Una ola fría despierta a Cam. Nerea le echó un balde de agua en la cara. «Arriba. La marea no espera.»');hideText()}return ok},
+    pick:cuevaPick,v:cuevaV
+  },PLAT_CUEVA);
+  await bg('cueva','');music('isla');
+  await N('Al final de la cueva, una cascada. Nerea mete el brazo detrás del agua, como quien busca algo en un cajón conocido, y saca una tabla de piedra verde, del tamaño de un libro, llena de letras que se mueven como olas.');
+  await say('nerea','La Tabla de la Marea. Estaba donde la flecha. Detrás del agua. Tu padre la encontró y la volvió a dejar.');
+  await say('natalie','¿La dejó? ¿Por qué no se la llevó al rey?');
+  await N('Debajo de donde estaba la tabla, tallado en la roca, un mensaje. Letra de Aldric. Esta vez no es una marca. Es para alguien.');
+  await black(['«Cam: si llegaste hasta aquí, ya eres más terco que yo.','La tabla se queda con el mar hasta que haya un rey que sepa leerla.','Lo que es de tu madre está debajo de la ballena. —A.»']);
+  await say('cam','...Debajo de la ballena.');
+  S.f.a6tabla2=1;gainExp(70,'La Cueva de las Mareas');hideText();save();
+}
+
+// ---------- 6. El cuaderno de Aldric
+async function a6c6(){
+  await bg('fogata','noche');music('triste');
+  await N('Esa noche, Cam lee el cuaderno de su padre junto a las brasas. Las páginas están onduladas por el agua, pero la letra se entiende.');
+  await black(['«Verano. Llegué a la isla por tercera vez. Coral me odia menos. Me dio de comer pescado crudo para probarme. Me lo comí. Me odia todavía menos.»','«Encontré la Tabla de la Marea. La dejo donde está. El mar la cuida mejor que el Consejo.»','«La tercera tabla está en el templo hundido. La puerta se abre con un canto. Coral dice que solo una ballena se lo sabe entero.»','«Hay hombres en Puerto Bruma preguntando por esta isla. Tienen un sol negro tatuado en la muñeca. Les dije que no existe. Me creyeron a medias.»','«Si no vuelvo: debajo de la ballena está lo que me quedó de tres guerras. Es de ella y de los niños. No de la Corona. De ellos.»'],'',1);
+  await N('La última página tiene una sola línea, con otra tinta, más apurada. Escrita después.');
+  await black(['«Se abrió una grieta en el cielo de la capital. Voy.»'],'red');
+  await N('Cam cierra el cuaderno. Alguien se sienta a su lado sin pedir permiso.');
+  const opts=['mary','vanessa','alice','melanie','stephanie','natalie'],who=opts.includes(S.f.a6viaje)?S.f.a6viaje:'mary';
+  const L={mary:'No digo nada. Solo hace frío. Te presto un poco. Es lo que sé hacer.',vanessa:'Mi padre también dejó cartas. Las leí todas en una noche. No lo hagas. Una por día. Así dura más.',alice:'Escribió «voy». No «tengo que ir». «Voy». Eso dice mucho de él, Cam.',
+    melanie:'Mi padre escribe órdenes. El tuyo escribía bromas. No sé cuál es peor de extrañar.',stephanie:'Lo leí por encima de tu hombro. Perdón. No. No me arrepiento. Era muy bonito.',natalie:'«El mar la cuida mejor que el Consejo.» Tenía razón. Lo voy a citar en mi próximo discurso. Sin decir de quién es. Es lo que él habría querido.'};
+  await say(who,L[who]);aff(who,4);
+  hideText();save();
+}
+
+// ---------- 7. Bajada al templo hundido (minijuego de buceo)
+async function a6c7(){
+  await bg('playa','gold');music('playa');
+  await N('Mañana clara. Nerea señala un punto en el mar donde el agua es más azul que en el resto, como si alguien la hubiera pintado encima.');
+  await say('nerea','El templo está ahí abajo. Treinta metros. Yo bajo de un tirón. Ustedes, humanos, necesitan burbujas. La Abuela las va a soltar por el camino.');
+  await say('coral','Respiren cuando encuentren una. No antes. Y no toquen a las medusas. Son mis vecinas y tienen mal humor.');
+  await say('mary','Yo hago hielo para marcar el camino. Síganlo.');
+  await bg('arrecife','');music('isla');
+  const r=await bucear({dist:G.fast?300:2400});
+  S.f.a6buceo=r.tries;
+  await N(r.tries===1?'Cam llega al fondo al primer intento. Nerea le choca la mano debajo del agua y casi se le escapa todo el aire de la risa.':'Cam llega al fondo. Le arden los pulmones y le pica un brazo. Pero llega.');
+  await N('Entre corales rosados y peces que no se asustan de nadie, columnas blancas. Y una abertura que lleva a una sala con aire adentro.');
+  gainExp(50,'La bajada al templo');hideText();save();
+}
+
+// ---------- 8. El templo hundido
+async function a6c8(){
+  await bg('templo','');music('isla');
+  await N('Una sala inmensa con una bolsa de aire bajo el techo. Columnas con conchas incrustadas. Medusas rosadas que dan luz como lámparas. Y al fondo, una puerta redonda de piedra con una ballena tallada.');
+  await say('nerea','La Puerta de la Ballena. Hay que cantarle. Yo sé la letra. Me falta el ritmo. Solo la ballena lo tiene completo.');
+  await say('cam','El caracol.');
+  await N('Cam sopla el caracol de Nerea. Un sonido largo, grave. Desde muy lejos, a través del agua y de la piedra, algo enorme le contesta.');
+  toast('Sigue el canto de la ballena: toca cuando el anillo coincida',3200);
+  const r=await pulseGame({tip:'Toca al ritmo del canto de la ballena',rounds:6,speed:1500,step:100,label:n=>['Primera nota','Segunda nota','La nota larga','La que baja','La que sube','La última'][n]});
+  S.f.a6canto=r.hits;
+  await N(r.hits>=4?'El canto llena la sala. Nerea canta la letra en una lengua que nadie más entiende. La ballena tallada abre los ojos. Literalmente.':'El canto sale torcido. Pero Nerea canta más fuerte, y la ballena del otro lado del mar completa lo que falta. La ballena tallada abre los ojos.');
+  shake();sfx('big');
+  await N('La puerta no se abre. Se levanta. La puerta entera es un gigante de coral que estaba arrodillado, esperando.');
+  await say('coral','(su voz llega desde el caracol, lejana) El Guardián no deja pasar a cualquiera. Demuéstrenle que no vienen a robar.');
+  heal();S.pot=Math.max(S.pot,3);save();
+  await fightUntilWin({foe:'coralg',allies:a6team(3),music:'jefe6',intro:'¡El Guardián de Coral se levanta y llena la sala de conchas!'},'El Guardián baja la mano, sin aplastar a nadie. Espera. Como si dijera: «Otra vez. Bien esta vez.»');
+  await bg('templo','');music('isla');
+  await N('El Guardián se arrodilla otra vez y se aparta. Detrás, una sala pequeña. En el centro, sobre un pedestal, una tabla de piedra blanca, como de sal endurecida.');
+  await N('Pero encima de la tabla hay algo más. Un sello de cera negra, viejo, roto por la mitad. Un sol negro.');
+  await say('natalie','...El mismo sol que tenía Crane en el anillo.');
+  await say('stephanie','Doscientos años. Eso estaba aquí hace doscientos años.');
+  await N('Cam toca la tabla. La sal se ilumina. Y el templo, por un momento, le muestra lo que vio.');
+  const mem=escenaFondo('recuerdo_traicion',{parts:'ember',nParts:50,look:[[640,360,1.06],[420,320,1.4],[860,300,1.45],[640,260,1.6],[640,360,1.15]],
+    glow:[{p:[640,260],r:140,col:'255,120,80',a:.3,from:2}],tint:ph=>'rgba(60,20,40,.14)'});
+  await black(['Doscientos años antes. La sala del Consejo, la de las cuarenta sillas. Nobles con tierras en la costa. Y un hombre sin silla, con un anillo de sol negro.','«Si los del mar son puertas para los demonios, el Pacto no vale. Y si el Pacto no vale, la orilla es de ustedes.»','Nadie había visto nunca un demonio. Pero la idea era cómoda. Y las ideas cómodas se creen solas.','Quemaron las copias. Bajaron la Tabla de la Sal al templo y la sellaron con el sol negro. En una generación, nadie se acordaba de ningún pacto.','Solo de las orejas raras. Y de las escamas. Y de que eran «distintos».']);
+  await mem.stop();
+  await bg('templo','');music('triste');
+  await say('vanessa','No fue miedo. Fue un negocio.');
+  await say('alice','Y la Iglesia lo bendijo. Lo voy a decir. Desde el púlpito. Con estas palabras.');
+  S.f.a6tabla3=1;gainExp(80,'La Tabla de la Sal');hideText();save();
+}
+
+// ---------- 8b. Noche en la playa
+async function a6n2(){
+  await bg('playa','noche');music('romance');
+  await N('Última noche tranquila en la isla. El mar brilla azul en la orilla: plancton, dice Nerea. «Estrellas que se cayeron», dice Felix, que no escuchó.');
+  await N('Cam camina por la orilla. ¿Con quién?');
+  const opts=['mary','vanessa','alice','melanie','stephanie','natalie'];
+  const i=await choose(opts.map(k=>CH[k].n));
+  const k=opts[i];S.f.a6noche=k;
+  const T={
+    mary:async()=>{await N('Mary congela las olas pequeñas cuando llegan a la orilla. Quedan como encaje de vidrio, brillando azul.');
+      await say('mary','Mi madre fue la Dama del Invierno. Yo quiero ser otra cosa. No sé qué todavía. Pero algo que no le dé frío a nadie.');
+      const j=await choose(['«Ya lo eres.»','«Te ayudo a averiguarlo.»']);aff('mary',j?9:8);
+      await say('mary',j?'...Bueno. Pero despacio. Las cosas que se hacen despacio duran más. Como el hielo bueno.':'Mentiroso. Pero me gusta que lo digas.')},
+    vanessa:async()=>{await N('Vanessa camina sin sombrilla. La luna le pinta el pelo de plata.');
+      await say('vanessa','Cuando era chica soñaba con que alguien rompiera mi brazal. Un príncipe. Un héroe. Lo rompí yo. Contigo al lado. Me gustó más así.');
+      const j=await choose(['«Siempre voy a estar al lado.»','«Fuiste tú. Yo solo miré.»']);aff('vanessa',j?8:9);
+      await say('vanessa',j?'Miraste bien. Eso también cuenta.':'Cuidado con las promesas grandes, Drake. Yo las cobro.')},
+    alice:async()=>{await N('Alice encuentra en la arena una concha que brilla sola, con luz propia. Se la da a Cam sin decir nada.');
+      await say('alice','Mi luz era de la Iglesia. Después fue mía. Ahora creo que siempre fue de los que la necesitan. Eso me lo enseñaste tú. Sin querer.');
+      const j=await choose(['Guardar la concha en el pecho','«Tu luz se ve mejor aquí que en la catedral.»']);aff('alice',j?8:9);
+      await say('alice',j?'Porque aquí nadie me dice cómo usarla.':'...La vas a perder. Los chicos pierden todo. No la pierdas.')},
+    melanie:async()=>{await N('Melanie camina descalza. Lleva la espada igual, por costumbre. La clava en la arena y se sienta al lado.');
+      await say('melanie','En el torneo te odiaba. Después te respetaba. Ahora no sé qué es. Es peor que las dos cosas. No me deja dormir.');
+      const j=await choose(['«A mí tampoco.»','Sentarse a su lado, sin decir nada']);aff('melanie',j?8:9);
+      await say('melanie',j?'...Bien. Así está bien. Callado. Así sí.':'Mentira. Duermes como una piedra. Te vi en el barco.')},
+    stephanie:async()=>{await N('Stephanie escribe en la arena con un palo. Pregunta treinta y uno. La ola la borra antes de que Cam la lea.');
+      await say('stephanie','¡No era importante! ¡Era sobre la comida! ...No era sobre la comida.');
+      const j=await choose(['«Escríbela otra vez.»','«Dímela en voz alta.»']);aff('stephanie',j?9:8);
+      await say('stephanie',j?'«¿Te acuerdas del balcón?» Ya está. Ya la dije. No contestes. Contéstame mañana. O nunca. No, mañana.':'La escribo en el cuaderno. Ahí el mar no llega. Ahí no llega nadie.')},
+    natalie:async()=>{await N('Natalie camina con el paraguas cerrado, como un bastón. Se detiene donde las olas brillan más.');
+      await say('natalie','Cuando lleguemos, voy a pedir que se lea el Pacto en voz alta. En la plaza. Delante de todos. Me van a odiar la mitad de los nobles.');
+      const j=await choose(['«La otra mitad te va a admirar.»','«Yo voy a estar en primera fila.»']);aff('natalie',j?9:8);
+      await say('natalie',j?'Con cara seria. Si te ríes, te hago arrestar. Es broma. No es broma.':'La otra mitad no existe, Drake. Pero gracias por inventarla.')}};
+  await T[k]();
+  await bg('playa','noche');
+  await N('De vuelta a la fogata, las dos princesas están sentadas juntas, cosa que casi nunca pasa sin que una le grite a la otra.');
+  await say('stephanie','Natalie. El juramento de nuestro antepasado. Hay que cumplirlo.');
+  await say('natalie','Ya lo sé. Por primera vez en la vida estamos de acuerdo. Anótalo.');
+  await say('stephanie','Ya lo anoté. Con fecha.');
+  hideText();save();
+}
+
+// ---------- 9. Los cazatesoros de Kerr
+async function a6c9(){
+  await bg('aldea','gold');music('tension');
+  await N('Al amanecer suenan campanas en la aldea. Un barco negro entró a la laguna sin pedir permiso. Bajan hombres con sables y cadenas.');
+  await splash('silas','Capitán Silas Kerr · Cazatesoros');
+  await say('silas','Buenos días, gente del agua. Venimos por tres piedras viejas. Nos dijeron que alguien las desenterró. Qué amables.');
+  await N('En la muñeca de Silas Kerr, tatuado, un sol negro.');
+  await say('melanie','Otro.');
+  await say('silas','¿Otro? Ah. Conocieron a Crane. Pobre Ambrose. Era muy elegante para este trabajo. Yo soy de los que se ensucian.');
+  heal();save();
+  await fightUntilWin({foe:'piratas',allies:a6team(2),music:'combate6',intro:'¡Los cazatesoros de Kerr saltan a los puentes de la aldea!'},'Cam cae al agua de la laguna. Los niños de la aldea lo sacan a empujones. «¡Otra vez! ¡Dales otra vez!»');
+  await bg('aldea','gold');music('tension');
+  await say('silas','Bien. Bien. Hay que hacer las cosas yo mismo. Como siempre.');
+  const ext=[{k:'caracol',t:'Caracol de Nerea',d:'Una sola vez',e:'Llama a la ballena',once:true,fn:async b=>{sfx('whoosh');shake();
+    const d=Math.round(b.e.hp*.22);b.hp-=d;bUpd(b);await say2(`Cam sopla el caracol. La laguna se levanta: una ballena enorme sale del agua y cae de panza al lado del barco negro. La ola tira a Kerr al suelo. ${d} de daño.`,1700)}}];
+  await fightUntilWin({foe:'silas',allies:a6team(3),music:'jefe6',extra:ext,autoX:b=>b.turn>=2&&!(b.xUsed||{}).caracol?'caracol':null,
+    rule:'Tienes el caracol de Nerea: úsalo una vez para llamar a la ballena.',intro:'¡El Capitán Silas Kerr desenvaina un sable negro!'},'Kerr pone la bota encima de la lanza. «Qué decepción. Levántate, que me aburro.»');
+  await bg('aldea','gold');music('isla');
+  S.f.a6ballena=1;
+  await N('Una ballena azul, del tamaño de la aldea entera, flota en la laguna. Mira a Cam con un ojo enorme, tranquilo. Después sopla agua por arriba y moja a todo el mundo.');
+  await N('Silas Kerr nada hasta su barco, sube como puede y corta las amarras.');
+  await say('silas','¡Quédense las piedras! ¡El Maestro dice que las tablas no importan! ¡Importa quién las lea! ¡Y a quién le crean!');
+  await say('silas','¡La Orden Darkness tiene buena memoria, Drake! ¡Mejor que la de tu reino!');
+  await N('El barco negro se va hacia el sur. Nadie lo persigue. La ballena se queda un rato más, como si esperara que alguien le diera las gracias.');
+  const i=await choose(['Darle las gracias a la ballena','«¿La Orden Darkness?»','Ir a ver si los niños están bien']);
+  if(i===0){await N('Cam le hace una reverencia a la ballena. Se siente un poco ridículo. La ballena sopla otra vez. Felix jura que se rió.');aff('felix',3)}
+  if(i===1){aff('natalie',3);await say('natalie','Un nombre nuevo. Lo anoto. Mi hermana también lo anota. Somos dos cuadernos contra una orden. No me gustan las cuentas.')}
+  if(i===2){aff('alice',4);await N('Los niños están bien. Empapados y felices. Alice les cura los raspones uno por uno y les deja una luz chiquita en la frente, «para que sanen más rápido».')}
+  S.f.a6silas=1;gainExp(90,'Los cazatesoros de Kerr');hideText();save();
+}
+
+// ---------- 10. Debajo de la ballena
+async function a6c10(){
+  await bg('playa','gold');music('isla');
+  await N('La ballena se fue. Pero dejó una pista sin saberlo: al otro lado de la laguna, en la playa del norte, hay una roca enorme con forma de ballena. Los de la aldea la llaman así. «La ballena.»');
+  await say('coral','Tu padre se sentaba ahí a pescar. Nunca pescaba nada. Ahora entiendo qué hacía.');
+  await N('Debajo de la cola de la roca, una puerta de piedra cubierta de algas. En el centro, un hueco con forma de caracola.');
+  await N('Cam pone la llave de nácar. Encaja. Gira sola.');
+  sfx('seal');flash();
+  await N('Adentro, un cofre seco y limpio, como si alguien lo hubiera cerrado ayer. Cam lo abre.');
+  await black(['Un saco de perlas grandes como uvas.','Una bolsa de monedas de oro, con tres etiquetas escritas a mano: «Guerra del Norte», «Guerra del Paso», «Guerra de las Colinas».','Un papel doblado con sello del registro de la capital: la escritura de una casa. «Casa de los Faroles. Barrio del Mirador.» A nombre de la madre de Cam.','Y una carta.'],'',1);
+  await say('cam','La compró antes de la Noche de Ceniza. A nombre de mamá. Por eso no se la quitaron. No sabían que existía.');
+  await say('felix','Cam. Cam. Eres rico. Bueno, rico no. Pero ya no eres pobre. ¿Me prestas?');
+  await N('La carta dice poco. Aldric no era de muchas palabras escritas.');
+  await black(['«Para los tres:','La casa tiene un limonero. Lo planté yo. Si alguien lo cuidó, ya debe dar limones.','No es un castillo. Pero el techo no gotea. Lo revisé dos veces.','—Aldric»']);
+  await N('Cam se queda callado un rato. Las chicas no dicen nada. Hasta Felix cierra la libreta.');
+  const i=await choose(['«Una parte de las perlas es para la aldea.»','Guardarlo todo para la familia','«Que la Abuela decida.»']);
+  if(i===0){S.f.a6comparte=1;aff('vanessa',4);aff('alice',4);await say('coral','Tu padre dijo lo mismo hace doce años. Le dije que no. A ti te digo que sí. Las vamos a usar para un muelle nuevo. Con tu nombre. No, con el de él.')}
+  if(i===1){await say('coral','Bien. Es de ellos. Tu padre lo ganó en tres guerras. La isla no necesita perlas. Necesita que alguien en la capital se acuerde de que existe.')}
+  if(i===2){S.f.a6comparte=1;aff('mary',3);await say('coral','Decido que es tuyo. Y que el muelle nuevo de la aldea lo pagas tú con lo que sobre. Una abuela siempre decide así.')}
+  S.f.a6cofre=1;gainExp(40,'Debajo de la ballena');hideText();save();
+}
+
+// ---------- 11. Despedida
+async function a6c11(){
+  await bg('muelle','gold');music('playa');
+  await N('Atardecer. La Gaviota Terca, lista para zarpar. Toda la aldea en el muelle.');
+  await say('coral','Llévense la Tabla de la Arena también. Las tres juntas. Que la lean en la capital, en voz alta. Hace doscientos años que nadie las lee juntas.');
+  await say('coral','Y tú, nieto de Ysolde. Vuelve. Tu padre no pudo. Tú sí.');
+  await say('nerea','Yo voy con ustedes. Alguien tiene que explicarle al Consejo qué es una sirena sin que se desmayen.');
+  await N('Los niños de la aldea le regalan a Cam una concha rosada, grande, que suena como el mar cuando se la pone en la oreja. Para Yvel.');
+  await N('El barco se aleja. La isla se hace chiquita. Hasta que desaparece, como si nunca hubiera estado.');
+  S.f.playa=0;save();
+  await bg('barco','gold');
+  toast('Todo el mundo vuelve a su ropa de siempre',2200);
+  await N('A la mañana siguiente todos se cambiaron. Stephanie llora un poco al guardar el traje de baño con volados. Dice que es la sal.');
+  await say('felix','Apuestas cerradas. Gané cuatro. Perdí siete. Fue el mejor viaje de mi vida.');
+  hideText();save();
+}
+
+// ---------- 12. La lectura del Pacto
+async function a6c12(){
+  await bg('capital','gold');music('capital');
+  await N('La capital. La Plaza de los Brazales, llena hasta los techos. El Consejo de regencia en un estrado de madera. Natalie en el centro, con el vestido negro de las ocasiones importantes.');
+  await N('Sobre una mesa, las tres tablas. Arena, Marea y Sal. Juntas por primera vez en doscientos años.');
+  await say('natalie','«Todo el que llegue por el mar, desde hoy y para siempre, será vecino de esta orilla. Y el que lo reciba, será su guardián.»');
+  await say('natalie','Pacto de la Orilla. Primer año del reino. Firmado por Ysolde Drake, por los cuarenta capitanes de Hondamar y por el primer Kingless.');
+  await say('stephanie','¡El Consejo de regencia vota! ¿Quién quiere derogar el Edicto de Ceniza para siempre? ¡Levanten la mano! ¡Y que se vea!');
+  await N('Se levantan manos. Muchas. Algunas tarde. El duque de Marrow levanta la suya y la cuchara de plata que lleva colgada.');
+  await N('El rey, desde un balcón, sin corona, levanta la mano también. Nadie le pidió que votara. Vota igual.');
+  await say('natalie','El Edicto de Ceniza queda derogado. No suspendido. Derogado. Para siempre.');
+  await N('La plaza explota. Brin, la de la lavandería de la torre, sube a una fuente con las orejas largas al aire y grita más fuerte que nadie.');
+  if(S.f.nereaSirena)await N('Nerea se quita las botas en medio de la plaza. Las escamas brillan al sol. Una niña la señala. Su madre le dice: «Qué bonitas». Y ya.');
+  const i=await choose(['Buscar a Vanessa entre la gente','Mirar a Natalie en el estrado','Mirar el cielo, hacia el sur']);
+  if(i===0){aff('vanessa',6);await N('Vanessa está llorando. No lo esconde. Su padre, al lado, le pasa un pañuelo y dice once palabras seguidas. Nuevo récord.')}
+  if(i===1){aff('natalie',6);await N('Natalie lo ve entre la gente. No sonríe. Pero abre el paraguas negro, aunque no llueve, y lo cierra dos veces. La señal de siempre.')}
+  if(i===2)await N('Hacia el sur, en el horizonte, no hay nada. Ni un barco. Cam se queda mirando igual. Un rato largo.');
+  S.f.a6pacto=1;hideText();save();
+}
+
+// ---------- 13. La casa nueva (escena animada)
+async function a6c13(){
+  music('hogar');
+  const mem=escenaFondo('casa_familia',{parts:'petal',nParts:70,look:[[640,380,1.05],[640,420,1.3],[420,440,1.45],[860,430,1.45],[640,360,1.12]],rays:{p:[1100,120],from:0},glow:[{p:[640,300],r:220,col:'255,230,170',a:.3}]});
+  await black(['Una semana después. Barrio del Mirador, la parte alta de Solmira, donde las calles no tienen charcos.','Una casa blanca y celeste con faroles de colores en el porche. Dos pisos. Un balcón. Y en el jardín, un limonero lleno de limones.','La madre de Cam se queda en la vereda con la llave en la mano. No entra. Toca la pared. Toca la puerta. Mira el techo.','Yvel no espera. Corre por el pasillo, sube la escalera, baja la escalera, abre todas las ventanas y grita desde el balcón:','«¡MAMÁ! ¡TENGO UN CUARTO! ¡CON PUERTA!»']);
+  await mem.stop();
+  await bg('casa_nueva','gold');music('hogar');
+  await say('mama','El techo no gotea. Lo revisó dos veces. ...Lo revisó dos veces, el muy terco.');
+  await N('La madre de Cam se sienta en el escalón del porche y llora un rato. Cam se sienta al lado. No dice nada. A veces es lo mejor que sabe hacer.');
+  await say('yvel','¡Hermano! ¡La concha! ¡Suena! ¡Suena a mar! ¡La voy a poner al lado de la cama!');
+  await N('Esa tarde hay fiesta. Una de verdad, con mesas en el jardín.');
+  await N('Alice trae pan bendecido «solo un poco». Mary enfría la limonada con los limones del árbol. Vanessa llega con su padre, que regala una planta y dice «felicidades». Una palabra. Pero la dice sonriendo.');
+  await N('Melanie trae una espada de madera para Yvel, «para que aprenda a defenderse». Yvel le pega a Felix en la rodilla en los primeros cinco minutos. Melanie aprueba.');
+  await N('Las princesas llegan sin capucha esta vez. Stephanie trae un ramo enorme de flores rosadas. Natalie, un libro de leyes envuelto en papel negro: «Para cuando Yvel quiera entender por qué el mundo es como es».');
+  if(S.f.a6comparte)await N('Llega una carta de la Isla Caracola, sin remitente. Adentro, un dibujo hecho por los niños de la aldea: un muelle nuevo con un letrero. «Muelle Aldric».');
+  await say('mama','Hijo. Esto no me lo pueden quitar. Lo compró tu padre con lo que era suyo. Y lo trajiste tú.');
+  const i=await choose(['Abrazar a mamá','«Es de los tres, mamá.»','Mirar el limonero']);
+  if(i===0)await N('La madre de Cam huele a jabón y a limón. Lo abraza como cuando era chico, como si fuera a escaparse.');
+  if(i===1)await say('mama','De los cuatro. Él también vive aquí. En el limonero. No te rías. Yo sé lo que digo.');
+  if(i===2)await N('El limonero tiene una rama un poco más baja que las otras. La altura exacta para que un niño de siete años alcance un limón. Aldric pensó en todo.');
+  gainExp(30,'La Casa de los Faroles');hideText();save();
+}
+
+// ---------- 14. Gancho final
+async function a6c14(){
+  await bg('barco','noche');music('misterio');
+  await N('Lejos de Solmira. Un barco sin bandera en el mar del sur. Un barco negro lo alcanza y se pone al lado.');
+  await say('silas','Las tres tablas, en la plaza. Leídas en voz alta. El Edicto, muerto. Lo siento, Maestro.');
+  await N('En la proa del barco sin bandera, dos figuras. Un hombre de hábito blanco con un guante gris. Y un hombre con guantes blancos.');
+  await say('caius','No lo sientas. Que las lean. Una ley que se lee en voz alta también se puede romper en voz alta.');
+  await say('grey','El chico juntó lo que su padre no pudo. Ahora tiene algo que perder. Una casa. Una familia. Un limonero.');
+  await say('grey','Por fin está listo para el examen de verdad.');
+  await black(['FIN DEL ACTO 6','Continuará · Acto 7'],'big',1);
+  const a=S.aff;
+  await black([`Nivel de Cam: ${S.lv}`,`Stephanie ♥ ${a.stephanie||0}   ·   Natalie ♥ ${a.natalie||0}   ·   Melanie ♥ ${a.melanie}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Vanessa ♥ ${a.vanessa}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,
+    'Las tres tablas del Pacto de la Orilla volvieron a leerse juntas.','El Edicto de Ceniza quedó derogado para siempre.','La familia Drake vive en la Casa de los Faroles, en el Barrio del Mirador.',
+    S.f.a6noche?`La última noche en la isla, Cam caminó con ${CH[S.f.a6noche].n}.`:'',S.f.a6comparte?'La Isla Caracola tiene un muelle nuevo: el Muelle Aldric.':''].filter(Boolean),'',1);
+  hideText();save();
+}
+
+const ACT6=[a6c0,a6c1,a6c2,a6c3,a6ft1,a6c4,a6n1,a6c5,a6c6,a6ft2,a6c7,a6c8,a6n2,a6c9,a6c10,a6c11,a6c12,a6c13,a6c14];
+
 
 
 const A2START=A1START+ACT1.length;
 const A3START=A2START+ACT2.length;
 const A4START=A3START+ACT3.length;
 const A5START=A4START+ACT4.length;
-const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5];
+const A6START=A5START+ACT5.length;
+const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6];
 
 function noteErr(err){try{const m=String(err&&(err.stack||err.message)||err).slice(0,400);localStorage.setItem('lde-err',new Date().toISOString()+' '+VERSION+' ch'+(S&&S.ch)+' '+m);console.error(err)}catch(e){}}
 addEventListener('error',ev=>noteErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>noteErr(ev.reason));
@@ -5718,7 +6393,7 @@ function showTitle(){
   G.mode='title';hideText();cv.hidden=true;hud.hidden=true;bgEl.style.backgroundImage='none';
   const t=$('#title');t.style.backgroundImage='url(assets/porton.jpg)';t.hidden=false;
   const sv=loadSave();$('#bcont').hidden=!(sv&&sv.ch>0&&sv.ch<CHAPTERS.length);
-  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A5START?`Continuar · Acto 5 (Nivel ${sv.lv})`:sv.ch>=A4START?`Continuar · Acto 4 (Nivel ${sv.lv})`:sv.ch>=A3START?`Continuar · Acto 3 (Nivel ${sv.lv})`:sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
+  if(sv&&!$('#bcont').hidden)$('#bcont').textContent=sv.ch>=A6START?`Continuar · Acto 6 (Nivel ${sv.lv})`:sv.ch>=A5START?`Continuar · Acto 5 (Nivel ${sv.lv})`:sv.ch>=A4START?`Continuar · Acto 4 (Nivel ${sv.lv})`:sv.ch>=A3START?`Continuar · Acto 3 (Nivel ${sv.lv})`:sv.ch>=A2START?`Continuar · Acto 2 (Nivel ${sv.lv})`:sv.ch>=A1START?`Continuar · Acto 1 (Nivel ${sv.lv})`:`Continuar · Prólogo (Nivel ${sv.lv})`;
   $('#bact').textContent=sv&&sv.done?`Jugar el Acto 1 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 1';
   // el Acto 2 suelto solo aparece si no pisa una partida a medias
   $('#bact2').hidden=!!(sv&&sv.ch>0&&sv.ch<A2START&&!sv.done);
@@ -5729,6 +6404,8 @@ function showTitle(){
   $('#bact4').textContent=sv&&(sv.done||sv.ch>=A4START)?`Jugar el Acto 4 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 4';
   $('#bact5').hidden=!!(sv&&sv.ch>0&&sv.ch<A5START&&!sv.done);
   $('#bact5').textContent=sv&&(sv.done||sv.ch>=A5START)?`Jugar el Acto 5 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 5';
+  $('#bact6').hidden=!!(sv&&sv.ch>0&&sv.ch<A6START&&!sv.done);
+  $('#bact6').textContent=sv&&(sv.done||sv.ch>=A6START)?`Jugar el Acto 6 desde el inicio (Nivel ${sv.lv})`:'Jugar el Acto 6';
   $('#brec').hidden=!kissUnlocked(sv).length;
   try{G.swReady&&G.swReady()}catch(e){}
   $('#bnew').classList.remove('warn');$('#bnew').textContent='Nueva partida (desde el prólogo)';G.newArmed=false;
@@ -5742,6 +6419,7 @@ $('#bact2').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();
 $('#bact3').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A3START)};
 $('#bact4').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A4START)};
 $('#bact5').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A5START)};
+$('#bact6').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(A6START)};
 $('#bcont').onclick=e=>{e.stopPropagation();S=loadSave()||NEW();if(!S.hp)heal();run(S.ch)};
 $('#brec').onclick=e=>{e.stopPropagation();kissGallery()};
 $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menuOpen)return;G.menuOpen=true;
@@ -5757,7 +6435,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='0.5.1';
+const VERSION='0.6.1';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
