@@ -3956,7 +3956,7 @@ async function a3c14(){
   await say('cam','¿Y la Grieta?');
   await say('alice','La Grieta sigue ahí. Más tranquila. Como si estuviera escuchando.');
   await black(['Esa misma noche. Dentro de la Grieta.']);
-  await bg('limbo','noche');music('misterio');
+  await bg('limbo_rosalind');music('misterio');
   await N('Un atardecer rojo que no termina. Una mujer de pelo rosa oscuro camina sobre nada, con las manos encendidas de llama negra, buscando una puerta.');
   await N('Y en la oscuridad, una voz. Cansada. De hombre. Con olor a tormenta.');
   await N('«Llegas diez años tarde, Rosalind. Pero llegas. Siéntate. Te estaba esperando.»');
@@ -4678,7 +4678,7 @@ async function a4c14(){
   await N('El rey arruga la hoja. Despacio. Con una sola mano.');
   await N('«Que venga. El Coliseo es mi casa.»');
   await black(['Y más lejos. Mucho más lejos.','Dentro de la Grieta.']);
-  await bg('limbo','noche');music('misterio');
+  await bg('limbo_solos');music('misterio');
   await N('Un atardecer rojo que no termina. Dos figuras sentadas sobre nada, frente a una puerta que todavía no existe. Una mujer de pelo rosa oscuro. Un hombre con olor a tormenta.');
   await N('«Tu hijo viene en primavera.»');
   await N('«Entonces hay que tener la puerta lista.»');
@@ -4863,7 +4863,7 @@ const NOM={odile:'Odile',mary:'Mary',vanessa:'Vanessa',alice:'Alice',stephanie:'
 for(const [k,a,b5] of [['seraphine','seraphine','seraphine_gris'],['yvel','yvel','yvel_primavera']])Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.act>=5?b5:a},configurable:true});
 for(const k of ['stephanie','natalie']){const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.baile5?k+'_baile':g()},configurable:true})}
 CH.rosalind={n:'Rosalind',c:'#e05a9a',img:'rosalind_limbo'};
-ASSETS.push('establo','cuartel','solar1','solar2','solar3','solar4','cam_solar_full','capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
+ASSETS.push('establo','cuartel','limbo_solos','limbo_rosalind','solar1','solar2','solar3','solar4','cam_solar_full','capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
   'cam_apolo_full','rey_full','crane_full','rhys_full','nerea_full','saga_full','lys_full','aldric_full','rosalind_limbo_full','seraphine_gris_full','yvel_primavera_full','stephanie_baile_full','natalie_baile_full',
   'recuerdo_cadalso','cam_apolo','limbo','kiss_natalie','kiss_stephanie');
 
@@ -5711,7 +5711,7 @@ async function a5c22(){
   await say('caius','Crane era el sol negro de la capital. No el único. Hay cuatro reinos más, Lucan.');
   await say('grey','Siempre me gustaron los exámenes con varias preguntas.');
   await black(['Y más lejos. Dentro de la Grieta.']);
-  await bg('limbo');music('limbo');
+  await bg('limbo_solos');music('limbo');
   await N('La mesa de cocina, en el atardecer eterno. Aldric le pasa el pan a Rosalind.');
   await say('aldric','Lo hizo bien.');
   await say('rosalind','Lo hizo mejor que nosotros.');
