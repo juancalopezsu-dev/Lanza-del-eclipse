@@ -766,7 +766,7 @@ const MOVES={
   carroSol:{n:'Carro del Sol',kind:'fis',pow:3.5,acc:86,pm:6,sol:1,fx:{st:'atkDown',ch:60},d:'Carga de fuego · baja su ataque'},
   mediodia:{n:'Mediodía',kind:'mag',pow:5.6,acc:95,pm:0,hpCost:.05,ec:1,sol:1,healSelf:.08,d:'Ignora defensa · cuesta poca vida'}
 };
-const FORMA_SOL='Eclipse Roto'; // nombre de la transformación solar (fácil de cambiar)
+const FORMA_SOL='Solar Eclipse'; // nombre de la transformación solar (fácil de cambiar)
 // cuándo evoluciona cada ataque: [nivel, ¿pide la Lanza del Eclipse?]
 const LEARN={estocada:[['estocada2',4],['estocada3',12,1]],barrido:[['barrido2',6],['barrido3',14,1]],rayo:[['rayo2',8],['rayo3',16,1]],carga:[['carga2',10],['carga3',18,1]]};
 function camMoves(){if(S.f&&S.f.lanza==='apolo')return['estocada3','ojoApolo','rayoSol','carroSol'];return Object.keys(LEARN).map(k=>{let cur=k;for(const [nk,lv,needL] of LEARN[k]){if(S.lv>=lv&&(!needL||S.f.lanza==='eclipse'))cur=nk}return cur})}
