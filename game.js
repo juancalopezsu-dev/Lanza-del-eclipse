@@ -10,12 +10,26 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='lanza-eclipse-prologo-v1';
 
 // ================= escalado, giro, pantalla completa =================
-function fit(){const W=innerWidth,H=innerHeight,port=H>W;
+// La pantalla se mide con el área visible real (visualViewport) y el escenario se centra en píxeles,
+// así en iPhone (app instalada, giro de pantalla, volver de segundo plano) nunca queda corrido.
+function unscroll(){try{if(scrollX||scrollY)scrollTo(0,0);const de=document.documentElement,b=document.body;
+  if(de.scrollTop||de.scrollLeft){de.scrollTop=0;de.scrollLeft=0}if(b&&(b.scrollTop||b.scrollLeft)){b.scrollTop=0;b.scrollLeft=0}}catch(e){}}
+let fitKey='';
+function fit(){unscroll();const vv=window.visualViewport;
+  const W=Math.round(vv?vv.width:innerWidth),H=Math.round(vv?vv.height:innerHeight),ox=vv?vv.offsetLeft:0,oy=vv?vv.offsetTop:0,port=H>W;
   // En vertical el juego se dibuja girado 90°, así se ve en horizontal aunque el teléfono tenga el giro bloqueado
   const s=port?Math.min(H/960,W/540):Math.min(W/960,H/540);
+  fitKey=[W,H,ox,oy].join();
+  stage.style.left=(ox+W/2)+'px';stage.style.top=(oy+H/2)+'px';
   stage.style.setProperty('--s',s);stage.style.setProperty('--r',port?'90deg':'0deg');$('#rot').hidden=true}
-addEventListener('orientationchange',()=>setTimeout(fit,250));
-addEventListener('resize',fit);fit();
+function refit(){const vv=window.visualViewport;const k=[Math.round(vv?vv.width:innerWidth),Math.round(vv?vv.height:innerHeight),vv?vv.offsetLeft:0,vv?vv.offsetTop:0].join();
+  if(k!==fitKey||scrollX||scrollY||document.documentElement.scrollTop||document.body.scrollTop||document.body.scrollLeft)fit()}
+addEventListener('orientationchange',()=>{fit();setTimeout(fit,250);setTimeout(fit,800)});
+addEventListener('resize',fit);addEventListener('scroll',unscroll,{passive:true});addEventListener('pageshow',()=>setTimeout(fit,60));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fit();setTimeout(fit,300)}});
+document.addEventListener('scroll',unscroll,{capture:true,passive:true});
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+setInterval(refit,700);fit();
 async function fullscreen(){
   const el=document.documentElement;
   try{
@@ -95,14 +109,20 @@ function choose(opts){
     if(G.auto)setTimeout(()=>chEl.querySelectorAll('button')[G.pick?G.pick(opts.length):0].click(),0);
   });
 }
+// el nombre y el título se achican hasta caber en su columna, a la izquierda de la imagen
+function fitSplash(){const h=$('#sn'),p=$('#ss');let f=54,s=20;h.style.fontSize=f+'px';p.style.fontSize=s+'px';
+  for(let i=0;i<20&&(h.scrollWidth>h.clientWidth+1||h.offsetHeight>f*1.04*2+4)&&f>30;i++){f-=3;h.style.fontSize=f+'px'}
+  for(let i=0;i<10&&(p.scrollWidth>p.clientWidth+1||p.offsetHeight>s*1.4*3+4)&&s>14;i++){s-=1;p.style.fontSize=s+'px'}}
 async function splash(k,sub){
   const c=CH[k];const sp=$('#splash');sp.style.setProperty('--c',c.c);$('#sn').textContent=c.n;$('#ss').textContent=sub;$('#si').src=`assets/${c.img}_full.jpg`;
-  hideText();sp.hidden=false;sfx('ok');
+  hideText();sp.hidden=false;sfx('ok');fitSplash();
   await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)});
   sp.hidden=true;
 }
-async function black(lines,cls=''){
+async function black(lines,cls='',all){
   const b=$('#blk');hideText();b.replaceChildren();b.hidden=false;
+  if(all){lines.filter(Boolean).forEach((l,i)=>{const p=document.createElement('p');p.textContent=l;if(cls)p.className=cls;p.style.animationDelay=(i*.22)+'s';b.append(p)});if(G.blkHook)G.blkHook();
+    await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)});b.hidden=true;return}
   for(const l of lines){const p=document.createElement('p');p.textContent=l;if(cls)p.className=cls;b.append(p);if(G.blkHook)G.blkHook();
     await new Promise(r=>{adv=()=>{adv=null;r()};if(G.auto)setTimeout(()=>adv&&adv(),0)})}
   b.hidden=true;
@@ -1072,7 +1092,7 @@ async function c0(){
   music('triste');
   await black(['Hace diez años, el cielo de Solmira se partió en dos.','Lo llamaron la Noche de Ceniza. Una grieta negra sobre la capital, criaturas hechas de hollín y relámpagos de un color que nadie había visto nunca.','Relámpagos negros.','Trescientas doce personas murieron antes del amanecer.']);
   await black(['El tribunal necesitaba un nombre. Eligió el de Aldric Drake, la Lanza Tormenta, héroe de tres guerras.','Lo ejecutaron en la plaza de la catedral. No dijo una sola palabra en su defensa.','A su familia le quitaron el título, las tierras y el derecho a levantar la cabeza.','A su hijo le dejaron una lanza rota.']);
-  await black(['LANZA DEL ECLIPSE','Prólogo · La herencia de los Drake'],'big');
+  await black(['LANZA DEL ECLIPSE','Prólogo · La herencia de los Drake'],'big',1);
 }
 async function c1(){
   music('casa');
@@ -1327,17 +1347,16 @@ async function c8(){
 async function c9(){
   music('misterio');
   await black(['Esa misma noche. Una torre de la academia que no aparece en ningún mapa.']);
-  hideText();$('#blk').hidden=false;
+  await bg('torre','noche');music('misterio');
   await say('x1','Entró.');
   await say('x2','Con el relámpago negro, delante de cuatrocientos testigos. Mejor de lo planeado.');
   await say('x1','El cristal casi mata a la chica Jace.');
   await say('x2','Casi. Los instrumentos hay que probarlos antes de usarlos.');
   await say('x1','¿Y el chico?');
   await say('x2','El chico es la lanza. Y una lanza no pregunta quién la empuña.');
-  $('#blk').hidden=true;
-  await black(['FIN DEL PRÓLOGO','Sigue · Acto 1: Sangre a medias'],'big');
+  await black(['FIN DEL PRÓLOGO','Sigue · Acto 1: Sangre a medias'],'big',1);
   const a=S.aff;
-  await black([`Nivel de Cam: ${S.lv}   ·   Lectura del Pulso: ${S.pulse}`,`Mary Jace ♥ ${a.mary}   ·   Alice Goddess ♥ ${a.alice}`,`Vanessa Baltimore ♥ ${a.vanessa}   ·   Melanie Ashcroft ♥ ${a.melanie}`,'Tus decisiones de hoy se recuerdan en el Acto 1.']);
+  await black([`Nivel de Cam: ${S.lv}   ·   Lectura del Pulso: ${S.pulse}`,`Mary Jace ♥ ${a.mary}   ·   Alice Goddess ♥ ${a.alice}`,`Vanessa Baltimore ♥ ${a.vanessa}   ·   Melanie Ashcroft ♥ ${a.melanie}`,'Tus decisiones de hoy se recuerdan en el Acto 1.'],'',1);
 }
 // ================= ACTO 1 · SANGRE A MEDIAS =================
 // Mapa de la cripta bajo la biblioteca (misma mecánica que el bosque)
@@ -1381,11 +1400,11 @@ function gainExp(n,why){S.exp+=n;let up=false;while(S.exp>=needExp()){S.exp-=nee
 // ---------- 0. El mundo
 async function a1c0(){
   music('triste');S.f.act=1;a1defaults();
+  await black(['LANZA DEL ECLIPSE','Acto 1 · Sangre a medias'],'big',1);
   await black(['En el reino de Solmira hay tres clases de personas.','Los humanos.','Los monstruos.','Y los que están en medio.']);
   await black(['Los llaman semihumanos. Hijos de un humano y de algo que no lo era: vampiros, bestias del bosque, espíritus del agua, gente de las colinas con orejas largas.','Durante siglos vivieron en los barrios de abajo, trabajando en lo que nadie quería hacer. No los querían. Pero los necesitaban.']);
   await black(['Después de la Noche de Ceniza, el Consejo buscó culpables. Aldric Drake fue uno. Los semihumanos fueron los demás.','El Edicto de Ceniza los obliga a llevar un brazal de hierro con un número. No pueden salir de noche. No pueden tener tierras. No pueden casarse con humanos.','Si un semihumano levanta la mano contra un humano, se la cortan. Si la levanta un humano contra un semihumano, nadie anota nada.']);
   await black(['Hay cazadores que cobran por traer semihumanos sin brazal. Les dicen cazabrazales.','El Consejo paga por cabeza. Viva o no.'],'red');
-  await black(['LANZA DEL ECLIPSE','Acto 1 · Sangre a medias'],'big');
 }
 
 // ---------- 1. Dormitorio
@@ -1967,18 +1986,17 @@ async function a1c10(){
 async function a1c11(){
   music('misterio');
   await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
-  hideText();$('#blk').hidden=false;
+  await bg('torre','noche');music('misterio');
   await say('x1','Grey falló.');
   await say('x2','Grey hizo exactamente lo que tenía que hacer. La semi vampira tiene el rayo del chico en la sangre. Y el chico ya sabe lo que es.');
   await say('x1','La directora quitó los brazales delante de todos. El Consejo va a pedir su cabeza.');
   await say('x2','Que la pida. Morwen Vale lleva diez años pagando una deuda que no es suya. Ya era hora de que alguien le cobrara los intereses.');
   await say('x1','¿Y la próxima luna llena? La Grieta no comió.');
   await say('x2','No. No comió. Y tiene hambre.');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 1','Continuará · Acto 2'],'big');
+  await black(['FIN DEL ACTO 1','Continuará · Acto 2'],'big',1);
   const a=S.aff;
   const ruta={unica:'Le dijiste a Vanessa que es la única.',abierta:'Le dijiste a Vanessa la verdad: todavía no sabes lo que sientes por todas.',broma:'Vanessa cree que es la única. Tú no lo negaste.',amiga:'Vanessa te ve como un amigo, por ahora.'}[S.f.rtVanessa]||'';
-  await black([`Nivel de Cam: ${S.lv}`,`Vanessa ♥ ${a.vanessa}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,ruta,'Tus decisiones del Acto 1 se recuerdan en el Acto 2.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Vanessa ♥ ${a.vanessa}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,ruta,'Tus decisiones del Acto 1 se recuerdan en el Acto 2.'],'',1);
 }
 const ACT1=[a1c0,a1c1,a1c2,a1c3,a1ft1,a1c4,a1c5,a1ft2,a1c6,a1ft3,a1c7,a1c8,a1c9,a1c10,a1c11];
 
@@ -2033,10 +2051,10 @@ function a2defaults(){ // si alguien entra al Acto 2 sin haber jugado el Acto 1
 // ---------- 0. El reino
 async function a2c0(){
   music('misterio');a2defaults();
+  await black(['LANZA DEL ECLIPSE','Acto 2 · Lo que vio la niña de hielo'],'big',1);
   await black(['El reino de Solmira lo gobierna la casa Kingless desde hace trescientos años.','Dicen que el nombre es una broma vieja. El primer Kingless juró que nunca sería rey de nadie, solo guardián de todos. Sus hijos se pusieron la corona igual.']);
   await black(['La Noche de Ceniza, el palacio cerró sus puertas antes que nadie.','La familia real sobrevivió entera. Trescientas doce personas, no.','A la mañana siguiente, el rey firmó dos papeles. Uno lo conoce todo el mundo: la sentencia de Aldric Drake.','El otro no lo ha leído nadie.']);
   await black(['En el Barrio Alto hay una plaza que no se ha descongelado en diez años.','La corona la cerró con una cerca y un cartel: «Prohibido el paso por orden real».','Los niños del barrio dicen que de noche, en la plaza, alguien canta una canción de cuna.'],'red');
-  await black(['LANZA DEL ECLIPSE','Acto 2 · Lo que vio la niña de hielo'],'big');
 }
 
 // ---------- 1. El despacho de la directora
@@ -2761,19 +2779,18 @@ async function a2c10(){
 async function a2c11(){
   music('misterio');
   await black(['Esa misma noche. La torre que no aparece en ningún mapa.']);
-  hideText();$('#blk').hidden=false;
+  await bg('torre','noche');music('misterio');
   await say('x1','La Dama del Invierno cayó. El ancla del hielo despertó. El sello de la fuente ya no tiene a nadie adentro.');
   await say('x2','Entonces la Grieta ya no tiene a quién comerse. Solo le queda el rayo.');
   await say('x1','Y la princesa leyó el acta.');
   await say('x2','Bien. El rey quería que la leyera. Por eso dejó la cámara sin llave. Por eso su capitana se dejó ganar.');
   await say('x1','¿Y el sobre con el sello rosado? Ese no lo mandó el rey.');
   await say('x2','No. Ese lo mandamos nosotros.');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 2','Continuará · Acto 3'],'big');
+  await black(['FIN DEL ACTO 2','Continuará · Acto 3'],'big',1);
   const a=S.aff;
   const rv={unica:'Vanessa cree que es la única.',abierta:'Vanessa sabe que todavía no has elegido.',broma:'Vanessa cree que es la única. Tú no lo negaste.',amiga:'Vanessa te ve como un amigo, por ahora.'}[S.f.rtVanessa]||'';
   const rm={unica:'Le dijiste a Mary «solo contigo».',abierta:'Le dijiste a Mary la verdad: todavía no sabes lo que sientes por todas.',broma:'Mary sabe que te quedas. Lo demás, después.',amiga:'Mary te ve como un amigo, por ahora.'}[S.f.rtMary]||'';
-  await black([`Nivel de Cam: ${S.lv}`,`Mary ♥ ${a.mary}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Vanessa ♥ ${a.vanessa}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.lanza==='eclipse'?'Arma: Lanza del Eclipse':'',rm,rv,'Tus decisiones del Acto 2 se recuerdan en el Acto 3.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Mary ♥ ${a.mary}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Vanessa ♥ ${a.vanessa}`,`Alice ♥ ${a.alice}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.lanza==='eclipse'?'Arma: Lanza del Eclipse':'',rm,rv,'Tus decisiones del Acto 2 se recuerdan en el Acto 3.'],'',1);
 }
 
 
@@ -3182,7 +3199,7 @@ function a3team(n=3){const t=['alice'];for(const k of(S.f.a3team||['mary','steph
 // ---------- 0. La otra princesa
 async function a3c0(){
   a3defaults();music('misterio');
-  await black(['ACTO 3','La Torre del Alba'],'big');
+  await black(['ACTO 3','La Torre del Alba'],'big',1);
   await black(['Tres semanas después de la noche de la Fuente.','El Acta de Ceniza no salió del Archivo. Pero en Solmira los secretos no necesitan papeles: basta con que una princesa no vuelva a casa.','La heredera Kingless sigue en la academia. Dice que tiene examen el martes. Hace tres martes que tiene examen el martes.']);
   await bg('porton','gold');music('palacio');
   await N('Un carruaje negro sin escudo se detiene en el portón de la academia. No baja ningún guardia. Baja una sola persona, con una maleta pequeña y un paraguas cerrado, aunque no llueve.');
@@ -3928,15 +3945,14 @@ async function a3c14(){
   await say('cam','¿Y la Grieta?');
   await say('alice','La Grieta sigue ahí. Más tranquila. Como si estuviera escuchando.');
   await black(['Esa misma noche. Dentro de la Grieta.']);
-  hideText();$('#blk').hidden=false;
-  await N('Oscuridad. Una mujer de pelo rosa oscuro camina sobre nada, con las manos encendidas de llama negra, buscando una puerta.');
+  await bg('limbo','noche');music('misterio');
+  await N('Un atardecer rojo que no termina. Una mujer de pelo rosa oscuro camina sobre nada, con las manos encendidas de llama negra, buscando una puerta.');
   await N('Y en la oscuridad, una voz. Cansada. De hombre. Con olor a tormenta.');
   await N('«Llegas diez años tarde, Rosalind. Pero llegas. Siéntate. Te estaba esperando.»');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 3','Continuará · Acto 4'],'big');
+  await black(['FIN DEL ACTO 3','Continuará · Acto 4'],'big',1);
   const a=S.aff;
   const ra={unica:'Le dijiste a Alice «solo tú».',abierta:'Alice sabe que todavía no has elegido.',broma:'Alice te besó en una capilla. Lo demás, después.',amiga:'Alice te ve como un amigo, por ahora.'}[S.f.rtAlice]||'';
-  await black([`Nivel de Cam: ${S.lv}`,`Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.aAwake?'Alice despertó la Luz del Alba':'',ra,'Tus decisiones del Acto 3 se recuerdan en el Acto 4.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Melanie ♥ ${a.melanie}   ·   Felix ★ ${a.felix||0}`,S.f.aAwake?'Alice despertó la Luz del Alba':'',ra,'Tus decisiones del Acto 3 se recuerdan en el Acto 4.'],'',1);
 }
 
 const ACT3=[a3c0,a3c1,a3n1,a3c2,a3ft1,a3c3,a3n2,a3c4,a3ft2,a3c5,a3n3,a3c6,a3ft3,a3c7,a3c8,a3n4,a3c9,a3c10,a3c11,a3c12,a3n5,a3c13,a3ft4,a3c14];
@@ -4119,7 +4135,7 @@ async function a4ft4(){await freeTime4(4)}
 // ---------- 0. El cartel
 async function a4c0(){
   a4defaults();S.f.verano=1;music('misterio');
-  await black(['ACTO 4','El Torneo de la Luna de Hielo'],'big');
+  await black(['ACTO 4','El Torneo de la Luna de Hielo'],'big',1);
   await black(['Cuatro meses después de la noche de la torre.','La primavera se fue entre exámenes, cartas del palacio y silencios. El verano llegó a Solmira de golpe, pesado y dorado. La academia sacó los uniformes de verano.','Y en el Barrio de las Goteras, cada mañana, hay un poco más de polvo gris en los alféizares.']);
   await bg('patio','gold');music('academia');
   await N('Patio de Armas. Toda la academia está alrededor del tablón, donde alguien clavó un cartel nuevo, con letras plateadas:');
@@ -4651,16 +4667,15 @@ async function a4c14(){
   await N('El rey arruga la hoja. Despacio. Con una sola mano.');
   await N('«Que venga. El Coliseo es mi casa.»');
   await black(['Y más lejos. Mucho más lejos.','Dentro de la Grieta.']);
-  hideText();$('#blk').hidden=false;
-  await N('Oscuridad. Dos figuras sentadas sobre nada, frente a una puerta que todavía no existe. Una mujer de pelo rosa oscuro. Un hombre con olor a tormenta.');
+  await bg('limbo','noche');music('misterio');
+  await N('Un atardecer rojo que no termina. Dos figuras sentadas sobre nada, frente a una puerta que todavía no existe. Una mujer de pelo rosa oscuro. Un hombre con olor a tormenta.');
   await N('«Tu hijo viene en primavera.»');
   await N('«Entonces hay que tener la puerta lista.»');
-  $('#blk').hidden=true;
-  await black(['FIN DEL ACTO 4','Continuará · Acto 5'],'big');
+  await black(['FIN DEL ACTO 4','Continuará · Acto 5'],'big',1);
   const a=S.aff;
   const rm={unica:'Le dijiste a Melanie «solo tú».',abierta:'Melanie sabe que todavía no has elegido.',broma:'Melanie te besó en la arena. Lo llamó empate.',amiga:'Melanie te ve como un amigo, por ahora.'}[S.f.rtMelanie]||'';
   const nm={mary:'Mary',vanessa:'Vanessa',alice:'Alice',stephanie:'Stephanie',felix:'Felix',natalie:'Natalie'};
-  await black([`Nivel de Cam: ${S.lv}`,`Melanie ♥ ${a.melanie}   ·   Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,S.f.odileDeleg?'Odile Fenwick va con la delegación, de reserva.':'',S.f.melAwake?'Melanie despertó el Halcón de Plata':'',rm,S.f.tercera?`Delegación de Solmira: Cam, Melanie y ${nm[S.f.tercera]}`:'','Tus decisiones del Acto 4 se recuerdan en el Acto 5.']);
+  await black([`Nivel de Cam: ${S.lv}`,`Melanie ♥ ${a.melanie}   ·   Alice ♥ ${a.alice}   ·   Natalie ♥ ${a.natalie||0}   ·   Mary ♥ ${a.mary}`,`Vanessa ♥ ${a.vanessa}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,S.f.odileDeleg?'Odile Fenwick va con la delegación, de reserva.':'',S.f.melAwake?'Melanie despertó el Halcón de Plata':'',rm,S.f.tercera?`Delegación de Solmira: Cam, Melanie y ${nm[S.f.tercera]}`:'','Tus decisiones del Acto 4 se recuerdan en el Acto 5.'],'',1);
 }
 
 const ACT4=[a4c0,a4c1,a4n1,a4c2,a4ft1,a4c3,a4c3b,a4n2,a4n2b,a4c4,a4n3,a4o1,a4ft2,a4c5,a4n4,a4c6,a4c7,a4ft3,a4c8,a4c9,a4c10,a4n5,a4ft4,a4c11,a4c12,a4n6,a4c13,a4o2,a4n7,a4c14];
@@ -4987,7 +5002,7 @@ async function a5ft2(){await freeTime5(2)}
 // ---------- 0. Llegada a la capital
 async function a5c0(){
   a5defaults();music('misterio');
-  await black(['ACTO 5','Los secretos del reino'],'big');
+  await black(['ACTO 5','Los secretos del reino'],'big',1);
   await black(['Primavera.','En la capital todos saben tres cosas. Que el rey no sonríe. Que el Instituto Real nunca pierde.','Y que el día que ejecutaron a Aldric Drake estaba nublado, pero a las doce en punto salió el sol. Solo un minuto. Solo encima del cadalso.']);
   await bg('capital','gold');music('capital');
   await N('La carreta de la academia entra por la Puerta del Este. La avenida está llena de banderines de las cinco escuelas y de estatuas de los reyes Kingless, uno detrás de otro, todos con cara de no haber sonreído nunca.');
@@ -5684,12 +5699,12 @@ async function a5c22(){
   await say('rosalind','Lo hizo mejor que nosotros.');
   await N('Aldric mira hacia arriba, hacia la línea dorada del cielo.');
   await say('aldric','Ahora falta la otra mitad.');
-  await black(['FIN DEL ACTO 5','Continuará · Acto 6'],'big');
+  await black(['FIN DEL ACTO 5','Continuará · Acto 6'],'big',1);
   const a=S.aff,ks={unica:'«Solo tú»',abierta:'con la verdad por delante',broma:'entre risas'};
   await black([`Nivel de Cam: ${S.lv}`,`Stephanie ♥ ${a.stephanie||0}   ·   Natalie ♥ ${a.natalie||0}   ·   Melanie ♥ ${a.melanie}   ·   Mary ♥ ${a.mary}`,`Alice ♥ ${a.alice}   ·   Vanessa ♥ ${a.vanessa}   ·   Odile ♥ ${a.odile||0}   ·   Felix ★ ${a.felix||0}`,
     `Cam despertó el ${FORMA_SOL} · Lanza de Apolo`,'Yvel está curada.',`El reino escuchó la verdad: ${S.f.juicio||0} de 6 pruebas.`,
     S.f.kissNat?`Natalie te besó en la azotea, ${ks[S.f.rtNat5]}.`:'Natalie te ve como un amigo, por ahora.',S.f.kissSteph?`Stephanie te besó en el balcón, ${ks[S.f.rtSteph5]}.`:'Stephanie te ve como un amigo, por ahora.',
-    S.f.odileDeleg?'Odile Fenwick escribió la primera página de su vida.':''].filter(Boolean));
+    S.f.odileDeleg?'Odile Fenwick escribió la primera página de su vida.':''].filter(Boolean),'',1);
   hideText();save();
 }
 
@@ -5757,7 +5772,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='0.5.1';
+const VERSION='0.5.2';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
