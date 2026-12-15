@@ -64,7 +64,7 @@ function aff(k,n){S.aff[k]=(S.aff[k]||0)+n;if(n>0)toast(`${CH[k].n} recordará e
 
 // ================= personajes =================
 const CH={
-  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.lanza==='apolo'?'cam_apolo':ver()?'cam_ver':S.f&&S.f.lanza==='eclipse'?'cam_eclipse':S.f&&S.f.uni?'cam_uni':'campobre'}},
+  cam:{n:'Cam Drake',c:'#c4a8ff',get img(){return S.f&&S.f.solarOn?'cam_solar':S.f&&S.f.lanza==='apolo'?'cam_apolo':ver()?'cam_ver':S.f&&S.f.lanza==='eclipse'?'cam_eclipse':S.f&&S.f.uni?'cam_uni':'campobre'}},
   mary:{n:'Mary Jace',c:'#9fd4ff',get img(){return ver()?'mary_ver':uni()?'mary_uni':'mary'}},
   vanessa:{n:'Vanessa Baltimore',c:'#ff7b88',get img(){return ver()?'vanessa_ver':uni()?'vanessa_uni':'vanessa'}},
   alice:{n:'Alice Goddess',c:'#ffd76a',get img(){return ver()?'alice_ver':uni()?'alice_uni':'alice'}},
@@ -205,6 +205,7 @@ const LOOK={
   guardia:{skin:'#e8c0a0',hair:'#5a3a2a',style:'pony',top:'#b8c0d0',top2:'#8a92a8',chest:'#d8e0ec',sleeve:'#8a1a1a',legs:'#5a1010',belt:'#f2c14e',cape:'#b01818',boot:'#2a1a14',wpn:'sword',eye:'#3a2a1a',ribbon:'#b01818'},
   camS:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'storm',eye:'#2a1a40'},
   camA:{skin:'#e8b996',hair:'#16121c',hair2:'#f2c14e',style:'short',top:'#f4ecd8',top2:'#d8c8a0',sleeve:'#1c2550',belt:'#f2c14e',chest:'#ffffff',badge:'#ffb020',legs:'#141b3d',boot:'#121018',cape:'#e0a020',wpn:'lance',lanceT:'apolo',eye:'#c08a10'},
+  camSol:{skin:'#e8b996',hair:'#fffaf0',hair2:'#ffe27a',style:'short',top:'#f4ecd8',top2:'#d8c8a0',sleeve:'#1c2550',belt:'#f2c14e',chest:'#ffffff',badge:'#ffb020',legs:'#141b3d',boot:'#121018',cape:'#e0a020',wpn:'lance',lanceT:'apolo',eye:'#ffb020',spark:1},
   camE:{skin:'#e8b996',hair:'#16121c',style:'short',top:'#1c2550',top2:'#141b3d',sleeve:'#1c2550',belt:'#c8d0e0',chest:'#eef0f6',badge:'#c8d0e0',legs:'#141b3d',boot:'#121018',cape:'#10163a',wpn:'lance',lanceT:'eclipse',eye:'#2a1a40'},
   hueso:{skin:'#e6e0cc',hair:'#3a3440',style:'short',top:'#4a4458',top2:'#38344a',sleeve:'#e6e0cc',legs:'#e6e0cc',belt:'#8a7a5a',boot:'#38344a',wpn:'lance',broken:1,eye:'#ff3550'}
 };
@@ -271,7 +272,7 @@ function damaArt(cracked){const c=mk(60,78),p=P(c),w='#dff2ff',w2='#9fc8ff',w3='
  return outline(c,'#071030')}
 function buildSprites(){for(const k in LOOK){SPR[k]=[human(LOOK[k],0),human(LOOK[k],1)]}
  SPR.wolf=[wolfArt(false)];SPR.gargola=[gargArt()];SPR.rata=[ratArt()];SPR.diablillo=[impArt()];SPR.hambre=[hungerArt(false)];SPR.hambre2=[hungerArt(true)];SPR.alpha=[wolfArt(true)];SPR.slime=[slimeArt()];SPR.golem=[golemArt(false)];SPR.golem2=[golemArt(true)];SPR.eco=[ecoArt()];SPR.lobohielo=[iceWolfArt()];SPR.guardian=[guardianArt()];SPR.dama=[damaArt(false)];SPR.dama2=[damaArt(true)];SPR.vela=[velaArt()];SPR.centinela=[centinelaArt()];SPR.vitral=[vitralArt()];SPR.angel=[angelArt(false)];SPR.angel2=[angelArt(true)]}
-function drawSpr(k,x,y,sc=1,flip=false,frame=0){if(k==='cam'&&uni()&&S.f.lanza)k=S.f.lanza==='apolo'?'camA':S.f.lanza==='eclipse'?'camE':'camS';else if(uni()&&SPR[k+'U'])k+='U';const a=SPR[k];const c=a[frame%a.length];X.save();X.imageSmoothingEnabled=false;
+function drawSpr(k,x,y,sc=1,flip=false,frame=0){if(k==='cam'&&S.f.solarOn)k='camSol';else if(k==='cam'&&uni()&&S.f.lanza)k=S.f.lanza==='apolo'?'camA':S.f.lanza==='eclipse'?'camE':'camS';else if(uni()&&SPR[k+'U'])k+='U';const a=SPR[k];const c=a[frame%a.length];X.save();X.imageSmoothingEnabled=false;
  if(flip){X.translate(Math.round(x+c.width*sc),Math.round(y));X.scale(-sc,sc)}else{X.translate(Math.round(x),Math.round(y));X.scale(sc,sc)}X.drawImage(c,0,0);X.restore()}
 
 // ================= bosque (exploración) =================
@@ -4751,6 +4752,8 @@ function escenaFondo(src,o={}){
   const blk=$('#blk');blk.before(c);const oldBg=blk.style.background,oldSh=blk.style.textShadow;
   blk.style.background='transparent';blk.style.textShadow='0 2px 3px #000,0 0 14px #000,0 0 28px #000';
   const x=c.getContext('2d'),im=new Image();let ok=false;im.onload=()=>{ok=true};im.src=`assets/${src}.jpg`;
+  // seq: [[fase,imagen],...] cambia de ilustración en esa fase, con fundido
+  const SQ=(o.seq||[]).map(([f,s0])=>{const q={f,im:new Image(),ok:false,a:0};q.im.onload=()=>{q.ok=true};q.im.src=`assets/${s0}.jpg`;return q});
   const LK=o.look||[[640,360,1.1]],st={ph:0,ti:0,t:0,flash:0,crack:0,end:false,parts:[]};
   const pc={petal:['255,214,90','255,150,190','255,240,200'],gold:['255,220,120','255,250,210','255,180,60'],ember:['255,150,90','255,200,120'],ash:['180,176,190','120,116,130']}[o.parts||'gold'];
   for(let k=0;k<(o.nParts||60);k++)st.parts.push({x:Math.random()*W,y:Math.random()*H,s:.3+Math.random()*1.1,r:1.5+Math.random()*3,c:pc[k%pc.length],w:Math.random()*6});
@@ -4764,6 +4767,7 @@ function escenaFondo(src,o={}){
     x.setTransform(zx,0,0,zx,W/2-cx*zx+(Math.random()-.5)*shk,H/2-cy*zx+(Math.random()-.5)*shk);
     const ashy=o.crack!=null&&st.crack<1;
     if(ok){if(ashy){x.filter=`grayscale(${.75*(1-st.crack)}) brightness(${.82+.18*st.crack})`;x.drawImage(im,0,0,W,H);x.filter='none'}else x.drawImage(im,0,0,W,H)}
+    for(const q of SQ){if(st.ph>=q.f)q.a=Math.min(1,q.a+dt*1.4);if(q.ok&&q.a>0){x.globalAlpha=q.a;x.drawImage(q.im,0,0,W,H);x.globalAlpha=1}}
     // rayos de sol
     if(o.rays&&ph>=o.rays.from){const a=Math.min(1,(ph>o.rays.from?1:0)+st.ti/1.6),[sx,sy]=o.rays.p;x.save();x.globalCompositeOperation='lighter';
       for(let k=0;k<12;k++){const an=k/12*Math.PI*2+t*.12;x.fillStyle=`rgba(255,226,140,${.07*a})`;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+Math.cos(an-.07)*1500,sy+Math.sin(an-.07)*1500);x.lineTo(sx+Math.cos(an+.07)*1500,sy+Math.sin(an+.07)*1500);x.fill()}
@@ -4844,7 +4848,7 @@ function a5defaults(){
     for(const k of['mary','alice','vanessa','melanie','stephanie'])S.aff[k]=Math.max(S.aff[k]||0,20);S.aff.natalie=Math.max(S.aff.natalie||0,16);S.aff.felix=Math.max(S.aff.felix||0,14)}
   if(S.f.lanza!=='apolo')S.f.lanza='eclipse';
   S.f.tercera=S.f.tercera||'mary';S.f.edric=S.f.edric||'nada';
-  for(const k in S.f)if(/^(lanzaVieja|juicio|kissSteph|kissNat|yvelCurada|reyConfiesa|apoloForm|rtNat5|rtSteph5|caracol|runa|losa|leyFalsa|odileAyuda|odileFirma|reyPlazas|reyMano|calma5|baile5|lysLibre)$/.test(k))delete S.f[k];
+  for(const k in S.f)if(/^(lanzaVieja|juicio|kissSteph|kissNat|yvelCurada|reyConfiesa|apoloForm|rtNat5|rtSteph5|caracol|runa|losa|leyFalsa|odileAyuda|odileFirma|reyPlazas|reyMano|calma5|baile5|lysLibre|solarOn)$/.test(k))delete S.f[k];
   if(S.f.lanza==='apolo')S.f.lanza='eclipse';
   delete S.f.ft5;S.pot=Math.max(S.pot,3);heal();save();
 }
@@ -4856,7 +4860,7 @@ const NOM={odile:'Odile',mary:'Mary',vanessa:'Vanessa',alice:'Alice',stephanie:'
 for(const [k,a,b5] of [['seraphine','seraphine','seraphine_gris'],['yvel','yvel','yvel_primavera']])Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.act>=5?b5:a},configurable:true});
 for(const k of ['stephanie','natalie']){const d=Object.getOwnPropertyDescriptor(CH[k],'img'),g=d.get||(()=>d.value);Object.defineProperty(CH[k],'img',{get(){return S.f&&S.f.baile5?k+'_baile':g()},configurable:true})}
 CH.rosalind={n:'Rosalind',c:'#e05a9a',img:'rosalind_limbo'};
-ASSETS.push('capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
+ASSETS.push('solar1','solar2','solar3','solar4','cam_solar_full','capital','plaza_catedral','trono','biblioteca_real','espejos','consejo','azotea_palacio','jardines_baile','coliseo','coliseo_agua','coliseo_grieta','tejados',
   'cam_apolo_full','rey_full','crane_full','rhys_full','nerea_full','saga_full','lys_full','aldric_full','rosalind_limbo_full','seraphine_gris_full','yvel_primavera_full','stephanie_baile_full','natalie_baile_full',
   'recuerdo_cadalso','cam_apolo','limbo','kiss_natalie','kiss_stephanie');
 
@@ -5510,15 +5514,18 @@ async function transformacion(){
   const i=await choose(['«Mi padre cargó con la noche diez años. Yo ya no.»','«No soy un Crane. Soy un Drake. Y los Drake guardamos el sol.»','«Yvel, mira para arriba.»']);
   S.f.frase5=i;
   flash();sfx('eclipse');
-  const mem=escenaFondo('cam_apolo',{parts:'gold',nParts:90,crack:1,look:[[640,400,1.3],[640,360,1.1],[640,300,1.35],[640,330,1.05],[640,360,1.18]],rays:{p:[640,250],from:2},flash:[2],shake:[1],
-    glow:[{p:[640,260],r:220,col:'255,210,110',a:.5,from:2}],tint:ph=>ph<1?'rgba(60,50,70,.3)':'rgba(255,200,110,.06)'});
+  const mem=escenaFondo('solar1',{parts:'gold',nParts:90,crack:1,seq:[[3,'solar2'],[5,'solar3'],[6,'solar4']],
+    look:[[640,360,1.04],[640,340,1.16],[640,300,1.26],[640,330,1.02],[640,320,1.12],[640,330,1.0],[640,380,1.12],[640,330,1.0],[640,360,1.06]],rays:{p:[640,250],from:3},flash:[3,6],shake:[1,3],
+    glow:[{p:[640,260],r:220,col:'255,210,110',a:.5,from:3}],tint:ph=>ph<1?'rgba(60,50,70,.3)':'rgba(255,200,110,.06)'});
   await black(['Las dos lanzas se juntan.','La ceniza se cae del rayo como la cáscara de un huevo.','Debajo nunca hubo oscuridad. Había un sol tapado. Un eclipse de diez años.']);
   await black(['Y el eclipse se rompe.'],'big');
+  await black(['La luz le sube a Cam por los brazos y le llega a la cabeza. El pelo negro se vuelve blanco desde la raíz, brillante como el mediodía. Las cejas también.','Cam abre los ojos. Ya no son oscuros. Son del color del sol.']);
+  S.f.solarOn=1;
   await black(['El asta se vuelve blanca y dorada. La punta se abre en una hoja de doce rayos. En el centro, la astilla vieja de la mella brilla como una brasa.','En el asta aparecen letras que nadie en el Coliseo sabe leer: ΑΠΟΛΛΩΝ.','Y veinte mil personas ven salir el sol en mitad de la tarde, encima de la arena. Igual que el día del cadalso.']);
   await mem.stop();
   S.f.lanza='apolo';S.f.apoloForm=1;
   const st=stats();S.hp=Math.min(st.hp,S.hp+Math.round(st.hp*.6));S.mp=st.mp;
-  await splash('cam',FORMA_SOL+' · La Lanza de Apolo');
+  await splash('cam',FORMA_SOL+' · Pelo de luz, ojos de sol');
   await N(`Cam despertó el ${FORMA_SOL}. La Lanza del Eclipse ahora es la Lanza de Apolo. El rayo negro desaparece: su magia ahora es luz solar.`);
   for(const o of newMoves()){sfx('lvl');await N(learnText(o))}
   await N('Ojo de Apolo rompe la coraza de los jefes y ve venir sus golpes. Mediodía reemplaza al Eclipse: cuesta menos vida, no le importa la defensa y cura al equipo.');
@@ -5561,7 +5568,8 @@ async function a5c17(){
   else await N('Melanie se tira de cabeza por la arena y lo atrapa a un palmo del suelo. Ni una gota.');
   await N('La Grieta se encoge. No se cierra. En el cielo queda una línea dorada, delgada como un pelo.');
   await N('Cam baja al suelo. Da tres pasos hacia la primera fila. Hacia el sombrero amarillo.');
-  await N('Y se desmaya.');
+  await N('Y se desmaya. Mientras cae, el pelo se le vuelve negro otra vez, de las puntas a la raíz.');
+  delete S.f.solarOn;
   gainExp(120,'Lord Crane, el Sol Negro');
   hideText();save();
 }
@@ -6460,7 +6468,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='0.6.1';
+const VERSION='0.6.2';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
