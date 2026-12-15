@@ -53,7 +53,10 @@ const music=n=>{try{window.AUDIO&&AUDIO.music(n)}catch(e){}};
 // ================= estado =================
 const NEW=()=>({v:1,ch:0,lv:1,exp:0,hp:0,mp:0,pot:3,seals:0,aff:{mary:0,alice:0,vanessa:0,melanie:0,felix:0,stephanie:0,natalie:0},f:{},eclipse:false,pulse:0});
 let S=NEW();
-function stats(L=S.lv){const w=S.f&&S.f.lanza,wa=w==='apolo'?11:w==='eclipse'?8:w==='tormenta'?4:0,wm=w==='apolo'?11:w==='eclipse'?7:w==='tormenta'?3:0;return{hp:56+12*(L-1)+(w==='apolo'?10:0),mp:20+5*(L-1)+(w==='apolo'?6:0),atk:10+3*(L-1)+wa,mag:11+3*(L-1)+wm,def:4+2*(L-1)+(w==='apolo'?3:w==='eclipse'?2:0)}}
+function stats(L=S.lv){const w=S.f&&S.f.lanza,wa=w==='apolo'?11:w==='eclipse'?8:w==='tormenta'?4:0,wm=w==='apolo'?11:w==='eclipse'?7:w==='tormenta'?3:0;return{hp:56+18*(L-1)+(w==='apolo'?10:0),mp:20+5*(L-1)+(w==='apolo'?6:0),atk:10+3*(L-1)+wa,mag:11+3*(L-1)+wm,def:4+2*(L-1)+(w==='apolo'?3:w==='eclipse'?2:0)}}
+function foeHpBase(L=S.lv){const w=S.f&&S.f.lanza;return 56+14*(L-1)+(w==='apolo'?10:0)}
+// Desde el Acto 5, la sangre de Vanessa en la lanza: el primer ataque roba vida
+function vDrain(){if(!S||!S.f||typeof A5START==='undefined'||(S.ch||0)<A5START)return 0;const r=S.f.rtVanessa;return (r==='unica'||r==='abierta'||(S.aff&&(S.aff.vanessa||0)>=15))?.45:.3}
 function heal(){const st=stats();S.hp=st.hp;S.mp=st.mp}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&t.v===1)return Object.assign(NEW(),t,{aff:Object.assign(NEW().aff,t.aff),f:Object.assign({},t.f)})}catch(e){}return null}
@@ -891,7 +894,7 @@ function balanceFoe(e,cfg){const tier=e.tier||TIER[e.key]||'common',T=TIERS[tier
   let team=0;const al=Array.isArray(cfg.allies)?cfg.allies:cfg.allies===true?['melanie','vanessa']:[];
   for(const k of al){const aw=(k==='vanessa'&&S.f.vAwake)||(k==='mary'&&S.f.mAwake)||(k==='alice'&&S.f.aAwake)||(k==='melanie'&&S.f.melAwake);team+=Math.max(1,allyBase(k,lv)*((S.aff[k]||0)>=15?1.25:1)*(aw?1.6:1)-e.def*.3)*(cfg.allies===true?.5:1)}
   e.hp=Math.round(T.r*(cam+team)*(cfg.hpMul||1)*({golem:.6}[e.key]||1)/(1-(cfg.yieldAt||0))); // el primer jefe enseña
-  e.atk=Math.round(T.f*st.hp*(1-(cfg.yieldAt||0))*(cfg.noPot?.9:1)*(cfg.atkMul||1)+st.def); // a la cinta: Cam también pierde a medio camino; sin pociones: un poco menos de daño
+  e.atk=Math.round(T.f*foeHpBase()*(1-(cfg.yieldAt||0))*(cfg.noPot?.9:1)*(cfg.atkMul||1)+st.def); // a la cinta: Cam también pierde a medio camino; sin pociones: un poco menos de daño
   if(lv<=4){e.atk=Math.round(e.atk*.85)} // los primeros combates enseñan, no castigan
 }
 async function battle(cfg){
@@ -959,6 +962,9 @@ async function battle(cfg){
           d+=dd;b.hp-=dd;b.ehit=12;pop(dd,EX,EY-h*16,m.sol?'#ffe27a':m.kind==='mag'?'#e0c4ff':'#fff');if(h)slashFx(b,232,100-h*8,'#bfe8ff');bUpd(b);if(nh>1)await wait(220)}
         if(d<0)await say2(cfg.absorbTxt?cfg.absorbTxt(-d):`¡${e.n} se traga el golpe y recupera ${-d} PV!`,1000);
         else await say2(`${nh>1?nh+' golpes: ':''}${d} de daño.${crit?' ¡Golpe crítico!':''}${weak?' ¡Le afecta mucho!':''}`,800);
+        if(d>0&&a===camMoves()[0]&&vDrain()&&S.hp<st.hp){const hh=Math.max(1,Math.min(st.hp-S.hp,Math.round(d*vDrain())));S.hp+=hh;ringFx(b,80,100,'#ff3550');pop('+'+hh,PX,PY,'#ff7b88');bUpd(b);
+          if(!S.f.vDrainVisto){S.f.vDrainVisto=1;await say2('La hoja se tiñe de rojo un instante. La sangre que Vanessa dejó en la lanza despierta.',1400);await say2('Vanessa: «Si alguien se va a desangrar en esta pelea, que sea el otro.»',1500)}
+          await say2(`La ${m.n} le roba ${hh} PV a ${e.n}.`,800)}
         if(m.breakWard&&b.ward&&b.hp>0){b.ward=0;b.wardT=0;b.wardCd=3;sfx('big');shake();bUpd(b);await say2(`¡El Ojo de Apolo ve la grieta de la coraza y la parte en dos!`,1000)}
         if(m.see&&b.chg&&b.hp>0){b.guard=1;ringFx(b,80,100,'#ffe27a');await say2('El Ojo de Apolo ve venir el golpe. Cam se aparta a tiempo: le hará la mitad.',1000)}
         if(m.healSelf&&S.hp>0){const hh=Math.round(stats().hp*m.healSelf);S.hp=Math.min(stats().hp,S.hp+hh);pop('+'+hh,PX,PY,'#ffe27a');bUpd(b);await say2(`La luz del mediodía le devuelve ${hh} PV a Cam y a su equipo.`,800)}
@@ -1072,7 +1078,8 @@ function pickAction(b){
   const st=stats();
   const mv=k=>{const m=MOVES[k],[lo,hi]=dmgRange(b,m);return{k,t:m.n,d:`Daño ${lo===hi?lo:lo+'–'+hi} · Prec. ${m.acc}%${m.pm?' · '+m.pm+' PM':''}`,e:m.d,dis:m.pm>S.mp||(b.noMag&&m.kind==='mag'),cls:'mv '+m.kind}};
   const cm=camMoves(),slot={estocada:cm[0],barrido:cm[1],rayo:cm[2],carga:cm[3]};
-  const list=[mv(slot.estocada),mv(slot.rayo),mv(slot.barrido),mv(slot.carga),{k:'pot',t:'Poción',d:b.noPot?'Prohibida en este duelo':`Quedan ${S.pot}`,e:'Cura y quita sangrado',dis:b.noPot||S.pot<1||S.hp>=st.hp,cls:'it'}];
+  const m0=mv(slot.estocada);if(vDrain()){m0.e=`${m0.e} · Roba ${Math.round(vDrain()*100)}% del daño en vida`}
+  const list=[m0,mv(slot.rayo),mv(slot.barrido),mv(slot.carga),{k:'pot',t:'Poción',d:b.noPot?'Prohibida en este duelo':`Quedan ${S.pot}`,e:'Cura y quita sangrado',dis:b.noPot||S.pot<1||S.hp>=st.hp,cls:'it'}];
   const ek=S.f.lanza==='apolo'?'mediodia':S.f.lanza==='eclipse'?'eclipse2':'eclipse';
   if((S.eclipse||S.f.lanza==='apolo')&&!b.noMag&&!(b.cfg&&b.cfg.noEc))list.push(Object.assign(mv(ek),{cls:'mv ec'}));
   for(const o of (b.cfg&&b.cfg.extra)||[]){if(o.cond&&!o.cond(b))continue;const used=(b.xUsed||{})[o.k]||0;list.push({k:'x:'+o.k,t:o.t,d:o.d,e:o.e,dis:(o.once&&used>0)||(o.dis&&o.dis(b)),cls:'it'})}
