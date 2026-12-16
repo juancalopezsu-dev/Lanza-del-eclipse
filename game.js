@@ -6469,10 +6469,10 @@ Object.assign(TIER,{golemp:'common',odile7:'duel',ivo7:'duel',nyx7:'elite',vespe
 
 // ---------- la evolución del Eclipse: Black Sun (la luna tapa al sol y aparece la corona)
 Object.assign(MOVES,{
-  estocada4:{n:'Estocada Corona',kind:'fis',pow:.92,hits:3,acc:96,pm:0,fx:{st:'bleed',ch:25},d:'Tres golpes · puede sangrar'},
-  ojoEclipse:{n:'Ojo del Eclipse',kind:'mag',pow:1.9,acc:100,pm:4,sol:1,breakWard:1,see:1,fx:{st:'defDown',ch:100},d:'Rompe corazas · ve venir el golpe'},
-  rayoCorona:{n:'Rayo de la Corona',kind:'mag',pow:3.5,acc:93,pm:8,sol:1,fx:{st:'stun',ch:45},d:'Rayo negro y dorado · 45% de aturdir'},
-  carroNoche:{n:'Carro de Medianoche',kind:'fis',pow:3.9,acc:86,pm:6,sol:1,fx:{st:'atkDown',ch:70},d:'Carga · baja su ataque'},
+  estocada4:{n:'Corona Negra',kind:'fis',pow:.92,hits:3,acc:96,pm:0,fx:{st:'bleed',ch:25},d:'Tres golpes · puede sangrar'},
+  ojoEclipse:{n:'Mirada del Ocaso',kind:'mag',pow:1.9,acc:100,pm:4,sol:1,breakWard:1,see:1,fx:{st:'defDown',ch:100},d:'Rompe corazas · ve venir el golpe'},
+  rayoCorona:{n:'Sol Eterno',kind:'mag',pow:3.5,acc:93,pm:8,sol:1,fx:{st:'stun',ch:45},d:'Rayo de sol negro y dorado · 45% de aturdir'},
+  carroNoche:{n:'Atardecer Eterno',kind:'fis',pow:3.9,acc:86,pm:6,sol:1,fx:{st:'atkDown',ch:70},d:'Carga · baja su ataque'},
   eclTotal:{n:FORMA_TOTAL,kind:'mag',pow:6.6,acc:96,pm:0,hpCost:.06,ec:1,d:'Ignora defensa · rompe corazas · cuesta poca vida'}
 });
 {const _cm=camMoves;camMoves=function(){if(S.f&&S.f.eclTotal)return['estocada4','ojoEclipse','rayoCorona','carroNoche'];return _cm()}}
@@ -8276,12 +8276,12 @@ const ALLY10={
 function tecOn(k){return !!(S.f&&S.f['tec_'+k]&&ALLY10[k])}
 function allyDef(k){return tecOn(k)?ALLY10[k]:ALLY[k]}
 Object.assign(MOVES,{
-  estocada4:{n:'Tormenta de Apolo',kind:'fis',pow:.95,hits:3,acc:96,pm:0,sol:1,fx:{st:'stun',ch:18},d:'Tres golpes de luz · puede aturdir'},
+  estocada5:{n:'Tormenta de Apolo',kind:'fis',pow:.95,hits:3,acc:96,pm:0,sol:1,fx:{st:'stun',ch:18},d:'Tres golpes de luz · puede aturdir'},
   ojoApolo2:{n:'Ojo del Mediodía',kind:'mag',pow:1.8,acc:100,pm:4,sol:1,breakWard:1,see:1,fx:{st:'defDown',ch:100},d:'Rompe corazas · ve venir el golpe'},
-  rayoSol2:{n:'Rayo de la Corona',kind:'mag',pow:3.4,acc:94,pm:8,sol:1,fx:{st:'stun',ch:45},d:'Luz de sol · 45% de aturdir'},
+  rayoSol2:{n:'Rayo del Cénit',kind:'mag',pow:3.4,acc:94,pm:8,sol:1,fx:{st:'stun',ch:45},d:'Luz de sol · 45% de aturdir'},
   carroSol2:{n:'Carro de Fuego Solar',kind:'fis',pow:3.9,acc:88,pm:6,sol:1,fx:{st:'atkDown',ch:70},d:'Carga de fuego · baja su ataque'}
 });
-{const cm0=camMoves;camMoves=function(){if(S.f&&S.f.lanza==='apolo'&&S.f.tec_cam)return['estocada4','ojoApolo2','rayoSol2','carroSol2'];return cm0()}}
+{const cm0=camMoves;camMoves=function(){if(S.f&&S.f.lanza==='apolo'&&S.f.tec_cam)return['estocada5','ojoApolo2','rayoSol2','carroSol2'];return cm0()}}
 
 function a10defaults(){
   S.f.act=10;S.eclipse=true;S.f.uni=true;S.f.stUni=1;S.f.verano=0;S.f.nat=1;S.f.felixIn=true;S.f.a7=1;S.f.a8=1;S.f.a9=1;S.f.a10=1;S.f.a9libre=1;
