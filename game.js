@@ -8452,6 +8452,8 @@ async function a10c2(){
   await say('odile','...Este tiene mi nombre bordado adentro del cuello. En azul.');
   await say('natalie','Vi el parche que te cosiste en la capa de la Orden. Pensé que te gustaba llevar algo tuyo debajo.');
   await N('Odile no contesta. Se pone la chaqueta despacio, como si pudiera romperse.');
+  await N('Cam se mira en el vidrio de la armería. El mechón blanco que le dejó el Black Sun no se fue nunca. Y la Lanza de Apolo tampoco volvió a ser blanca: el asta se quedó negra, con vetas de oro, y en el centro del sol de la punta quedó un sol negro pequeño.');
+  await say('natalie','Por eso el traje es azul de medianoche con el sol en dorado. Combina con la lanza. De nada.');
   await splash('cam','Equipo de la expedición a la Grieta');
   await say('vale','Bien. Ahora que se ven como un ejército, van a aprender a pelear como uno. Por parejas. Cada pareja con alguien que ya cruzó la línea que ustedes tienen que cruzar.');
   await say('vale','Mary y Odile, con Iria Jace: hielo. Melanie y Valentine, con Lord Edric Ashcroft: acero. Vanessa y Alice, conmigo: la sangre y la luz, que no se llevan. Las princesas, con su padre: el fuego.');
