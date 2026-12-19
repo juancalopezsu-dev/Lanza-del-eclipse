@@ -312,7 +312,7 @@ function buildForestLayer(){
   const c=mk(MW*T,MH*T),p=P(c),x=p.x;
   let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   x.fillStyle='#132424';x.fillRect(0,0,c.width,c.height);
-  const M=FD.map;if(FD.theme==='crypt')return buildCryptLayer(c,p,r);if(FD.theme==='ice')return buildIceLayer(c,p,r);if(FD.theme==='tower')return buildTowerLayer(c,p,r);
+  const M=FD.map;if(FD.theme==='grieta')return buildGrietaLayer(c,p,r);if(FD.theme==='crypt')return buildCryptLayer(c,p,r);if(FD.theme==='ice')return buildIceLayer(c,p,r);if(FD.theme==='tower')return buildTowerLayer(c,p,r);
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const ch=M[ty][tx],X0=tx*T,Y0=ty*T;
     if(ch==='.'||ch==='P'||ch==='S'||ch==='E'){p.r(X0,Y0,T,T,'#2a3a3a');for(let i=0;i<3;i++)p.r(X0+r()*12,Y0+r()*12,4,3,'#3c4e50')}
     else if(ch==='~'){p.r(X0,Y0,T,T,'#04040c');for(let i=0;i<3;i++)p.r(X0+r()*10,Y0+r()*14,6,1,'#22284a')}
@@ -377,7 +377,7 @@ function drawForest(){
     else drawSpr('cam',px-5,py-18,1,FS.dir<0,FS.moving?(FS.frame>>2)&1:0)}
   // oscuridad con luz alrededor de Cam
   const lx=FS.x*T+8-camX,ly=FS.y*T+4-camY;
-  const g=X.createRadialGradient(lx,ly,18,lx,ly,95);g.addColorStop(0,'rgba(4,4,20,0)');g.addColorStop(1,FD.theme==='crypt'?'rgba(10,2,8,.9)':FD.theme==='ice'?'rgba(8,14,40,.78)':FD.theme==='tower'?'rgba(20,6,34,.8)':'rgba(4,4,20,.88)');X.fillStyle=g;X.fillRect(0,0,vw,vh);
+  const g=X.createRadialGradient(lx,ly,18,lx,ly,95);g.addColorStop(0,'rgba(4,4,20,0)');g.addColorStop(1,FD.theme==='crypt'||FD.theme==='grieta'?'rgba(10,2,8,.9)':FD.theme==='ice'?'rgba(8,14,40,.78)':FD.theme==='tower'?'rgba(20,6,34,.8)':'rgba(4,4,20,.88)');X.fillStyle=g;X.fillRect(0,0,vw,vh);
   X.fillStyle='rgba(120,90,255,.06)';X.fillRect(0,0,vw,vh);
 }
 const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
@@ -397,7 +397,7 @@ function autoDir(){
   const path=bfs(FS.x,FS.y,want);if(!path||!path.length)return null;const [nx,ny]=path[0];
   return Object.keys(DIRS).find(d=>DIRS[d][0]===nx-FS.x&&DIRS[d][1]===ny-FS.y);
 }
-function fhud(){$('#fh').textContent=`${FD.hud} ${FS.seals}/${FD.need} · Nv ${S.lv} · PV ${S.hp}/${stats().hp}`}
+function fhud(){$('#fh').textContent=`${FD.hud}${FD.need?' '+FS.seals+'/'+FD.need:''} · Nv ${S.lv} · PV ${S.hp}/${stats().hp}`}
 async function forest(events,def){
   FD=def||FOREST;G.mode='forest';hideText();forestInit();cv.hidden=false;$('#pad').hidden=false;$('#fh').hidden=false;bgEl.style.backgroundImage='none';fhud();
   let last=performance.now(),acc=0,foeAcc=0;
@@ -7388,7 +7388,7 @@ const CITAS={
   // Stephanie: escapar del palacio
   async stephanie(){
     await bg('azotea_palacio','noche');music('sigilo');
-    await N('El Palacio Real, de noche. Stephanie está castigada: su madre se enteró de la Semana de las Citas. Cam tiene que entrar por los jardines, llegar al establo y sacar a una princesa por la puerta de atrás.');
+    await N('El Palacio Real, de noche. Stephanie está castigada: su padre se enteró de la Semana de las Citas. Cam tiene que entrar por los jardines, llegar al establo y sacar a una princesa por la puerta de atrás.');
     await say('stephanie','(asomada a la ventana, susurrando a gritos) ¡Drake! ¡Por el establo! ¡Los guardias cambian de turno cada doce vueltas! ¡Y no pises las rosas de mamá!');
     toast('Llega al establo del palacio sin que te vean. ◀ ▲ ▼ ▶ para moverte',4000);
     let caught=0;
@@ -7400,8 +7400,8 @@ const CITAS={
     await bg('feria','noche');music('feria');
     await N('La feria de primavera de la ciudad baja. Stephanie no había estado nunca en una feria de verdad. Prueba todo. Gana un pez de colores en un juego de aros. Pierde la peluca.');
     await say('stephanie','¡Drake! ¡Venden comida en palitos! ¡Todo en palitos! ¡¿Por qué en el palacio no comemos en palitos?!');
-    await say('stephanie','...Gracias. Nadie me había sacado nunca del palacio sin pedirle permiso a mi madre. Eres un criminal. Mi criminal.');
-    await momento('stephanie',['«Tu criminal. Me gusta.»','Ganarle un segundo pez para que el primero no esté solo','«Tu madre me va a matar mañana.»'],[[8,'¡Ay! No lo repitas. ...No, repítelo.'],[8,'¡Se llaman Drake y Drake Segundo! ¡No se discute!'],[4,'Seguro. Pero mañana. Esta noche es mía.']]);
+    await say('stephanie','...Gracias. Nadie me había sacado nunca del palacio sin pedirle permiso a mi padre. Eres un criminal. Mi criminal.');
+    await momento('stephanie',['«Tu criminal. Me gusta.»','Ganarle un segundo pez para que el primero no esté solo','«Tu padre me va a matar mañana.»'],[[8,'¡Ay! No lo repitas. ...No, repítelo.'],[8,'¡Se llaman Drake y Drake Segundo! ¡No se discute!'],[4,'Seguro. Pero mañana. Esta noche es mía.']]);
   },
   // Natalie: el debate del Consejo Estudiantil
   async natalie(){
@@ -7946,7 +7946,7 @@ async function a9c4(){
 async function a9c5(){
   await bg('biblioteca_real','');music('palacio');
   await N('El archivo del Palacio Real, de noche. Stephanie abrió la puerta con una horquilla y una sonrisa. Natalie trae una vela y un cuaderno. Cam carga los libros. Mucho.');
-  await say('stephanie','Si mamá pregunta, estamos estudiando. Que es verdad. Estudiamos un delito.');
+  await say('stephanie','Si papá pregunta, estamos estudiando. Que es verdad. Estudiamos un delito.');
   await say('natalie','La Orden necesita cosas. Ceniza, cera negra, miel, porcelana para las máscaras. Todo eso se compra. Y todo lo que se compra en Solmira paga impuestos. Hasta el mal paga impuestos.');
   await N('Tres horas después, Natalie encuentra un libro de cuentas de un comerciante de miel. Las últimas páginas están escritas en letras que no forman palabras.');
   await say('natalie','Una cifra. Vieja, de colegio. Cada letra corrida unos lugares. Drake, lee conmigo. Stephanie, vigila la puerta.');
@@ -8768,6 +8768,561 @@ async function a10c9(){
 
 const ACT10=[a10c0,a10c1,a10c2,a10c3,a10c4,a10c5,a10c6,a10c7,a10c8,a10c9];
 
+// =====================================================================
+// ===================== ACTO 11 · Dentro de la Grieta =================
+// =====================================================================
+const A11TITULO='Dentro de la Grieta';
+function a11(){return !!(S.f&&S.f.a11)}
+Object.assign(CH,{
+  pip:{n:'Pip',c:'#ffd8a0',img:'yvel'},
+  guardianG:{n:'El Guardián de la Grieta',c:'#c88aff',img:'portador'}
+});
+const A11P=new Set(/*A11P*/["guardian", "pip"]);
+ASSETS.push(.../*A11ASSETS*/["grieta_escalera", "grieta_puentes", "rio_olvido", "campo_sincara", "galeria_voces", "bosque_hollin", "cena_erebo", "corazon_grieta", "jardin_colores", "reencuentro_padre", "muerte_aldric", "cam_descontrol", "grieta_explota", "guardian_full", "pip_full"]);
+function a11bg(name,fb){return ASSETS.includes(name)?name:fb}
+if(A11P.has('guardian'))CH.guardianG.img='guardian';
+if(A11P.has('pip'))CH.pip.img='pip';
+// el padre de Cam, flaco y gastado, después de diez años en la Grieta
+{const d=Object.getOwnPropertyDescriptor(CH.aldric,'img'),g=d&&(d.get||(()=>d.value));
+  Object.defineProperty(CH.aldric,'img',{get(){return a11()&&A11P.has('aldric_grieta')?'aldric_grieta':(g?g():'aldric')},configurable:true})}
+
+Object.assign(LOOK,{
+  ereboL:{skin:'#f4efe6',hair:'#e8e2f0',hair2:'#ffd76a',style:'long',top:'#2a1440',top2:'#160a26',sleeve:'#f0eaf6',chest:'#ffd76a',badge:'#0a0610',dress:'#f0eaf6',dress2:'#2a1440',trim:'#ffd76a',belt:'#ffd76a',legs:'#160a26',cape:'#3a1a5a',boot:'#0a0610',wpn:'staff',eye:'#0a0610'},
+  sincara:{skin:'#1a1020',hair:'#0a0610',style:'short',top:'#241634',top2:'#120a1c',chest:'#3a2450',sleeve:'#241634',legs:'#120a1c',belt:'#c8304a',cape:'#05030a',boot:'#05030a',wpn:'sword',eye:'#ff3a5a'}
+});
+Object.assign(FOES,{
+  sombra11:{n:'Lobo de la Grieta',hp:150,atk:34,def:11,exp:60,spr:'alpha',sc:2.2,weak:'mag',tier:'common',moves:[
+    {n:'Mordida de hollín',pow:1.1,acc:92,w:5},{n:'Aullido sin eco',fx:{st:'accDown',ch:60},w:2},{n:'Zarpazo doble',pow:.6,acc:90,hits:2,w:2}]},
+  diablo11:{n:'Diablillo de la Grieta',hp:140,atk:33,def:10,exp:55,spr:'diablillo',sc:2.4,weak:'mag',tier:'common',moves:[
+    {n:'Chispa negra',pow:1,acc:94,w:5},{n:'Risita',fx:{st:'atkDown',ch:50},w:2},{n:'Bola de ceniza',pow:1.4,acc:80,w:2}]},
+  centinela11:{n:'Centinela de la Grieta',hp:220,atk:36,def:15,exp:90,spr:'centinela',sc:2.4,weak:'mag',tier:'elite',moves:[
+    {n:'Puño de piedra',pow:1.2,acc:90,w:5},{n:'Temblor',pow:.7,acc:95,fx:{st:'stun',ch:25},w:2},{n:'Muro de ceniza',buff:'def',w:1}]},
+  sincara11:{n:'Caballeros sin cara',hp:320,atk:44,def:18,exp:260,spr:'sincara',sc:2.6,human:1,tier:'elite',moves:[
+    {n:'Tajo sin nombre',pow:1.1,acc:93,w:5},{n:'Cerrar filas',buff:'def',w:1},{n:'Tres espadas',pow:.5,acc:90,hits:3,w:2},{n:'Estocada vacía',pow:1.6,acc:80,fx:{st:'bleed',ch:30},w:2}]},
+  falso11:{n:'Sombra que imita voces',hp:260,atk:42,def:15,exp:160,spr:'acolito',sc:2.6,human:1,tier:'elite',moves:[
+    {n:'Voz de tu madre',fx:{st:'accDown',ch:80},w:2},{n:'Abrazo de humo',pow:1.1,acc:92,drainPm:5,w:5},{n:'Grito',pow:1.5,acc:82,fx:{st:'stun',ch:20},w:2}]},
+  raices11:{n:'Raíces de hollín',hp:300,atk:43,def:17,exp:200,spr:'hambre',sc:1.6,weak:'mag',tier:'elite',moves:[
+    {n:'Latigazo',pow:1.1,acc:92,w:5},{n:'Enredar',fx:{st:'stun',ch:30},w:2},{n:'Savia negra',pow:.8,acc:90,fx:{st:'bleed',ch:40},w:2}]},
+  nyx11:{n:'Nyx Sorrel',hp:1600,atk:48,def:17,exp:800,spr:'nyx',sc:2.6,human:1,fem:1,weak:'fis',tier:'boss',bigN:'Mil Caras',moves:[
+    {n:'Tu propia cara',fx:{st:'accDown',ch:80},w:2},{n:'Espejo roto',pow:1,acc:94,w:5},{n:'Cuatro Nyx',pow:.45,acc:90,hits:4,w:2},{n:'Susurro',pow:.8,acc:92,drainPm:8,w:2},{n:'Beso de humo',pow:1.7,acc:78,fx:{st:'stun',ch:20},w:2}]},
+  guardian11:{n:'El Guardián de la Grieta',hp:2400,atk:50,def:21,exp:1400,spr:'portador',spr2:'portador2',sc:3.4,tier:'boss',weak:'mag',bigN:'Cerrojo del Mundo',moves:[
+    {n:'Cadenas',pow:1.1,acc:92,fx:{st:'atkDown',ch:40},w:5},{n:'Peso de diez años',pow:1.6,acc:84,w:2},{n:'Mil manos',pow:.45,acc:90,hits:4,w:2},{n:'Ojo del cerrojo',fx:{st:'accDown',ch:70},w:1},{n:'Tragar la luz',pow:.9,acc:92,drainPm:9,w:2}]},
+  erebo11:{n:'Erebo, el Maestro',hp:2600,atk:40,def:20,exp:1500,spr:'ereboL',sc:2.8,human:1,tier:'boss',bigN:'Sol de Porcelana',moves:[
+    {n:'Rayo negro',pow:1,acc:92,w:5},{n:'Clase magistral',fx:{st:'atkDown',ch:50},w:2},{n:'Grietas de oro',pow:.5,acc:90,hits:3,w:2},{n:'Sonrisa de porcelana',fx:{st:'accDown',ch:60},w:1}]}
+});
+Object.assign(TIER,{sombra11:'common',diablo11:'common',centinela11:'elite',sincara11:'elite',falso11:'elite',raices11:'elite',nyx11:'boss',guardian11:'boss',erebo11:'boss'});
+
+function a11defaults(){
+  S.f.act=11;S.eclipse=true;S.f.uni=true;S.f.stUni=1;S.f.verano=0;S.f.nat=1;S.f.felixIn=true;S.f.a7=1;S.f.a8=1;S.f.a9=1;S.f.a10=1;S.f.a11=1;S.f.a9libre=1;S.f.a10gear=1;
+  if(S.f.lanza!=='apolo'||!S.f.apoloForm||!S.f.eclTotalVisto){if(S.lv<=1){S.lv=48;S.exp=0}S.f.lanza='apolo';S.f.apoloForm=1;S.f.mAwake=1;S.f.vAwake=1;S.f.aAwake=S.f.aAwake||1;S.f.melAwake=S.f.melAwake||1;
+    S.f.rtVanessa=S.f.rtVanessa||'amiga';S.f.rtMary=S.f.rtMary||'amiga';S.f.rtSteph=S.f.rtSteph||'libre';S.f.rtAlice=S.f.rtAlice||'amiga';S.f.rtMelanie=S.f.rtMelanie||'amiga';
+    for(const k of['mary','alice','vanessa','melanie','stephanie'])S.aff[k]=Math.max(S.aff[k]||0,34);S.aff.natalie=Math.max(S.aff.natalie||0,32);S.aff.valentine=Math.max(S.aff.valentine||0,26);S.aff.felix=Math.max(S.aff.felix||0,24);S.aff.odile=Math.max(S.aff.odile||0,24)}
+  // las técnicas del Acto 10 se quedan (si alguien llega sin ellas, se las damos)
+  S.f.tec_cam=1;for(const k of A10CHICAS)S.f['tec_'+k]=1;
+  S.f.yvelCurada=1;S.f.casaNueva=1;S.f.eclTotalVisto=1;S.aff.odile=S.aff.odile||0;
+  for(const k in S.f)if(/^(playa|eclTotal|solarOn|a11\w+|gr_.*)$/.test(k)&&k!=='a11')delete S.f[k];
+  S.pot=Math.max(S.pot,4);heal();save();
+}
+function a11n(k){return CH[k].n.split(' ')[0]}
+function a11elegida(){const e=S.f.a8eleccion;return e&&e!=='todas'&&CH[e]?e:null}
+// ¿con quién tiene Cam un momento en este grupo? la elegida del Acto 8, o todas si eligió a todas (o a ninguna)
+function a11romance(k){const e=S.f.a8eleccion;if(!e||e==='todas')return 'corto';return e===k?'largo':null}
+
+// ---------- el laberinto de ceniza (bajar por la Grieta oscura)
+const GRIETA_MAP=[
+'########################################',
+'#P,,,,#,,,,,,,,,,#,,,,,,,,,,#,,,,,,,,,,#',
+'#,##,,#,,######,,#,,######,,#,,####,,,,#',
+'#,##,,,,,#,,,,#,,,,,#,,,,#,,,,,#,,#,,w,#',
+'#,##,####,,~~,#,#####,,~~#####,#,,#,,,,#',
+'#,,,,#,,,,,~~,,,,,,,,,,~~,,,,,,#,,####,#',
+'####,#,######,#######,,####,####,,#,,,,#',
+'#,,,,#,,,,,,#,,,,,,,#,,#,,,,,,,,,,#,,~~#',
+'#,####,####,#,####,,#,,#,,######,###,~~#',
+'#,,,,,,#,,,,#,#,,#,,,,,#,,#,,,,#,,,,,,,#',
+'######,#,~~,#,#,,######,,#,,s,,######,,#',
+'#,,,,,,#,~~,,,#,,,,,,,,,,#,,,,,,,,,,#,,#',
+'#,######,######,##########,#####,##,#,##',
+'#,,,,,,#,,,,,,,,,,,#,,,,,,,,,,,#,,,,#,,#',
+'#####,,#,######,##,#,######,##,#,####,,#',
+'#,,,,,,#,,,,,,#,,,,#,#,,,,#,,,,#,,,,,,,#',
+'#,######,~~~~,#,####,#,,V,#,####,#####,#',
+'#,,,,,,,,~~~~,#,,,,,,#,,,,#,,,,,,,,,,,,#',
+'#,#####,,,,,,,########,,###,~~,#######,#',
+'#,,,,,#,,w,,,,,,,,,,,,,,,,,,~~,,,,A,,,E#',
+'########################################'];
+const GRIETA11={id:'grieta',pre:'gr_',theme:'grieta',need:0,hud:'La Grieta',vflag:'grV',get:()=>0,set:()=>{},foes:{w:'sombra11',s:'diablo11',A:'centinela11'},map:GRIETA_MAP};
+function buildGrietaLayer(c,p,r){const M=FD.map,x=p.x;
+  x.fillStyle='#0a0612';x.fillRect(0,0,c.width,c.height);
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const ch=M[ty][tx],X0=tx*T,Y0=ty*T;
+    if(ch==='#'){p.r(X0,Y0,T,T,'#1a1024');p.r(X0,Y0+T-3,T,3,'#0e0818');
+      if(r()<.35)p.l(X0+r()*16,Y0+r()*16,X0+r()*16,Y0+r()*16,r()<.5?'#7a2ac8':'#b0204a');
+      if(r()<.08){p.r(X0+6,Y0+5,3,3,'#ff4a7a');p.r(X0+7,Y0+6,1,1,'#ffd0e0')}continue}
+    if(ch==='~'){p.r(X0,Y0,T,T,'#04020a');for(let i=0;i<3;i++)p.r(X0+r()*12,Y0+r()*14,2,2,i%2?'#8a3aff':'#3a0e5a');continue}
+    p.r(X0,Y0,T,T,'#2a1e36');p.r(X0,Y0,T,1,'#1a1226');p.r(X0,Y0,1,T,'#1a1226');
+    if(r()<.12)p.r(X0+r()*12,Y0+r()*12,3,2,'#5a1a3a');
+    if(r()<.06)p.r(X0+r()*13,Y0+r()*13,2,2,'#c88aff');
+    if(ch==='E'){p.r(X0,Y0-10,T,26,'#3a2a10');p.r(X0+2,Y0-8,12,22,'#ffd76a');p.r(X0+4,Y0-6,8,18,'#fff2c0');p.r(X0,Y0-12,16,3,'#c89a3a')}}
+  return c}
+
+// ---------- el Río que olvida: pregunta por lo que pasó (si fallan, el río se lleva un recuerdo)
+async function rioOlvida(){
+  const Q=[
+    {q:'«Para cruzar, denme un recuerdo verdadero. ¿Cómo se llamó la noche en que se abrió la Grieta, hace diez años?»',o:['La Noche de Ceniza','La Noche Sin Luna','El Eclipse Rojo'],a:0},
+    {q:'«¿De qué dios es la lanza que lleva el muchacho?»',o:['De Helios','De Apolo','De Ares'],a:1},
+    {q:'«¿Qué le dibujaron a la de la trenza en el cuello?»',o:['Una luna de escarcha','La Marca del Sol Negro','Un sello de la Academia'],a:1},
+    {q:'«¿Qué sostuvo el rey en la plaza para abrir la puerta?»',o:['Una espada','El Cáliz de los Kingless','La corona'],a:1},
+    {q:'«¿A qué olía la Grieta cuando se abrió la puerta?»',o:['A pan','A rosas','A sal'],a:0}];
+  const qs=Q.sort(()=>Math.random()-.5).slice(0,3);let ok=0;
+  for(const q of qs){await N(q.q);const i=await choose(q.o);
+    if(i===q.a){ok++;sfx('frost');flash('#bfe8ff');await N('Mary pone la mano en el agua negra. Una piedra de hielo azul sube desde el fondo, firme. Un paso más.')}
+    else{sfx('bad');shake();await N('El agua sube y le moja los tobillos a Odile. Se queda quieta un segundo, con la cara en blanco.');
+      await say('odile',['...¿Cómo se llama mi perro? Yo tenía un perro. ¿Tenía un perro?','Se me fue el nombre de mi profesora de baile. No es importante. ...Era importante.','¿Por qué estoy enojada? Estaba enojada por algo. Ah. Contigo. Ya me acordé.'][Math.floor(Math.random()*3)]);
+      await say('mary','La agarro yo. Contesta bien la próxima, Cam, por favor. Que el agua está fría y se le olvidan las cosas.')}}
+  return ok}
+
+// ---------- las voces: ¿es de verdad o es una sombra imitando?
+async function voces(){
+  const V=[
+    {v:'«¡Cam! ¡Hijo! Estoy aquí, a la izquierda. Ven, que se te enfría la sopa.»',real:false,pista:'Vanessa arruga la nariz: «Ceniza dulce». Alice no ve ninguna luz donde suena la voz.',por:'Tu madre nunca te dice que se enfría la sopa. Te dice que te la tomes caliente o no te la tomas.'},
+    {v:'«Drake. Soy yo, Voss. Me caí por la puerta detrás de ustedes. Tengo la pierna rota. Ayúdame.»',real:false,pista:'Alice ve sombra, no luz. Y Voss se quedó afuera con la guardia, en la plaza.',por:'Voss no pide ayuda. Voss da órdenes, aunque tenga la pierna rota.'},
+    {v:'Un llanto bajito, de niño, detrás de una piedra. No dice nada. Solo llora.',real:true,pista:'Alice ve una lucecita cálida, del tamaño de una vela. Vanessa no huele ceniza. Huele a pan quemado.',por:''},
+    {v:'«¿Alice? Hija. Soy yo. La madre superiora. Te perdono por haberte ido. Ven a rezar conmigo.»',real:false,pista:'Alice se queda muy quieta. «La madre superiora nunca me perdonó nada. Nunca.»',por:'La de verdad todavía está enojada. Y está en la capital, rezando por todos.'},
+    {v:'«...Vanessa. Mi niña. Tu padre te manda decir que está orgulloso.»',real:false,pista:'Vanessa sonríe con los colmillos. «Mi padre no le manda decir nada a nadie. Me lo dice él. Gritando.»',por:'Un Baltimore no manda recados.'},
+    {v:'Una voz cansada, de hombre, muy lejos, cantando algo bajito. Una canción de cuna.',real:true,pista:'Alice ve una luz azul, débil, al fondo. Vanessa huele a tormenta. A lluvia sobre hierro.',por:''}];
+  const pick=[...V.filter(q=>!q.real).sort(()=>Math.random()-.5).slice(0,2),...V.filter(q=>q.real)].sort(()=>Math.random()-.5);
+  let ok=0,mal=0;
+  for(const q of pick){await N(q.v);await N(q.pista);
+    const i=await choose(['«Es de verdad. Vamos.»','«Es una sombra. No le hagan caso.»']);
+    const dijoReal=i===0;
+    if(dijoReal===q.real){ok++;sfx('ok');
+      if(q.real){if(/niño/.test(q.v)){S.f.a11nino=1;await N('Detrás de la piedra hay un niño de ceniza, transparente, abrazado a sus rodillas. Alice le pone la mano en la cabeza. El niño deja de llorar, sonríe, y se apaga como una vela que ya no hace falta.')}
+        else{S.f.a11cancion=1;await N('La canción viene de muy abajo. Cam no la conoce. O sí. Le da sueño y ganas de llorar al mismo tiempo. Una canción que alguien le cantaba cuando tenía cuatro años.')}}
+      else await N('La voz se queda esperando. Después se ríe, con la risa equivocada, y se deshace en humo. '+q.por)}
+    else{sfx('bad');mal++;
+      if(q.real){await N('Siguen de largo. Detrás, la luz se apaga despacio. Alice se da vuelta dos veces. A la tercera ya no hay nada que mirar.');aff('alice',-1)}
+      else{await N('Dan tres pasos hacia la voz. La voz deja de ser una voz. Es una sombra con muchos brazos, y todos los brazos tienen manos.');shake();
+        const won=await battle({foe:'falso11',music:'combate7',allies:['vanessa','alice'],hpMul:.8});if(!won){heal();await N('La sombra lo arrastra hacia el humo. Vanessa le muerde la mano a la sombra, que no tiene mano. Funciona igual.');hideText()}
+        await bg(a11bg('galeria_voces','grieta_escalera'),'night')}}}
+  return {ok,mal}}
+
+// ---------- el descontrol de Cam: Black Sun sin freno
+async function blackSunDescontrol(){
+  S.f.solarOn=1;S.f.eclTotal=1;S.f.a11descontrol=1;
+  const won=await battle({foe:'erebo11',music:'total',noPot:true,endAt:.45,hpMul:1.1,atkMul:.75,intro:'¡Cam ya no escucha a nadie!',rule:'Black Sun sin control. Nada de pociones. Solo la rabia.',endText:'La máscara de Erebo se parte por la mitad. Debajo no hay una cara: hay otra máscara, más vieja.'});
+  if(!won){heal();await N('Erebo lo tira al suelo. Cam se levanta. No le importa nada. Se levanta otra vez.');hideText();
+    await battle({foe:'erebo11',music:'total',noPot:true,endAt:.7,hpMul:.9,atkMul:.5,intro:'¡Cam se levanta con los ojos en negro!',rule:'Nada lo para.',endText:'La máscara de Erebo se parte por la mitad.'})}
+  return true}
+
+// =====================================================================
+// =========================== ACTO 11 · historia =======================
+// =====================================================================
+const A11G=[
+  {k:'hielo',t:'El puente de hielo: Mary y Odile',f:()=>a11hielo()},
+  {k:'acero',t:'El puente de acero: Melanie y Valentine',f:()=>a11acero()},
+  {k:'sangre',t:'El puente de sangre y luz: Vanessa y Alice',f:()=>a11sangre()},
+  {k:'llama',t:'El puente de fuego: Stephanie y Natalie',f:()=>a11llama()}];
+
+// momentos de romance según lo que Cam eligió en el Acto 8
+const A11ROM={
+  mary:{corto:'Cam. Me diste la mano en la escalera sin que te lo pidiera. Me acuerdo de lo que te dije en la fogata. Gracias.',
+    q:'Mary se sienta en una piedra de hielo, con las rodillas contra el pecho. Le tiembla la escarcha de las pestañas.',
+    o:['Darle la mano, como prometió','Abrazarla para que deje de temblar','«Cuando salgamos, patinamos en el lago. En invierno, como la gente normal.»'],
+    r:[[4,'...Te acordaste. Del ratito antes. No en la batalla. Antes.'],[3,'Estás tibio. Siempre estás tibio. Es injusto.'],[5,'¿En invierno? Qué aburrido. ...Sí. Sí quiero.']]},
+  odile:{corto:'Si me tiembla la mano otra vez, no me mires. ...Bueno. Mírame un poco.',
+    q:'Odile se queda atrás de Mary, con el estoque en la mano. No lo suelta ni para respirar.',
+    o:['«Ya no estás sola, Odile.»','Pararse a su lado, sin decir nada','«¿Galletas con chocolate, entonces?»'],
+    r:[[3,'Ya sé. Por eso me da tanto miedo. Antes no tenía nada que perder.'],[4,'...Eso. Así. Hablas demasiado, pero a veces no.'],[5,'¡Cállate! ...Con chocolate. Y tú vienes a comerlas. Es una orden de la Clase de Honor.']]},
+  melanie:{corto:'Al lado, Drake. No delante. Te lo dije en la fogata y lo sostengo.',
+    q:'Melanie se limpia la espada con la capa. Tiene un corte en la mejilla y no lo ha notado.',
+    o:['Limpiarle el corte con el pañuelo','«Peleaste como tu padre.»','«Peleaste como tú.»'],
+    r:[[4,'...Tienes las manos suaves para alguien que pega tan fuerte. No se lo digas a nadie.'],[1,'Mi padre pelea mejor. Pero gracias.'],[5,'Eso es lo más bonito que me han dicho en la vida. Y me lo dices en el infierno. Típico.']]},
+  valentine:{corto:'Me debes un secreto, prometido. No te mueras antes de pagármelo.',
+    q:'Valentine se arregla el pelo plateado con los dedos, como si estuvieran en un baile y no en la Grieta.',
+    o:['Pagarle el secreto que le debe','«Estás preciosa hasta aquí.»','Quitarle una pluma de ceniza del pelo'],
+    r:[[5,'...Eso no lo sabía nadie. Ahora lo sé yo. Ya no me lo puedes quitar. Es mío.'],[3,'¡Ya sé! Pero gracias por notarlo con tanta seriedad.'],[4,'Ahí está. Me tocaste el pelo. En Astravel eso es casi una boda. Ya veremos.']]},
+  vanessa:{corto:'Hueles a sol. Aquí abajo es lo único que huele bien. No te alejes.',
+    q:'Vanessa se queda mirando la oscuridad. Los colmillos le asoman sin querer.',
+    o:['«¿Tienes hambre? Toma.» Ofrecerle la muñeca','Pararse entre ella y la oscuridad','«Me gusta cuando sonríes con colmillos.»'],
+    r:[[5,'...Idiota. No. Sí. Un poquito. ...Gracias. Sabes a mediodía.'],[3,'Yo soy la que da miedo aquí, Drake. Pero está bien. Quédate ahí.'],[4,'Nadie me había dicho eso. Nunca. Voy a sonreír más. Solo contigo.']]},
+  alice:{corto:'Sigo rezando dos veces por ti. Aquí abajo, tres.',
+    q:'Alice tiene la luz encendida en la palma de la mano. Le cuesta. Le sudan las sienes.',
+    o:['Poner la mano debajo de la suya, para que no tenga que sostenerla sola','«Descansa. Yo alumbro.» Encender la lanza','«¿Por qué tres?»'],
+    r:[[5,'...Así pesa menos. Mucho menos. No la quites.'],[3,'Tu luz es bonita. Es de sol. La mía es de vela. Las dos alumbran.'],[4,'La tercera es para mí. Para que me dejes conocer a tu papá. Ya te lo dije. Soy terca.']]},
+  stephanie:{corto:'Mi madre te miró raro en la isla. Como se mira a un yerno. No digas nada.',
+    q:'Stephanie camina muy rápido, con las mejillas rojas. Está enojada con la oscuridad, con el puente y con el mundo.',
+    o:['Tomarla de la muñeca para que camine más despacio','«Tu mamá te reconoció al instante.»','«Te ves linda enojada.»'],
+    r:[[4,'¡Suéltame! ...No. No me sueltes. Es una orden real.'],[5,'...Sí, ¿verdad? Me dijo que tengo su carácter. Pobrecita. ...Gracias, Cam.'],[3,'¡CAM! ¡No es el momento! ...Dilo otra vez cuando salgamos.']]},
+  natalie:{corto:'Fuiste lo más inteligente del consejo. Aquí abajo sigue siendo verdad.',
+    q:'Natalie se queda mirando la llama negra en su mano, muy seria. Parece que está leyendo algo que nadie más ve.',
+    o:['«¿En qué piensas?»','Sentarse a su lado y esperar','«Tu llama es la más bonita de todas.»'],
+    r:[[3,'En que no hay ley para esto. Así que la voy a escribir yo. Artículo uno: Drake vuelve vivo.'],[5,'...Eres el único que sabe que a veces lo que necesito es silencio. Gracias.'],[4,'Es negra, Drake. ...Nadie me dijo nunca que lo negro podía ser bonito.']]}
+};
+async function a11rom(k){
+  const t=a11romance(k);if(!t)return;const R=A11ROM[k];
+  if(t==='corto'){await say(k,R.corto);aff(k,1);return}
+  await bg(S.f.a11fondo||'limbo','night');music('romance');
+  await N(R.q);await momento(k,R.o,R.r);S.f['a11rom_'+k]=1}
+
+// ---------- 0. La escalera
+async function a11c0(){
+  a11defaults();music('tension');
+  await black(['ACTO 11',A11TITULO],'big',1);
+  await bg(a11bg('mesa_vacia','limbo_solos'),'gold');
+  await N('La cocina dorada. La silla caída. La puerta de atrás, abierta hacia abajo.');
+  await say('rosalind','Yo no puedo bajar. Si suelto la herida, se abre. Diez años sosteniéndola con un brazo. Aguanto un poco más.');
+  await say('stephanie','Mamá, te sacamos de aquí. Primero a él, después a ti. Pero te sacamos.');
+  await say('rosalind','Ya lo sé, mi amor. Por eso tengo miedo. Una madre no quiere ver a sus hijas bajar esa escalera.');
+  await N('La reina mira a Cam. Habla bajito, solo para él.');
+  await say('rosalind','Tu padre me hablaba de ti todos los días. «Cam tiene seis años. Cam tiene diez. Cam ya debe ser más alto que su madre.» Tráelo. Que me cuente él cuánto mides.');
+  await bg(a11bg('grieta_escalera','cripta'),'night');music('misterio');
+  await N('Del otro lado de la puerta, la Grieta deja de ser bonita.');
+  await N('La escalera es de piedra negra y baja en espiral, sin baranda. Las paredes tienen venas moradas y rojas que laten despacio, como un corazón que no es de nadie. No hay sol. Hay luz solo donde ellos la traen.');
+  await N('La lanza de Apolo alumbra el escalón siguiente. El hielo de Mary, el de al lado. El fuego de Stephanie, la pared. Así bajan: alumbrando de a un paso.');
+  await say('valentine','Ahora sí. Esto sí es peligroso. Me siento mucho mejor.');
+  await say('natalie','Las paredes están hechas de lo mismo que el sol negro. Ceniza apretada. Todo esto es suyo, Drake. De Erebo. Es su casa.');
+  await say('vanessa','Abajo hay cosas que respiran. Muchas. Y tienen hambre.');
+  await N('Al pie de la escalera, la piedra se abre en pasillos que se cruzan, se separan y vuelven a cruzarse. Un laberinto. Al fondo, muy lejos, una sola luz dorada.');
+  await say('odile','Si nos separamos aquí, nos pierden. Vamos detrás de la lanza. Todas. Cam, tú adelante.');
+  toast('Cruza el laberinto de ceniza hasta la luz dorada. Las sombras rondan los pasillos.',4200);
+  heal();S.pot=Math.max(S.pot,4);save();music('sigilo');
+  await forest({
+    fight:async k=>{bgEl.style.backgroundImage=`url(assets/${a11bg('grieta_escalera','cripta')}.jpg)`;bgEl.className='night';
+      const al=[['mary','stephanie'],['vanessa','melanie'],['alice','valentine'],['natalie','odile']][Math.floor(Math.random()*4)];
+      const ok=await battle({foe:k,music:'combate7',allies:al});if(!ok){heal();await N(`Las sombras lo tumban contra la pared. ${a11n(al[0])} lo levanta del cuello de la capa. «Arriba. Aquí no se descansa.»`);hideText()}return ok},
+    v:async()=>{await bg(a11bg('grieta_escalera','cripta'),'night');
+      await N('En un rincón del laberinto hay una niña sentada en el suelo. Es de ceniza, un poco transparente, con un vestido de los de hace diez años. Abraza una muñeca de trapo sin cara.');
+      await say('pip','¿Tú tienes luz? Hace mucho que no veo luz. Me llamo Pip. Me perdí en la Noche de Ceniza. Estaba buscando a mi mamá en la plaza y me caí para arriba.');
+      await say('alice','(muy bajo) Es un alma, Cam. De las trescientas doce. Se quedó aquí abajo.');
+      await say('pip','¿Me das un poquito? De luz. Solo un poquito. Tengo frío desde hace mucho.');
+      const i=await choose(['Darle luz de la lanza (Cam pierde fuerzas)','«No podemos, Pip. Lo siento. Necesitamos toda la luz.»','«Ven con nosotros. Camina detrás de la lanza.»']);
+      if(i===0){S.f.a11pip='luz';const st=stats();S.hp=Math.max(1,S.hp-Math.round(st.hp*.2));flash('#ffd76a');sfx('seal');
+        await N('Cam apoya la punta de la lanza en la mano de la niña. La luz le sube por el brazo como agua tibia. Pip se ríe. Por un momento, tiene color: el pelo castaño, el vestido amarillo, los cachetes rojos.');
+        await say('pip','¡Gracias! Ahora sé dónde está todo. Lo veo. Cuando necesites salir, sal por donde hay colores. Yo te espero ahí.');
+        await N('Se va corriendo por un pasillo y desaparece. Cam se queda con las rodillas flojas y la lanza un poco más opaca.')}
+      else if(i===1){S.f.a11pip='no';await say('pip','Está bien. Nadie tiene. Ya me acostumbré.');await N('La niña vuelve a abrazar la muñeca. No llora. Eso es peor.');aff('alice',-1)}
+      else{S.f.a11pip='viene';await say('pip','¿De verdad? ¡Nadie me había invitado a nada en diez años!');
+        await N('Pip camina detrás de Alice, agarrada de su capa. No pesa nada. A los veinte pasos ya no está. Alice tiene la capa tibia en ese lugar.');aff('alice',2)}
+      hideText()}
+  },GRIETA11);
+  await bg(a11bg('grieta_escalera','cripta'),'night');music('misterio');
+  await N('La luz dorada del fondo no era una salida. Era un cartel. Una placa de bronce clavada en la piedra, alumbrada por una vela que no se consume.');
+  await N('«LA CENA SE SIRVE AL FONDO. CADA UNO LLEGA POR SU CAMINO. — E.»');
+  gainExp(240,'El laberinto de ceniza');
+  hideText();save();
+}
+
+// ---------- 1. Los cuatro puentes
+async function a11c1(){
+  await bg(a11bg('grieta_puentes','puente_ceniza'),'night');music('tension');
+  await N('Después del laberinto, un abismo. Tan hondo que la oscuridad de abajo parece otro cielo. Lo cruzan cuatro puentes de cadena, cada uno hacia una boca distinta en la roca del otro lado.');
+  await N('En cuanto ponen un pie en el borde, las cadenas se mueven solas. Se estiran, se cruzan, los empujan. Cuando la piedra deja de temblar, están separados: dos por puente.');
+  await say('cam','¡Mary! ¡Melanie! ¿Están bien?');
+  await say('melanie','¡Estamos! ¡Valentine y yo en el de la izquierda! ¡Las cadenas nos separaron como en el entrenamiento!');
+  await say('natalie','No es casualidad. Nos separó por parejas. Las mismas de los cuarenta días. Nos estuvo mirando entrenar.');
+  await N('Cam queda solo en el centro, sobre la única piedra que no se movió. La lanza le tironea la mano hacia cada puente, uno por uno, como una brújula que no se decide.');
+  await say('odile','¡El plan de Vale! «Si la Grieta los separa, cada pareja aguanta en su lugar, y Drake va de una a otra.» ¡La lanza es la cuerda, Drake! ¡Tú eres el que cruza!');
+  S.f.a11g=S.f.a11g||[];
+  while(S.f.a11g.length<A11G.length){
+    const left=A11G.filter(x=>!S.f.a11g.includes(x.k));
+    await bg(a11bg('grieta_puentes','puente_ceniza'),'night');music('tension');
+    await N(S.f.a11g.length?`Faltan ${left.length}. Cam vuelve a la piedra del centro. ¿A qué puente cruza ahora?`:'¿A qué puente cruza Cam primero?');
+    const i=await choose(left.map(x=>x.t));
+    await left[i].f();
+    S.f.a11g.push(left[i].k);heal();save()}
+  await bg(a11bg('grieta_puentes','puente_ceniza'),'night');music('alba');
+  await N('Los cuatro puentes terminan en la misma sala: una galería de piedra con columnas, donde las cadenas los sueltan al fin. Están todos. Rasguñados, mojados, uno con olor a humo. Todos.');
+  await say('valentine','Prometido, si vuelves a cruzar un abismo sobre una cadena sin avisar, te mato yo antes que el abismo.');
+  gainExp(300,'Los cuatro puentes');
+  hideText();save();
+}
+
+// ---------- Hielo: el río que olvida
+async function a11hielo(){
+  S.f.a11fondo=a11bg('rio_olvido','lago');
+  await bg(S.f.a11fondo,'night');music('hielo');
+  await N('El puente de Mary y Odile termina en una orilla. Delante, un río negro, quieto, sin reflejo. Lo que cae adentro no se hunde. Desaparece.');
+  await say('mary','Mi madre me habló de este río. El Río que olvida. Se toma los recuerdos. Para cruzarlo hay que pagarle con uno verdadero.');
+  await say('odile','Yo no le pienso dar nada. Me costó demasiado acordarme de quién soy.');
+  await N('Una voz sale del agua. No es de nadie. Es como el ruido que hace el hielo cuando cruje, pero con palabras.');
+  const ok=await rioOlvida();S.f.a11rio=ok;
+  if(ok>=2){await N('Tres piedras de hielo, una detrás de otra, hasta la otra orilla. Cruzan sin mojarse.');aff('mary',2);aff('odile',2)}
+  else await N('Cruzan como pueden, con el agua hasta las rodillas. Del otro lado, Odile se sienta y se repite su nombre completo en voz baja, tres veces, por si acaso.');
+  await tecnicaUsa('mary','Glaciar Eterno','Mary congela el río entero de una sola vez, detrás de ellos. Ya nada sale del agua.');
+  await a11rom('mary');await a11rom('odile');
+  hideText();save();
+}
+async function tecnicaUsa(k,nom,txt){sfx('frost');flash();await N(txt);toast(`${a11n(k)} usa «${nom}»`,2000)}
+
+// ---------- Acero: la guardia sin cara
+async function a11acero(){
+  S.f.a11fondo=a11bg('campo_sincara','arena_luna');
+  await bg(S.f.a11fondo,'night');music('orden');
+  await N('El puente de Melanie y Valentine termina en un patio de armas abandonado. Hay estandartes rotos con un sol negro bordado, y una fila de caballeros con armadura completa, quietos, como estatuas.');
+  await N('No tienen cara. Debajo de los yelmos hay humo. Cuando Cam pisa el patio, los yelmos giran todos al mismo tiempo.');
+  await say('valentine','Ah, no. Mis padres tenían un tío así. Todo armadura y nada adentro.');
+  await say('melanie','Son caballeros de la Orden que bajaron en la Noche de Ceniza. Los que nunca volvieron. Mi padre me contó. Pelearon tanto tiempo que se olvidaron de quiénes eran.');
+  await say('melanie','Ya no tienen cara. Solo tienen la orden.');
+  await fightUntilWin({foe:'sincara11',allies:['melanie','valentine'],mercy:1,hpMul:1.3,atkMul:1,music:'duelo',intro:'¡Los caballeros sin cara desenvainan al mismo tiempo!',rule:'Melanie y Valentine pelean con sus técnicas nuevas.',endText:'Los yelmos caen al suelo, uno por uno, vacíos. El humo sube y se va.'},'Un caballero sin cara lo levanta con una mano. El estoque de Melanie le atraviesa el humo del pecho. «¡Al lado, Drake! ¡No delante!»');
+  await N('Cuando cae el último, Melanie levanta uno de los yelmos. Adentro hay una placa de metal con un nombre grabado. Lo lee en voz alta. Después los lee todos, uno por uno.');
+  await say('melanie','Alguien tiene que decirlos. Si no, nadie se va a acordar de que existieron.');
+  await say('valentine','...Así se trata a los muertos en Astravel también. Me caes mejor de lo que me gustaría, Ashcroft.');
+  aff('melanie',2);aff('valentine',2);
+  await a11rom('melanie');await a11rom('valentine');
+  hideText();save();
+}
+
+// ---------- Sangre y luz: las voces
+async function a11sangre(){
+  S.f.a11fondo=a11bg('galeria_voces','espejos');
+  await bg(S.f.a11fondo,'night');music('misterio');
+  await N('El puente de Vanessa y Alice termina en una galería larga, sin luz. Las paredes están cubiertas de bocas de piedra, como gárgolas sin cuerpo. Todas cerradas.');
+  await N('Cuando pasan, las bocas se abren. Y hablan. Con voces que conocen.');
+  await say('vanessa','Yo huelo. Lo que es de verdad huele a algo. Lo que es mentira huele a ceniza dulce.');
+  await say('alice','Y yo veo. Lo que está vivo, o lo que fue alguien, tiene un poquito de luz. Lo que no, no.');
+  await say('vanessa','Tú decides, Drake. Nosotras te decimos lo que sentimos. Pero el que se equivoca eres tú.');
+  const r=await voces();S.f.a11voces=r.ok;
+  if(r.ok>=3){await say('alice','Lo hiciste bien. Escuchaste. Mucha gente no sabe escuchar.');aff('alice',2);aff('vanessa',2)}
+  else await say('vanessa','Bueno. Sobrevivimos. Eso también cuenta. Aunque yo hubiera elegido distinto.');
+  if(S.f.a11cancion)await N('La canción de cuna sigue sonando muy abajo, como un hilo. Cam se la guarda.');
+  await a11rom('vanessa');await a11rom('alice');
+  hideText();save();
+}
+
+// ---------- Llama: el bosque de hollín (y Thane)
+async function a11llama(){
+  S.f.a11fondo=a11bg('bosque_hollin','bosque');
+  await bg(S.f.a11fondo,'night');music('tension');
+  await N('El puente de las princesas termina en un bosque. Los árboles son de hollín duro, negros, sin hojas, y se mueven cuando nadie los mira.');
+  await N('En el centro del bosque, atado a un árbol con cadenas de ceniza, hay un hombre enorme. Sin martillo. Con la cabeza gacha.');
+  await say('stephanie','...Thane Holloway.');
+  await say('thane','Princesas. Drake.');
+  await say('thane','El Maestro no perdona a los que bajan el martillo. Me trajo aquí. Para que me coman los árboles. Despacio.');
+  await say('natalie','Lo merece. Estuvo en el patio de la Academia. Estuvo en el Observatorio. Estuvo en todas.');
+  await say('stephanie','Bajó el martillo, Natalie. Por Odile. Le salvó la vida a la directora.');
+  await say('thane','No me suelten. No les voy a pedir nada. Solo una cosa: díganle a Odile que el pan estaba bueno. Todos los días.');
+  const i=await choose(['Soltar a Thane','Dejarlo atado. «No podemos confiar en ti.»','«Natalie decide. Es su reino.»']);
+  let suelto=i===0;
+  if(i===2){await say('natalie','...Lo odio cuando haces eso. Me haces pensar.');await N('Natalie mira mucho rato a Thane. Después mira la llama negra en su mano.');
+    suelto=(S.aff.natalie||0)>=30;
+    await say('natalie',suelto?'La ley dice que todos tienen derecho a un juicio. Y un juicio no se hace aquí abajo. Suéltalo. Que lo juzguen arriba.':'No. Que se quede. Le mandamos un juez cuando salgamos. Si salimos.')}
+  if(suelto){S.f.a11thane=1;aff('stephanie',2);
+    await N('El fuego rosa de Stephanie derrite las cadenas de ceniza. Thane cae de rodillas. Se levanta despacio. Es altísimo.');
+    await say('thane','...¿Por qué?');
+    await say('stephanie','Porque mi padre me enseñó a elegir qué fuego usar. Y este no era para ti.');
+    await N('Los árboles de hollín se cierran sobre ellos, con las ramas como dedos. Thane agarra uno con las dos manos y lo arranca de raíz. Después otro. Después otro.');
+    await say('thane','Vayan. Yo abro el camino. Es lo único que sé hacer sin martillo.')}
+  else{S.f.a11thane=0;aff('natalie',1);
+    await say('thane','Está bien. Yo tampoco me soltaría.');
+    await N('Los árboles de hollín se cierran sobre ellos. Las ramas se estiran como dedos. Ya no se esconden.');
+    await fightUntilWin({foe:'raices11',allies:['stephanie','natalie'],mercy:1,hpMul:1.3,atkMul:1,music:'combate7',intro:'¡El bosque de hollín se despierta!',rule:'Stephanie y Natalie queman el camino con sus técnicas nuevas.',endText:'El fuego rosa por dentro, la llama negra por fuera. El bosque arde y se abre en dos.'},'Las raíces lo arrastran por el suelo. Stephanie le quema las raíces de los tobillos. «¡Arriba! ¡Te necesito parado!»')}
+  await tecnicaUsa('stephanie','Corona de Fuego','Stephanie y Natalie juntan las manos. El fuego rosa y la llama negra suben juntos como una corona, y el bosque entero se aparta para dejarlas pasar.');
+  await a11rom('stephanie');await a11rom('natalie');
+  hideText();save();
+}
+
+// ---------- 2. Mil caras
+async function a11c2(){
+  await bg(a11bg('grieta_puentes','puente_ceniza'),'night');music('orden');
+  await N('Al fondo de la galería de columnas hay una puerta alta, de madera negra, con una cerradura de oro. Delante de la puerta, sentado en el suelo con las piernas cruzadas, hay un muchacho.');
+  await N('Pelo negro, con un mechón blanco. Una lanza de asta negra con un sol negro en la punta. La cara de Cam.');
+  await say('cam','...');
+  await say('nyx','Hola, guapo. Te estaba esperando. Bueno, me estaba esperando a mí mismo. ¿Ves? Qué confuso.');
+  await N('La sonrisa no es la de Cam. Es demasiado ancha. Y la voz cambia en mitad de la frase, de la de Cam a la de una chica, como un instrumento desafinado.');
+  await say('vanessa','Ceniza dulce y perfume de rosas. Quítate esa cara, Nyx. No te queda.');
+  await say('nyx','¡Me queda perfecta! Tu papá se la creyó. Bueno. Un ratito. Hasta la mitad de la escalera.');
+  await say('nyx','Después me miró y me dijo: «Mi hijo nunca me dice papá antes de pegarme.» Y se me escapó. ¡Un hombre de cincuenta años, flaco como un palo, se me escapó a mí!');
+  await say('cam','¿Dónde está?');
+  await say('nyx','Uy. Esa cara. Esa sí te queda bien. Ven y te lo digo.');
+  await N('Nyx se levanta. Detrás de ella aparecen tres Nyx más, cada una con la cara de alguien: Yvel, la madre de Cam, la directora Vale.');
+  await N('¿Quiénes pelean al lado de Cam?');
+  const el=a11elegida();const opts=A10CHICAS.slice();const a=[];
+  if(el){a.push(el);opts.splice(opts.indexOf(el),1);await say(el,'Yo voy. No me lo preguntes.')}
+  while(a.length<2){const i=await choose(opts.map(k=>`${a.length?'Y':'Con'} ${a11n(k)}`));a.push(opts[i]);opts.splice(i,1)}
+  S.f.a11nyxPar=a.join(',');
+  await fightUntilWin({foe:'nyx11',allies:a,mercy:1,hpMul:2.1,atkMul:1.25,music:'jefe7',intro:'¡Nyx Sorrel ataca con la cara de Cam!',rule:'Las Nyx falsas tienen caras que quieres. No te detengas.',endText:'Las Nyx falsas se deshacen en humo rosado. La de verdad cae sentada contra la puerta negra.'},'Nyx le pone la cara de su madre y le acaricia el pelo. Cam no puede levantar la lanza. '+a11n(a[0])+' la levanta por él.');
+  await N('A Nyx se le cae la cara de Cam. Como una máscara mojada. Por debajo no está la cara de Nyx que todos conocen.');
+  await N('No hay nada. Una superficie lisa, gris, como de arcilla antes de que alguien la toque.');
+  await say('nyx','...No mires. No mires, te dije.');
+  await N('Un segundo después, la cara de siempre vuelve: los ojos rosados, la sonrisa torcida. Pero todos la vieron.');
+  await say('nyx','Nací sin cara. Por eso me pongo las de todos. El Maestro me prometió una propia. Mía. Si le traía al chico Drake.');
+  await say('nyx','Te traje, ¿ves? Bajaste solito. No tuve que hacer nada. Igual no me la va a dar.');
+  await say('odile','Nunca da lo que promete, Nyx. Lo sabes mejor que nadie.');
+  await say('nyx','...Lo sé. Por eso te lo digo gratis, gatito: tu papá no está en la cena. Se escondió donde hay colores. En el único lugar de la Grieta donde el Maestro no puede entrar.');
+  await say('nyx','Para llegar hay que pasar por la cena. Para pasar por la cena hay que romper el cerrojo. Suerte. La van a necesitar.');
+  const i=await choose(['Dejarla ir','Atarla con hielo y dejarla ahí','«Ven con nosotros. Afuera te buscamos una cara.»']);
+  if(i===0){S.f.a11nyx='libre';await say('nyx','Qué raro eres. Nadie me deja ir nunca. Ni siquiera yo.');await N('Se va caminando hacia atrás, sin dar la espalda, y se pierde entre las columnas.')}
+  if(i===1){S.f.a11nyx='atada';await N('Mary la envuelve en hielo hasta los hombros. Nyx no pelea. Solo mira a Cam con la cara de siempre, muy quieta.');await say('nyx','Cuando se rompa el mundo, acuérdate de que me dejaste aquí. No te lo reprocho. Solo te lo cuento.')}
+  if(i===2){S.f.a11nyx='invitada';await say('nyx','...¿Una cara? ¿Para mí? Nadie me ofreció nunca nada sin pedirme algo antes.');await N('Nyx no dice que sí. No dice que no. Pero cuando abren la puerta negra, está caminando al final de la fila, lejos de todos, con las manos en los bolsillos.')}
+  gainExp(380,'Nyx Sorrel, la de mil caras');
+  hideText();save();
+}
+
+// ---------- 3. La cena
+async function a11c3(){
+  await bg(a11bg('cena_erebo','orden_reunida'),'night');music('orden');
+  await N('Detrás de la puerta negra hay un salón. Una mesa larguísima, con mantel blanco, platos de porcelana y copas de cristal. Velas negras que dan luz morada. Es lo más elegante que Cam vio en su vida, y lo más feo.');
+  await N('Hay sillas para todos. Cada una tiene una tarjeta con un nombre escrito a mano, con letra bonita: «Cam». «Mary». «Odile». Todas.');
+  await N('En la cabecera no hay nadie. Solo una máscara de porcelana blanca, rajada de oro, apoyada en el respaldo de la silla como si fuera una cara.');
+  await say('erebo','Siéntense, por favor. La sopa está tibia. Me tomé el trabajo de averiguar qué le gusta a cada uno.');
+  await say('stephanie','¡No vamos a comer nada tuyo!');
+  await say('erebo','Lástima. Es la de pollo de la señora Drake. Robé la receta. Perdón. Robar es lo que mejor hago.');
+  await say('erebo','Joven Drake, le propongo un trato, como se hace en las cenas. Usted se sienta, come, y me deja la lanza en la mesa. Y yo le devuelvo a su padre. Sano. Con todos los dedos.');
+  const i=await choose(['«¿Dónde está mi padre?»','«Tú no tienes a mi padre. Se te escapó.»','Clavar la lanza en la mesa, en el plato de la cabecera']);
+  if(i===0)await say('erebo','En el último lugar de la Grieta donde todavía hay colores. Él lo hizo. Diez años pintando con lo único que tenía: lo que se acordaba de ustedes.');
+  if(i===1){S.f.a11cena='sabe';await say('erebo','...Nyx. Siempre fue mala guardando secretos. Bueno. Sí. Se me escapó. A un lugar donde yo no puedo entrar. Todavía.')}
+  if(i===2){S.f.a11cena='lanza';shake();sfx('big');await N('La lanza atraviesa el plato, la mesa y el suelo. La sopa salta. La máscara de la cabecera ni se mueve.');await say('erebo','Qué mal educado. Igual que su padre en su primera cena con el rey. Lo quiero mucho, joven Drake. De verdad.')}
+  await say('erebo','Está bien. Sin trato. Entonces le presento al que cuida la puerta. Diez años sin dejar pasar a nadie. Ni siquiera a mí.');
+  shake();sfx('big');
+  await bg(a11bg('corazon_grieta','coliseo_grieta'),'night');music('jefe7');
+  await N('La mesa se parte por la mitad. El suelo se hunde. Debajo hay una sala redonda, enorme, con el techo lleno de cadenas que bajan desde la oscuridad. En el centro, las cadenas se juntan en una figura.');
+  await N('Un gigante de cadenas y ceniza, con un candado de oro en el pecho. Donde debería estar la cara, una cerradura.');
+  await splash('guardianG','El Guardián de la Grieta');
+  await say('natalie','No es de la Orden. Es de la Grieta misma. La Grieta lo hizo para cerrarse por dentro.');
+  await say('vanessa','Y detrás del candado huele a... a pasto. A pasto mojado. Y a flores. Cam. Detrás de esa cosa hay colores.');
+  if(S.f.a11pip==='luz'){await N('Desde atrás de una columna, una niña de pelo castaño y vestido amarillo saluda con la mano.');await say('pip','¡El candado tiene miedo de la luz! ¡Pégale en el candado, el del pecho!');S.f.a11pista=1}
+  await N('¿Quiénes pelean al lado de Cam contra el Guardián?');
+  const el=a11elegida();const opts=A10CHICAS.slice();const a=[];
+  if(el){a.push(el);opts.splice(opts.indexOf(el),1)}
+  while(a.length<2){const j=await choose(opts.map(k=>`${a.length?'Y':'Con'} ${a11n(k)}`));a.push(opts[j]);opts.splice(j,1)}
+  S.f.a11guaPar=a.join(',');
+  await fightUntilWin({foe:'guardian11',allies:a,mercy:1,hpMul:S.f.a11pista?2:2.2,atkMul:S.f.a11pista?1.15:1.25,music:'jefe7',intro:'¡El Guardián de la Grieta se levanta entre las cadenas!',rule:S.f.a11pista?'Pip te dijo dónde pegar: el candado está más débil.':`${a11n(a[0])} y ${a11n(a[1])} pelean a tu lado. Las demás sostienen las cadenas.`,endText:'La lanza de Apolo entra en la cerradura del pecho. Gira sola, como una llave.'},'Las cadenas lo levantan del suelo y lo aprietan. Las ocho chicas tiran de las cadenas al mismo tiempo, hasta que lo sueltan.');
+  const mem=escenaFondo(a11bg('corazon_grieta','coliseo_grieta'),{parts:'gold',nParts:90,look:[[640,360,1.04],[640,320,1.3],[640,360,1.1]],glow:[{p:[640,330],r:260,col:'255,220,140',a:.5,from:1}],rays:{p:[640,320],from:1},flash:[1],shake:[1]});
+  await black(['El candado se abre con un ruido de campana.','Las cadenas se aflojan todas a la vez y suben a la oscuridad, como si alguien las recogiera desde arriba.','Donde estaba el Guardián, queda una puerta pequeña, de madera pintada de azul. De las de casa.','Por debajo de la puerta se escapa luz. De todos los colores.']);
+  await mem.stop();
+  gainExp(520,'El Guardián de la Grieta');
+  hideText();save();
+}
+
+// ---------- 4. El jardín de colores
+async function a11c4(){
+  await bg(a11bg('jardin_colores','limbo'),'gold');music('hogar');
+  await N('Detrás de la puerta azul hay un jardín.');
+  await N('El pasto es verde de verdad. Hay flores de colores que no existen: azul con dorado, rosa con verde, naranja que brilla de noche. En el cielo, en vez de oscuridad, hay luces que se mueven como cortinas: violeta, celeste, amarillo.');
+  await N('Y en el medio, una casa. Chiquita. Con techo de paja y una ventana con una vela. La casa vieja de los Drake. La de antes. La que el Consejo les quitó cuando Cam tenía siete años.');
+  await say('cam','...Esa es mi casa.');
+  await say('alice','Todo esto lo hizo alguien con lo que se acordaba. Cada flor es un recuerdo. Lo siento en la luz. Cam. Esto lo hizo tu padre.');
+  await N('En la puerta de la casa hay un hombre. Flaco, mucho más flaco que en el sueño de Yvel. La barba gris. Una capa azul gastada hasta los hilos. En la mano, una lanza partida, amarrada con alambre.');
+  await N('Los mira llegar. Mira a Cam. No se mueve. Tiene miedo de moverse. Tiene miedo de que sea otra vez la de mil caras.');
+  await say('aldric','...¿Cuánto mides?');
+  const i=await choose(['«Más que mamá. Desde los catorce.»','«Rodilla más baja, papá.»','No decir nada. Correr.']);
+  if(i===0)await say('aldric','Más que tu madre. Siempre supe que ibas a ser más alto que tu madre.');
+  if(i===1)await say('aldric','...Leíste mi libreta. Vale te dio mi libreta. Esa vieja chismosa.');
+  const mem=escenaFondo(a11bg('reencuentro_padre','recuerdo'),{parts:'petal',nParts:110,look:[[640,360,1.04],[640,300,1.25],[640,330,1.08]],glow:[{p:[640,280],r:320,col:'255,220,160',a:.4,from:1},{p:[640,280],r:200,col:'180,220,255',a:.25,from:2}]});
+  await black(['Cam corre. Aldric suelta la lanza partida.','El abrazo es torpe. Aldric es más bajo que su hijo ahora, y no sabe dónde poner las manos. Las pone en la espalda, en la cabeza, en la cara, como contando que esté todo.','Diez años. Cam no llora. Aldric sí. Mucho. Sin vergüenza ninguna.','Alrededor, las flores se abren todas al mismo tiempo, como si hubieran estado esperando esto.']);
+  await mem.stop();
+  await bg(a11bg('jardin_colores','limbo'),'gold');music('alba');
+  await say('aldric','Tu madre. Yvel. ¿Están...?');
+  await say('cam','Están bien. Yvel se curó. Mamá te guardó la silla. Le dijo al rey que te devolviera con la silla.');
+  await say('aldric','...¿Al rey? ¿Tu madre le habló así al rey? Esa es mi mujer.');
+  await N('Después Aldric mira detrás de Cam. Ocho chicas. Hielo, plata, sangre, luz, acero, fuego rosa, llama negra, escarcha. Todas con cara de estar conteniéndose para no llorar también.');
+  await say('aldric','Hijo. ¿Quiénes son todas estas señoritas armadas hasta los dientes?');
+  const el=a11elegida();
+  if(el){await say('cam','...Ella es '+CH[el].n+'.');
+    const L={mary:'Iria Jace es tu madre, ¿no? Tienes sus ojos. Y su forma de mirar a la gente como si fuera hielo fino.',vanessa:'Una Baltimore. Tu padre me debe dinero. Pero tú no tienes la culpa de eso. Bienvenida a la familia.',alice:'Una santa. Mi hijo con una santa. Tu madre se va a desmayar de felicidad.',melanie:'Ashcroft. Le gané a tu padre tres veces en el torneo. Él dice que dos. Mentira. Fueron tres.',stephanie:'¿Una Kingless? ¿Mi hijo y la princesa? Rosalind me dijo que te miraba raro. No le creí.',natalie:'La otra Kingless. La callada. La peligrosa. Buena elección, hijo.',valentine:'¿Una Carman de Astravel? ¿Prometida? ¿Ya? ¡Si yo me casé a los veinticinco!',odile:'Fenwick. Conocí a tu abuelo. Era un hombre terco. Me alegra que esté en la familia otra vez.'};
+    await say('aldric',L[el]);
+    await say(el,['...Mucho gusto, señor Drake. Cam habla de usted todo el tiempo.','Señor. Su hijo es un idiota. Lo quiero mucho.','Le prometo cuidarlo. Bueno. Lo intento. Se mete en todo.'][Math.floor(Math.random()*3)]);aff(el,3)}
+  else{await say('cam','Son... mis amigas. Más o menos. Algunas. Es complicado, papá.');
+    await say('aldric','¿Ocho? ¿Ocho complicadas? Hijo. Yo con tu madre sola casi me muero. Que Apolo te acompañe.');
+    await say('valentine','Señor Drake, yo soy su prometida. Las otras siete están en lista de espera.');
+    await say('stephanie','¡Ella NO es su prometida!');
+    await N('Aldric se ríe. Es la primera vez que se ríe en diez años. Se nota porque se ríe mal, como alguien que se olvidó cómo era, y le da tos.')}
+  await say('aldric','Ahora escuchen. Este jardín se apaga si yo me voy. Lo hice para tener dónde esconderme. Cada flor es un recuerdo de tu madre, de Yvel, de ti. Erebo no puede entrar aquí porque esto no es de él. Es mío.');
+  await say('aldric','Pero ya no lo necesito. Tengo a los de verdad. Vamos a buscar a Rosalind. Diez años sosteniendo esa herida con un brazo. Le debo un pan.');
+  if(S.f.a11cancion)await say('cam','Papá. ¿La canción? ¿La que se escuchaba desde arriba?');
+  if(S.f.a11cancion)await say('aldric','...¿La escuchaste? Te la cantaba cuando tenías cuatro años y no te dormías. Te la canté todas las noches, aquí. Por si acaso.');
+  await N('Las chicas se sientan en el pasto. Por primera vez en todo el día, nadie tiene un arma en la mano. Valentine le trenza flores en el pelo a Mary. Melanie y Aldric discuten sobre el torneo de hace veinte años. Natalie le pregunta a Aldric por las leyes de la Guardia de Tormenta y él no sabe ninguna.');
+  await N('Cam se acuesta en el pasto a mirar las luces del cielo. Su padre se acuesta al lado. No dicen nada. No hace falta.');
+  const j=await choose(['«Papá. Tengo una transformación nueva. Se llama Black Sun.»','«Papá. Te extrañé todos los días.»','«Papá. ¿Me enseñas la Lanza Tormenta? La de verdad.»']);
+  if(j===0){S.f.a11conto='bs';await say('aldric','¿Black Sun? ...Ten cuidado con ese nombre, hijo. Los nombres pesan. Pero si es tuyo, que sea tuyo.')}
+  if(j===1){S.f.a11conto='extrane';await say('aldric','Yo también. Todos los días. A las seis de la tarde, que era la hora en que llegabas de jugar con la cara sucia.')}
+  if(j===2){S.f.a11conto='tormenta';await say('aldric','No. Ya tienes la tuya. Me lo dijo la libreta. «Que aprenda la suya.» ...Bueno. Te enseño un truco. Uno solo. Afuera.')}
+  await N('Es el mejor momento de su vida. Cam lo sabe mientras está pasando. Eso casi nunca pasa.');
+  gainExp(200,'El jardín de colores');
+  hideText();save();
+}
+
+// ---------- 5. Black Sun
+async function a11c5(){
+  await bg(a11bg('jardin_colores','limbo'),'gold');music('alba');
+  await N('Se levantan para irse. Aldric agarra la lanza partida. Le da una última mirada a la casa chiquita.');
+  await N('La puerta azul, por la que entraron, se abre sola.');
+  music('orden');
+  await N('Alguien entra caminando. Despacio. Con las manos en la espalda, como un maestro que llega a dar clase. Túnica blanca y violeta, con bordes de oro. Una máscara de porcelana, rajada de oro.');
+  await splash('erebo','Erebo · el Maestro de la Orden Darkness');
+  await say('erebo','Qué jardín tan bonito, Aldric. Diez años tocando esa puerta. Diez años sin que me abrieras.');
+  await say('aldric','...¿Cómo entraste?');
+  await say('erebo','No entré. Me abrieron. La única luz que este jardín reconoce es la luz de los Drake. Cuando tu hijo abrió el candado con su lanza, la puerta pensó que era tu familia la que llegaba. Y lo era. Yo solo vine detrás.');
+  await say('erebo','Gracias, joven Drake. No podía hacerlo sin usted. Nunca pude hacer nada sin usted.');
+  await N('Las ocho chicas se ponen delante de Cam y de Aldric al mismo tiempo. Hielo, plata, sangre, luz, acero, fuego rosa, llama negra, escarcha.');
+  await say('erebo','No vine por el muchacho. Su luz la necesito entera. Viva. Furiosa.');
+  await say('erebo','Vine por usted, Aldric.');
+  shake();sfx('zap');
+  const mem=escenaFondo(a11bg('muerte_aldric','sol_negro'),{parts:'ash',nParts:120,look:[[640,360,1.05],[640,330,1.25],[640,360,1.12]],glow:[{p:[640,300],r:260,col:'120,60,200',a:.4,from:0},{p:[640,330],r:180,col:'255,200,120',a:.25,from:2}],tint:ph=>ph<1?'rgba(30,10,50,.3)':'rgba(10,4,20,.35)',flash:[0],shake:[0]});
+  await black(['El rayo no hace ruido. Es negro y fino como un hilo, y pasa entre las chicas sin tocar a ninguna.','Aldric no alcanza a levantar la lanza partida.','Se queda quieto un momento. Mira a su hijo. Y se cae hacia adelante, despacio, como alguien muy cansado que por fin se puede sentar.','Cam lo agarra antes de que toque el pasto.']);
+  await mem.stop();
+  await bg(a11bg('muerte_aldric','jardin_colores'),'night');music('triste');
+  await say('cam','Papá. Papá. Alice. ¡ALICE!');
+  await N('Alice ya está de rodillas, con las dos manos encendidas, con toda la luz que tiene. La luz entra en Aldric y no vuelve. Como agua en arena.');
+  await say('alice','...No es una herida, Cam. No hay nada que cerrar. El rayo le apagó la luz. No... no la puedo prender de nuevo. No puedo. No puedo.');
+  await say('aldric','Cam. Escúchame. Rápido, que tengo poco.');
+  await say('aldric','Dile a tu madre que la silla es suya. Que no la guarde. Que se siente.');
+  await say('aldric','Dile a Yvel que la vi crecer. En los sueños. Que es más bonita que su madre. No se lo digas a su madre.');
+  await say('aldric','Y tú...');
+  await N('Aldric le pone la mano en la cara. Le toca el mechón blanco. Sonríe con la sonrisa que la copia de sello no tenía.');
+  await say('aldric','Rodilla más baja.');
+  await N('Las flores del jardín se cierran. Todas al mismo tiempo. Las luces del cielo se apagan de a una, violeta, celeste, amarillo, como velas al final de una fiesta.');
+  await N('El jardín vuelve a ser oscuridad.');
+  await say('erebo','Lo siento, muchacho. De verdad. Era un buen hombre. Los buenos hombres son los que más luz dan cuando se apagan.');
+  await say('erebo','Ahora usted. Enójese. Enójese de verdad. Para eso vine.');
+  music('total');
+  await N('Cam no escucha nada.');
+  await N('Ni a Mary, que le grita su nombre. Ni a Valentine, que lo agarra del brazo. Ni a Odile, que le pone el estoque entre él y Erebo y le dice «Drake, no, eso es lo que quiere, Drake, no».');
+  flash();sfx('eclipse');shake();
+  const m2=escenaFondo(a11bg('cam_descontrol','eclipse_total'),{parts:'ember',nParts:140,crack:1,look:[[640,380,1.12],[640,330,1.22],[640,300,1.3],[640,340,1.05]],rays:{p:[640,250],from:1},glow:[{p:[640,260],r:240,col:'255,180,60',a:.55,from:1},{p:[640,260],r:150,col:'10,0,20',a:.6,from:2}],tint:ph=>ph<1?'rgba(40,10,60,.3)':'rgba(255,120,40,.08)',flash:[1,3],shake:[1,2,3]});
+  await black(['El pelo se le vuelve blanco de una vez, de la raíz a las puntas.','Los ojos se le vuelven color sol. Y después, el anillo negro se los come.','Black Sun.','Pero no como en el entrenamiento. No como en el Observatorio. Sin corona. Sin borde. Sin nadie adentro que lo maneje.'],'',1);
+  await mem2stop(m2);
+  await blackSunDescontrol();
+  await bg(a11bg('cam_descontrol','eclipse_total'),'night');music('total');
+  await N('Erebo está en el suelo, con la máscara partida por la mitad. Debajo de la máscara hay otra máscara, más vieja, de madera. Se ríe. Se ríe como un niño en una feria.');
+  await say('erebo','¡Eso! ¡Eso, eso! ¡Más! ¡Toda!');
+  await N('Cam no para. La luz negra le sale de los ojos, de la boca, de la lanza, de las manos. Toca el suelo y el suelo se raja. Toca el cielo de la Grieta y el cielo se raja.');
+  await say('natalie','¡Drake! ¡La Grieta! ¡La estás rompiendo desde adentro! ¡Para!');
+  await say('vanessa','¡Cam! ¡Mírame! ¡Hueles a sol, idiota, mírame!');
+  const k=a11elegida()||S.f.a10fogata||'mary';
+  await say(k,'Cam. Soy yo. ...Rodilla más baja. Dijo rodilla más baja.');
+  await N('Algo, muy al fondo, escucha. Cam cae de rodillas. La luz negra se le corta como una cuerda.');
+  await N('Pero ya es tarde. La luz que soltó sigue subiendo sola, por las rajaduras, hacia arriba. Hacia la cocina dorada. Hacia la herida que la reina sostiene con un brazo.');
+  shake();sfx('big');
+  const m3=escenaFondo(a11bg('grieta_explota','crisis'),{parts:'ember',nParts:160,look:[[640,360,1.05],[640,240,1.3],[640,360,1.12],[640,300,1.0]],glow:[{p:[640,240],r:300,col:'160,60,255',a:.45,from:1},{p:[640,240],r:200,col:'255,120,60',a:.3,from:2}],tint:ph=>'rgba(40,0,30,.25)',flash:[1,2],shake:[1,2,3]});
+  await black(['La Grieta explota.','No hacia adentro. Hacia afuera.','En la plaza de la catedral, el Cáliz se le cae de las manos al rey. Voss alcanza a gritar una orden que nadie escucha.','El cielo de Solmira se parte en dos. Otra vez. Como hace diez años. Pero más grande.','Y por la herida abierta, con el ruido de una manada, salen los monstruos.']);
+  await mem2stop(m3);
+  await bg('plaza_catedral','night');music('tension');
+  await N('Cam abre los ojos en las losas de la plaza. Tiene el pelo blanco. No se le pasa.');
+  await N('A su lado, las ocho chicas, tiradas como hojas después de una tormenta. Todas respiran. Stephanie y Natalie tienen a su madre abrazada entre las dos. La reina tiene los dos brazos libres por primera vez en diez años. Los usa para no soltarlas.');
+  if(S.f.a11thane)await N('En la puerta de la catedral, Thane Holloway sostiene la reja con la espalda mientras la gente entra corriendo. No tiene martillo. No lo necesita.');
+  if(S.f.a11pip==='luz')await N('Por un segundo, Cam ve a una niña de vestido amarillo en el borde de la plaza, señalando el camino a la gente que corre. Después no la ve más.');
+  if(S.f.a11nyx==='invitada')await N('Entre la gente que corre hay una chica con capucha, sin cara clara, llevando a dos niños de la mano. Cuando Cam la mira, ya no está.');
+  await N('Su padre no está.');
+  await N('Arriba, donde estaba el sol negro, hay ahora una herida abierta en el cielo, del tamaño de la capital. Por los bordes se asoman cosas. Muchas. Más grandes que casas. Con más ojos que caras.');
+  await N('Y en lo más alto, sentado en el borde de la herida como en una silla de la cocina, un hombre con media máscara saluda con la mano.');
+  await black(['FIN DEL ACTO 11','Continuará · Acto 12'],'big',1);
+  const a=S.aff;
+  await black([`Nivel de Cam: ${S.lv}`,`Odile ♥ ${a.odile||0}   ·   Valentine ♥ ${a.valentine||0}   ·   Stephanie ♥ ${a.stephanie||0}   ·   Natalie ♥ ${a.natalie||0}`,`Melanie ♥ ${a.melanie}   ·   Mary ♥ ${a.mary}   ·   Alice ♥ ${a.alice}   ·   Vanessa ♥ ${a.vanessa}`,
+    'Encontraron a Aldric Drake en un jardín de colores. Erebo lo mató delante de su hijo.',
+    'Black Sun se desató sin control. La Grieta explotó y los monstruos salieron sobre Solmira.',
+    'La reina Rosalind volvió a la plaza con sus hijas.',
+    S.f.a11pip==='luz'?'Pip, la niña de ceniza, tiene luz.':S.f.a11pip==='viene'?'Pip caminó un rato detrás de Alice.':'Pip se quedó en el laberinto.',
+    S.f.a11thane?'Thane Holloway está libre.':'Thane Holloway se quedó atado en el bosque de hollín.',
+    {libre:'Nyx se fue sola.',atada:'Nyx quedó atada en el hielo, adentro de la Grieta.',invitada:'Nyx salió detrás de ellos.'}[S.f.a11nyx]||''].filter(Boolean),'',1);
+  delete S.f.solarOn;delete S.f.eclTotal;S.f.a11pelo=1;
+  hideText();save();
+}
+async function mem2stop(m){try{await m.stop()}catch(e){}}
+
+const ACT11=[a11c0,a11c1,a11c2,a11c3,a11c4,a11c5];
+
+
 
 
 
@@ -8783,7 +9338,8 @@ const A7START=A6START+ACT6.length;
 const A8START=A7START+ACT7.length;
 const A9START=A8START+ACT8.length;
 const A10START=A9START+ACT9.length;
-const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,...ACT7,...ACT8,...ACT9,...ACT10];
+const A11START=A10START+ACT10.length;
+const CHAPTERS=[c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,...ACT1,...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,...ACT7,...ACT8,...ACT9,...ACT10,...ACT11];
 
 function noteErr(err){try{const m=String(err&&(err.stack||err.message)||err).slice(0,400);localStorage.setItem('lde-err',new Date().toISOString()+' '+VERSION+' ch'+(S&&S.ch)+' '+m);console.error(err)}catch(e){}}
 addEventListener('error',ev=>noteErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>noteErr(ev.reason));
@@ -8855,7 +9411,7 @@ $('#bmenu').onclick=e=>{e.stopPropagation();if(G.mode==='title')return;if(G.menu
  bt.onclick=e=>{e.stopPropagation();if(!window.AUDIO)return;AUDIO.unlock();AUDIO.setMuted(!AUDIO.isMuted());paint();if(!AUDIO.isMuted())sfx('ok')};
  $('#top').prepend(bt);}
 // ================= app instalable =================
-const VERSION='0.10.1';
+const VERSION='0.11.1';
 if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const check=()=>reg.update().catch(()=>{});
