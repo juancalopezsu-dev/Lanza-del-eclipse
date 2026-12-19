@@ -874,7 +874,8 @@ function ringFx(b,x,y,col){b.fx.push({t:16,draw:f=>{X.strokeStyle=col;X.lineWidt
 function missFx(b,x,y){b.fx.push({t:18,draw:f=>{X.fillStyle='#cfd6e0';X.font='900 12px Nunito,sans-serif';X.textAlign='center';X.fillText('¡FALLÓ!',x,y-(18-f.t))}})}
 function dmgCalc(atk,pow,def){return Math.max(1,Math.round((atk*pow-def*.6)*rnd(.9,1.1)))}
 const stage$=s=>1+.25*s; // 1 etapa = ±25%
-const defMul=s=>1+.15*((s&&s.defDown)||0); // 0.11.2: cada bajada de defensa, +15% de daño recibido
+const defMul=s=>1+.25*((s&&s.defDown)||0); // 0.11.2: cada bajada de defensa, +25% de daño recibido
+const atkMul=s=>Math.max(.5,1-.25*((s&&s.atkDown)||0)); // 0.11.2: cada bajada de ataque, -25% de daño hecho
 // el enemigo elige: si estaba cargando, suelta el golpe; cada pocos turnos carga; si Cam está débil, busca rematar
 function foeMove(b,e){
   if(b.chg)return{n:e.bigN||'Golpe devastador',pow:b.p2?3.1:2.6,acc:96,big:1,fx:b.p2?{st:'stun',ch:70}:null};
@@ -961,10 +962,10 @@ async function battle(cfg){
         else if(m.sol&&m.kind==='mag'){sfx('zap');boltFx(b,'#ffd24a',3);ringFx(b,232,100,'#fff2a0')}
         else if(m.sol){b.lunge=40;sfx('big');slashFx(b,232,100,'#ffb020');ringFx(b,232,100,'#ff8a3a')}
         else if(m.kind==='mag'){sfx('zap');boltFx(b,'#c48cff')}else{b.lunge=m.recoil?40:26;sfx('slash');slashFx(b,232,100)}
-        const pAtk=(m.kind==='mag'?st.mag:st.atk)*Math.max(.5,stage$(-b.ps.atkDown));
-        const eDef=m.ec?0:e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
+        const pAtk=(m.kind==='mag'?st.mag:st.atk);
+        const eDef=m.ec?0:e.def*(m.kind==='mag'?.5:1);
         let d=0,crit=false;const weak=e.weak&&e.weak===m.kind,nh=m.hits||1;
-        for(let h=0;h<nh;h++){let dd=Math.round(dmgCalc(pAtk,m.pow,eDef)*defMul(b.es));if(weak)dd=Math.round(dd*1.4);if(b.ward&&!m.ec)dd=Math.max(1,Math.round(dd*.5));const c=Math.random()<.08;if(c){dd=Math.round(dd*1.5);crit=true}
+        for(let h=0;h<nh;h++){let dd=Math.round(dmgCalc(pAtk,m.pow,eDef)*defMul(b.es)*atkMul(b.ps));if(weak)dd=Math.round(dd*1.4);if(b.ward&&!m.ec)dd=Math.max(1,Math.round(dd*.5));const c=Math.random()<.08;if(c){dd=Math.round(dd*1.5);crit=true}
           if(cfg.dmgMod)dd=Math.round(cfg.dmgMod(m,dd,b));
           if(dd<0){b.hp=Math.min(e.hp,b.hp-dd);d+=dd;pop('+'+(-dd),EX,EY-h*16,'#c79bff');bUpd(b);if(nh>1)await wait(220);continue}
           d+=dd;b.hp-=dd;b.ehit=12;pop(dd,EX,EY-h*16,m.sol?'#ffe27a':m.kind==='mag'?'#e0c4ff':'#fff');if(h)slashFx(b,232,100-h*8,'#bfe8ff');bUpd(b);if(nh>1)await wait(220)}
@@ -1013,8 +1014,8 @@ async function battle(cfg){
       else{const n=em.hits||1;let landed=0;
         for(let h=0;h<n;h++){const acc=em.acc*(b.es.accDown?1-.15*b.es.accDown:1);
           if(Math.random()*100>=acc){missFx(b,80,70);sfx('ok');await say2(n>1?'Un golpe falla.':'¡Pero falló!',700);continue}
-          landed++;b.elunge=22;const eAtk=e.atk*stage$(b.es.atkUp)*Math.max(.5,stage$(-b.es.atkDown));const pDef=st.def*Math.max(.4,stage$(-b.ps.defDown));
-          let d=Math.round(dmgCalc(eAtk,em.pow,pDef)*defMul(b.ps));if(b.guard){d=Math.max(1,Math.round(d*.5));b.guard=0;ringFx(b,80,100,'#bfe8ff');if(em.big)b.blk=1}S.hp=Math.max(0,S.hp-d);b.shake=10;b.hurt=10;shake();sfx(em.pow>=1.8?'big':'hit');pop('-'+d,PX,PY,'#ff6f7d');bUpd(b);await say2(`Cam recibe ${d} de daño.`,700);if(S.hp<=b.koP)break}
+          landed++;b.elunge=22;const eAtk=e.atk*stage$(b.es.atkUp);const pDef=st.def;
+          let d=Math.round(dmgCalc(eAtk,em.pow,pDef)*defMul(b.ps)*atkMul(b.es));if(b.guard){d=Math.max(1,Math.round(d*.5));b.guard=0;ringFx(b,80,100,'#bfe8ff');if(em.big)b.blk=1}S.hp=Math.max(0,S.hp-d);b.shake=10;b.hurt=10;shake();sfx(em.pow>=1.8?'big':'hit');pop('-'+d,PX,PY,'#ff6f7d');bUpd(b);await say2(`Cam recibe ${d} de daño.`,700);if(S.hp<=b.koP)break}
         if(landed&&S.hp>0){if(em.drainPm){S.mp=Math.max(0,S.mp-em.drainPm);bUpd(b);await say2(`¡Le roba ${em.drainPm} PM a Cam!`,700)}if(!(em.big&&b.blk))await applyFx(em.fx,b.ps,false);b.blk=0}}
     }
     b.who='';
@@ -1043,10 +1044,10 @@ async function battle(cfg){
   return outcome==='win';
 }
 function dmgRange(b,m){const st=stats(),e=b.e,nh=m.hits||1;
-  const pAtk=(m.kind==='mag'?st.mag:st.atk)*Math.max(.5,stage$(-b.ps.atkDown));
-  const eDef=m.ec?0:e.def*(m.kind==='mag'?.5:1)*Math.max(.4,stage$(-b.es.defDown));
+  const pAtk=(m.kind==='mag'?st.mag:st.atk);
+  const eDef=m.ec?0:e.def*(m.kind==='mag'?.5:1);
   const w=e.weak&&e.weak===m.kind?1.4:1,base=atk=>Math.max(1,Math.round(Math.max(1,Math.round(atk))*w));
-  return [base((pAtk*m.pow-eDef*.6)*.9*defMul(b.es))*nh,base((pAtk*m.pow-eDef*.6)*1.1*defMul(b.es))*nh]}
+  return [base((pAtk*m.pow-eDef*.6)*.9*defMul(b.es)*atkMul(b.ps))*nh,base((pAtk*m.pow-eDef*.6)*1.1*defMul(b.es)*atkMul(b.ps))*nh]}
 function ordPanel(b){let el=$('#ord');if(el)el.remove();el=document.createElement('div');el.id='ord';
   const names=b.team.map(k=>CH[k].n.split(' ')[0]).join(' · ');
   el.innerHTML=`<p>Órdenes a ${names}</p>`;const row=document.createElement('div');
